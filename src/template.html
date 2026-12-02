@@ -370,7 +370,7 @@ body:has(#view.full) .toast{bottom:auto;top:calc(150px + env(safe-area-inset-top
 .rv-body{overflow-y:auto;padding:0 18px}
 .rv-top{display:flex;gap:14px;align-items:flex-start;padding-bottom:14px}
 .rv-img{width:92px;aspect-ratio:3.3/5.4;flex:none;border-radius:8px;overflow:hidden;background:var(--panel-2);border:1px solid var(--line);display:grid;place-items:center}
-.rv-img img{width:100%;height:100%;object-fit:cover}.rv-img svg{width:80%}
+.rv-img img{width:100%;height:100%;object-fit:contain}.rv-img svg{width:80%}
 .rv-id{min-width:0;flex:1;padding-top:2px}
 .rv-id .t{margin:0 0 4px;font-size:16px;font-weight:700;line-height:1.3}
 .rv-id .st{margin:0 0 10px;font-size:13px;color:var(--muted)}
@@ -624,6 +624,11 @@ button.u-cell:hover b{color:var(--accent)}
 .u-pen.btnp{flex:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:transparent;margin:0 0 0 auto}
 button.u-cell{background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer;font:inherit}
 .r-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.r-row.sel-mode{cursor:pointer;user-select:none}.r-row.sel-mode:hover{background:rgba(57,255,20,.04)}.r-row.on{background:rgba(57,255,20,.08)}
+.r-chk{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line2,#3a4a3a);display:grid;place-items:center;color:#05140a}.r-row.on .r-chk{background:#39FF14;border-color:#39FF14}.r-chk svg{width:14px;height:14px;stroke:currentColor}
+.r-selbar{position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;margin:0 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel,#0c120c);box-shadow:0 8px 24px rgba(0,0,0,.35)}.r-selbar .sp{flex:1}
+.r-delbtn{background:#FF5A4E!important;color:#fff!important;border-color:#FF5A4E!important}.r-delbtn[disabled]{opacity:.45}.r-delbtn svg{width:16px;height:16px}
+.r-gsel{margin-right:10px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
 .r-main{flex:1;min-width:0}.r-main b{display:block;font-size:14px}.r-main small{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
 .r-pct{flex:none;padding:5px 11px;border-radius:999px;font-weight:800;font-size:13px;color:#05140a;background:#39FF14}
 .r-pct.no{background:transparent;color:#FF7A59;border:1px solid rgba(255,122,89,.55)}
@@ -642,7 +647,8 @@ button.u-cell{background:none;border:0;padding:0;text-align:left;color:inherit;c
 .acct-n{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
 .acct-sec{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:12px}.acct-sec h4{margin:0;font-size:14px}
 .acct-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.acct-row .link{font-size:12.5px;text-align:left}.acct-row .link[disabled]{color:#FFB020;cursor:default}
-.acct-out{margin-top:auto}
+.acct-out{margin-top:auto}#acInst+.acct-out{margin-top:8px}#acInst svg{width:16px;height:16px;stroke:currentColor}
+.inst .inst-go{font-size:13px;padding:8px 14px;background:#39FF14;color:#05140a;border-radius:10px;font-weight:800}
 @media (pointer:coarse){input,select,textarea{font-size:16px!important}}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 /* ---- native-app feel on phones ---- */
@@ -831,7 +837,7 @@ body.phone-on .app,body.phone-on .login,body.phone-on .toast,body.phone-on .revi
 
 .cur-row.click{cursor:pointer}.cur-row.click:hover{background:var(--hover)}
 .cur-th{width:34px;height:52px;flex:none;border-radius:4px;overflow:hidden;background:var(--panel-2);display:grid;place-items:center}
-.cur-th img{width:100%;height:100%;object-fit:cover}.cur-th svg{width:30px}
+.cur-th img{width:100%;height:100%;object-fit:contain}.cur-th svg{width:30px}
 
 .btn.armed{border-color:var(--bad)!important;color:var(--bad)!important}
 .reset-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px;color:var(--dim);font-size:11px}
@@ -854,7 +860,7 @@ body.phone-on .app,body.phone-on .login,body.phone-on .toast,body.phone-on .revi
 .ct-row{display:flex;justify-content:center;align-items:flex-end;gap:0;background:var(--bg);border-radius:10px;padding:12px 6px;height:124px}
 .ct{width:56px;height:94px;border-radius:5px;overflow:hidden;display:grid;place-items:center;margin:0 -8px;box-shadow:0 4px 10px rgba(0,0,0,.5)}
 .ct:nth-child(1){transform:rotate(-8deg)}.ct:nth-child(3){transform:rotate(8deg)}.ct:nth-child(2){z-index:1;transform:translateY(-4px)}
-.ct img{width:100%;height:100%;object-fit:cover}.ct svg{width:100%;height:auto}
+.ct img{width:100%;height:100%;object-fit:contain}.ct svg{width:100%;height:auto}
 
 .sheet-box{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:-4px 0 18px}
 .sheet-box .gs{width:28px;height:28px;flex:none}.sheet-box .gs svg{width:100%;height:100%}
@@ -879,7 +885,7 @@ body.phone-on .app,body.phone-on .login,body.phone-on .toast,body.phone-on .revi
 .col-row{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .col-row:last-child{border-bottom:0}.col-row:hover{background:var(--hover)}
 .cr-th{width:34px;height:54px;flex:none;border-radius:4px;overflow:hidden;background:var(--panel-2);display:grid;place-items:center}
-.cr-th img{width:100%;height:100%;object-fit:cover}.cr-th svg{width:30px}
+.cr-th img{width:100%;height:100%;object-fit:contain}.cr-th svg{width:30px}
 .cr-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .cr-main b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cr-main small{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1072,6 +1078,7 @@ const I = {
   edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
   upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
   dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'
 };
@@ -1400,7 +1407,7 @@ function pushCurrent(){ if(!API_MODE||!me) return; curEdit=Date.now(); clearTime
     const body={list:CURRENT.map(c=>({...c})),name:pendingName}; const js=JSON.stringify(body); if(js!==curSent){ curSent=js; await api('/api/state',{body:{kind:'current',...body}}); } }
   catch(e){ console.warn('current sync',e); } finally{ apiPending--; } },500); }
 function pullCurrent(st){ if(!st||!Array.isArray(st.current)||Date.now()-curEdit<4000) return false; const js=JSON.stringify({list:st.current,name:st.currentName||pendingName});
-  if(js===curSent) return false; curSent=js; CURRENT.splice(0,CURRENT.length,...st.current); if(st.currentName) pendingName=st.currentName; try{ localStorage.setItem('acv_current',JSON.stringify(CURRENT)); }catch(e){} return true; }
+  if(js===curSent) return false; curSent=js; CURRENT.splice(0,CURRENT.length,...st.current); if(st.currentName) setPending(st.currentName); try{ localStorage.setItem('acv_current',JSON.stringify(CURRENT)); }catch(e){} return true; }
 // Sheet format: placeholder until the final column order is provided. One tab-separated row per card, no header.
 // Google Sheet format: Grading Company | Cert Number | Description | Comp (no header row)
 const plain=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ · /g,' ').replace(/\s+/g,' ').trim();
@@ -1464,7 +1471,7 @@ function createFromCurrent(){
     cards:fresh.map(c=>({desc:c.desc,img:c.img,name:c.name,set:c.set,no:c.number,par:c.variant||'Base',co:c.co,grade:c.grade,cert:c.cert,cost:null,ev:c.value,cl:c.value,conf:c.confidence,lastSale:c.lastSale||null,language:c.language||'English',flag:null}))};
   POS.unshift(p); persist(true,p);
   const done=new Set(fresh.map(c=>c.cert)); scanBatch=scanBatch.filter(x=>!done.has(x.cert));
-  toast(p.name+' saved'); pendingName='New Collection'; go('coll',p.id);
+  toast(p.name+' saved'); setPending('New Collection'); go('coll',p.id);
 }
 function bindCopySheet(){
   const c=$('#copySheet'); if(c) c.onclick=async()=>{
@@ -1637,7 +1644,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest('[data-approve]'
   if(a) p.status='reviewed'; else if(b){ p.status='draft'; p.sentBack=(p.sentBack||0)+1; } else p.status='arrived';
   p.updated='Dec 01'; persist(false,p); render(); toast(`${collLabel(p)} ${a?'marked Reviewed · vendor notified to finalize':b?'sent back · vendor notified':'received · vendor notified'}`); },true);
 function bindPO(){
-  const p=POS.find(x=>x.id===param); if(!p) return;
+  const p=POS.find(x=>x.id===param); if(!p) return; warmSheet(p);
   $('#renBtn').onclick=()=>{
     const row=$('#poTitle').parentElement, cur=poName(p);
     row.innerHTML=`<input class="inp ren-in" id="renIn" value="${esc(cur)}" placeholder="Collection name" maxlength="60" aria-label="Collection name"><button class="btn sm" id="renSave">Save</button>`;
@@ -1658,11 +1665,22 @@ function copyCollection(p,cards,label,bucket){ cards=cards||p.cards; copyBucket=
   if(API_MODE&&PO_SHEETS[p.id]){ copySheet(recs,copyBucket).catch(()=>{}); writeSheet(p,cards,n,copyBucket); return; }
   copySheet(recs,copyBucket).then(ok=>toast(ok?`Copied ${n} · paste at column ${SHEET_START[copyBucket]||'E, AA or AW (by value)'}${PO_SHEETS[p.id]?' · the live site writes straight into the sheet':''}`:'Copy failed. Try again.'));
 }
+// Fast path: the site hands out a 30-minute signed pass, then the browser posts straight to the Apps Script (no server hop).
+const SHEET_TOK={};
+function sheetPass(u){ const t=SHEET_TOK[u]; if(t&&t.exp-Date.now()>120000) return Promise.resolve(t);
+  return api('/api/sheet-write?token=1&url='+encodeURIComponent(u)).then(j=>(SHEET_TOK[u]=j)); }
+function warmSheet(p){ const u=p&&PO_SHEETS[p.id]; if(API_MODE&&u) sheetPass(u).then(t=>fetch(t.exec,{method:'GET',cache:'no-store'}).catch(()=>{})).catch(()=>{}); }
+async function sheetDirect(u,body){ const t=await sheetPass(u); const r=await fetch(t.exec,{method:'POST',body:JSON.stringify({...body,sheetId:t.sheetId,gid:t.gid,exp:t.exp,sig:t.sig})}); const j=await r.json(); if(j.error) throw Object.assign(new Error(j.error),{script:true}); return j; }
 function writeSheet(p,cards,n,bucket){ const u=PO_SHEETS[p.id]; if(!u){ toast('Link a Google Sheet to this PO first'); return Promise.resolve(); }
   if(!cards.length){ toast('No cards in this group to write'); return Promise.resolve(); }
-  const rows=cards.map(c=>({cert:c.cert,grader:String(c.co||'').toLowerCase(),desc:sheetDesc(c),lastSale:sheetDate(c.lastSale&&c.lastSale.date),confidence:c.conf??c.confidence??'',clEv:+(+(c.cl??c.ev??0)).toFixed(2),comp:c.comp??''}));
-  toast(`Writing ${n||rows.length+' cards'} to the sheet…`);
-  return api('/api/sheet-write',{body:{url:u,cards:rows,includeComp:rows.some(c=>c.comp!==''),bucket:bucket||''}}).then(j=>toast(`Written to the sheet${bucket&&SHEET_START[bucket]?' at column '+SHEET_START[bucket]:''} · ${j.updated} updated · ${j.added} added${j.skipped&&j.skipped.length?` · ${j.skipped.length} had no empty row`:''}`)).catch(x=>toast(x.message,9000,'err')); }
+  const rows=cards.map(c=>({cert:String(c.cert||'').replace(/\D/g,''),grader:String(c.co||'').toLowerCase(),desc:sheetDesc(c),lastSale:sheetDate(c.lastSale&&c.lastSale.date),confidence:c.conf??c.confidence??'',clEv:+(+(c.cl??c.ev??0)).toFixed(2),comp:c.comp??''})).filter(c=>c.cert);
+  const body={cards:rows,includeComp:rows.some(c=>c.comp!==''),bucket:bucket||'',wid:p.id+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}, t0=Date.now();
+  toast(`Writing ${n||rows.length+' cards'} to the sheet…`,60000);
+  const done=j=>toast(`Added ${j.added} row${j.added===1?'':'s'} to the sheet${bucket&&SHEET_START[bucket]?' at column '+SHEET_START[bucket]:''} · ${((Date.now()-t0)/1000).toFixed(1)}s`);
+  return sheetDirect(u,body).then(done).catch(e=>{
+    // older Apps Script (no signed pass) or blocked browser call → go through the site
+    if(e.script&&!/not allowed/i.test(e.message)){ toast('Sheet: '+e.message,9000,'err'); return; }
+    return api('/api/sheet-write',{body:{url:u,...body}}).then(done).catch(x=>toast(x.message,9000,'err')); }); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-copyp]'); if(!b) return; const p=POS.find(x=>x.id===b.dataset.copyp); if(p) copyCollection(p); });
 function exportCSV(p){
   const pre=p.type==='Pre-graded';
@@ -1754,9 +1772,9 @@ const SPORTS_RULES=[
  sr('','Over $50 · Football: JJ McCarthy, Michael Penix Jr., Brian Thomas Jr., Marvin Harrison Jr., Rome Odunze, De\'Von Achane, Jaxson Dart, Cam Ward, Quentin Johnston, Xavier Worthy, Tyreek Hill, Malik Willis, Baker Mayfield, Jalen Hurts','Do not buy these players over $50 · not a full list'),
  sr('','Over $50 · Baseball: Jasson Dominguez, Dylan Crews','Do not buy these players over $50 · not a full list')];
 let BUY_RULES; try{ BUY_RULES=JSON.parse(localStorage.getItem('acv_rules')||'null'); }catch(e){} if(!Array.isArray(BUY_RULES)) BUY_RULES=DEFAULT_RULES.map(r=>({...r}));
-function mergeRules(){ let ch=false; const n0=BUY_RULES.length; BUY_RULES=BUY_RULES.filter(r=>!(r.cat==='tcg'&&RULE_BK.includes(r.bk)&&!r.by)); if(BUY_RULES.length!==n0) ch=true; if(!BUY_RULES.some(r=>r.cat==='sports')){ BUY_RULES=BUY_RULES.concat(SPORTS_RULES.map(r=>({...r}))); ch=true; } if(!BUY_RULES.some(r=>r.sec==='Do not buy list titles')){ BUY_RULES=BUY_RULES.concat(TCG_DNB.map(r=>({...r}))); ch=true; } return ch; }
+function mergeRules(){ let ch=false; const n0=BUY_RULES.length; const OLDN=/^(pokemon\b.*tier|one piece$|disney$|star wars$|marvel\/dc$|riftbound$|dragon ball$|bonus \(\d\)$)/i; BUY_RULES=BUY_RULES.filter(r=>!(r.cat==='tcg'&&RULE_BK.includes(r.bk)&&(!r.by||OLDN.test(r.name)))); if(BUY_RULES.length!==n0) ch=true; if(!BUY_RULES.some(r=>r.cat==='sports')){ BUY_RULES=BUY_RULES.concat(SPORTS_RULES.map(r=>({...r}))); ch=true; } if(!BUY_RULES.some(r=>r.sec==='Do not buy list titles')){ BUY_RULES=BUY_RULES.concat(TCG_DNB.map(r=>({...r}))); ch=true; } return ch; }
 mergeRules();
-let rTab='tcg', rq='';
+let rTab='tcg', rq='', rSel=null, rDelArm=false;
 const canRules=()=>canVendors();
 function saveRules(){ try{ localStorage.setItem('acv_rules',JSON.stringify(BUY_RULES)); }catch(e){} syncShared('rules',{list:BUY_RULES}); }
 const RULE_SECS=['Do not buy','Do not buy list titles','General do not buy','Special notes','Obvious pass names','Do not buy over $50'];
@@ -1773,9 +1791,10 @@ function rules(){
   const groups=[...order,...[...new Set(list.map(keyOf))].filter(k=>!order.includes(k))].map(k=>[k,list.filter(r=>keyOf(r)===k)]).filter(([,l])=>l.length);
   return hero('rules','Rules',`Buying rules · ${BUY_RULES.filter(r=>r.cat==='tcg').length} TCG · ${BUY_RULES.filter(r=>r.cat==='sports').length} Sports${ed?'':' · view only'}`)+
   `<div class="seg" role="group" aria-label="Rule set"><button data-rt="tcg" aria-pressed="${rTab==='tcg'}">TCG</button><button data-rt="sports" aria-pressed="${rTab==='sports'}">Sports</button></div>
-  <div class="toolbar"><label class="search">${svg('search',2)}<input id="rq" placeholder="Search rules" value="${esc(rq)}"></label>${ed?`<button class="btn" id="rAdd">${svg('plus',2.4)}Add rule</button>`:''}</div>
-  ${groups.length?groups.map(([bk,l])=>`<div class="box col-list"><div class="box-h"><h3>${esc(bk)}</h3><div class="sp"></div><span class="cnt">${l.length}</span></div>
-    ${l.map(r=>`<div class="r-row"><div class="r-main"><b>${esc(r.name)}</b>${r.note?`<small>${esc(r.note)}</small>`:''}</div>${pctTag(r.pct)}${ed?`<button class="u-pen btnp" data-redit="${r.id}" aria-label="Edit ${esc(r.name)}">${svg('edit',2)}</button>`:''}</div>`).join('')}</div>`).join('')
+  <div class="toolbar"><label class="search">${svg('search',2)}<input id="rq" placeholder="Search rules" value="${esc(rq)}"></label>${ed?`<button class="btn ghost" id="rSelBtn">${rSel?'Done':'Select'}</button>${rSel?'':`<button class="btn" id="rAdd">${svg('plus',2.4)}Add rule</button>`}`:''}</div>
+  ${rSel?`<div class="r-selbar"><b>${rSel.size} selected</b><div class="sp"></div><button class="btn ghost" id="rSelAll">${list.length&&list.every(r=>rSel.has(r.id))?'Clear':'Select all'}</button><button class="btn r-delbtn" id="rSelDel" ${rSel.size?'':'disabled'}>${TRASH_SVG}${rDelArm?`Tap again to delete ${rSel.size}`:`Delete${rSel.size?' '+rSel.size:''}`}</button></div>`:''}
+  ${groups.length?groups.map(([bk,l])=>`<div class="box col-list"><div class="box-h"><h3>${esc(bk)}</h3><div class="sp"></div>${rSel?`<button class="r-gsel" data-rgsel="${esc(bk)}">${l.every(r=>rSel.has(r.id))?'Clear group':'Select group'}</button>`:''}<span class="cnt">${l.length}</span></div>
+    ${l.map(r=>`<div class="r-row${rSel?' sel-mode':''}${rSel&&rSel.has(r.id)?' on':''}" ${rSel?`data-rsel="${r.id}" role="checkbox" aria-checked="${rSel.has(r.id)}" tabindex="0"`:''}>${rSel?`<span class="r-chk">${rSel.has(r.id)?svg('check',3):''}</span>`:''}<div class="r-main"><b>${esc(r.name)}</b>${r.note?`<small>${esc(r.note)}</small>`:''}</div>${pctTag(r.pct)}${ed&&!rSel?`<button class="u-pen btnp" data-redit="${r.id}" aria-label="Edit ${esc(r.name)}">${svg('edit',2)}</button>`:''}</div>`).join('')}</div>`).join('')
    :`<div class="box"><div class="empty">${rq?'No rules match that search.':`No ${rTab==='tcg'?'TCG':'Sports'} rules yet.${ed?' Tap Add rule to create the first one.':''}`}</div></div>`}
   <p class="hint">“Not buying” means Arena Club doesn’t purchase it. A card that matches a do-not-buy list title gets a red “Do not buy” chip when scanned.</p>`;
 }
@@ -1805,6 +1824,12 @@ function ruleModal(id){ if(!canRules()) return; const r=id?BUY_RULES.find(x=>x.i
   requestAnimationFrame(()=>{ m.classList.add('open'); $('#rm1').focus(); }); }
 function bindRules(){ document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{ rTab=b.dataset.rt; render(); });
   const q=$('#rq'); q.oninput=()=>{ rq=q.value; const pos=q.selectionStart; render(); const n=$('#rq'); n.focus(); n.setSelectionRange(pos,pos); };
+  const sb=$('#rSelBtn'); if(sb) sb.onclick=()=>{ rSel=rSel?null:new Set(); rDelArm=false; render(); };
+  const vis=()=>BUY_RULES.filter(r=>r.cat===rTab&&(!rq||(r.name+' '+r.note+' '+r.bk).toLowerCase().includes(rq.toLowerCase())));
+  document.querySelectorAll('[data-rsel]').forEach(el=>{ const t=()=>{ const id=el.dataset.rsel; rSel.has(id)?rSel.delete(id):rSel.add(id); rDelArm=false; render(); }; el.onclick=t; el.onkeydown=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); t(); } }; });
+  document.querySelectorAll('[data-rgsel]').forEach(b=>b.onclick=()=>{ const k=b.dataset.rgsel, l=vis().filter(r=>(ruleSec(r)||r.bk||'Any value')===k), all=l.every(r=>rSel.has(r.id)); l.forEach(r=>all?rSel.delete(r.id):rSel.add(r.id)); rDelArm=false; render(); });
+  const sa=$('#rSelAll'); if(sa) sa.onclick=()=>{ const l=vis(), all=l.length&&l.every(r=>rSel.has(r.id)); l.forEach(r=>all?rSel.delete(r.id):rSel.add(r.id)); rDelArm=false; render(); };
+  const sd=$('#rSelDel'); if(sd) sd.onclick=()=>{ if(!rSel.size) return; if(!rDelArm){ rDelArm=true; render(); return; } const n=rSel.size; BUY_RULES=BUY_RULES.filter(r=>!rSel.has(r.id)); rSel=null; rDelArm=false; saveRules(); render(); toast(`${n} rule${n===1?'':'s'} deleted`); };
   const a=$('#rAdd'); if(a) a.onclick=()=>ruleModal(); document.querySelectorAll('[data-redit]').forEach(b=>b.onclick=()=>ruleModal(b.dataset.redit)); }
 /* ---------- edit accounts (Admin + Super Admin) ---------- */
 const canEditU=u=>!!me&&(isSuper()||(canVendors()&&(u.id===me.id||roleKey(u)!=='super')));
@@ -2133,10 +2158,11 @@ function applyServer(st){
   if(me){ const m=USERS.find(u=>u.id===me.id); if(m){ me=m; paintMe(); } }
   if(Array.isArray(st.pwreqs)) PW_REQS=st.pwreqs; pullCurrent(st); BUDGETS=st.budgets||{}; RECV=st.recv||[]; if(Array.isArray(st.rules)&&st.rules.length){ BUY_RULES=st.rules; if(mergeRules()&&me&&canVendors()) setTimeout(()=>syncShared('rules',{list:BUY_RULES}),0); try{ localStorage.setItem('acv_rules',JSON.stringify(BUY_RULES)); }catch(e){} } if(Array.isArray(st.dismissed)){ st.dismissed.forEach(id=>DISMISSED.add(id)); }
   const seen=new Set();
-  (st.pos||[]).forEach(o=>{ seen.add(o.id); const js=JSON.stringify(o); if(dbLast['srv:'+o.id]===js&&POS.some(x=>x.id===o.id)) return; dbLast['srv:'+o.id]=js; applyPO(JSON.parse(js)); });
+  (st.pos||[]).forEach(o=>{ seen.add(o.id); if(LOCAL_AT[o.id]&&LOCAL_AT[o.id]>REFRESH_T0-1500&&POS.some(x=>x.id===o.id)) return; const js=JSON.stringify(o); if(dbLast['srv:'+o.id]===js&&POS.some(x=>x.id===o.id)) return; dbLast['srv:'+o.id]=js; applyPO(JSON.parse(js)); });
   if(!apiPending) for(let i=POS.length-1;i>=0;i--) if(!seen.has(POS[i].id)) POS.splice(i,1);
 }
-async function apiRefresh(quiet){ if(!API_MODE||!TOKEN||apiPending) return; try{ applyServer(await api('/api/state')); if(signed) syncRefresh(); }
+const LOCAL_AT={}; let REFRESH_T0=0;
+async function apiRefresh(quiet){ if(!API_MODE||!TOKEN||apiPending) return; try{ const t0=Date.now(); const st=await api('/api/state'); if(apiPending) return; REFRESH_T0=t0; applyServer(st); if(signed) syncRefresh(); }
   catch(e){ if(e.status===401){ setToken(''); if(signed){ signOut(); toast('Signed out · please sign in again'); } } else if(!quiet) toast('Can’t reach the server · '+e.message); } }
 function apiSave(body){ apiPending++; return api('/api/state',{body}).catch(e=>{ toast(e.status===403?e.message:'Not saved · '+e.message); }).finally(()=>{ apiPending--; if(!apiPending) apiRefresh(true); }); }
 if(API_MODE){ apiTimer=setInterval(()=>{ if(document.visibilityState==='visible') apiRefresh(true); },6000); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') apiRefresh(true); }); }
@@ -2148,8 +2174,8 @@ let syncQ=Promise.resolve();
 const IMG_UP={};
 async function liftImgs(p){ for(const c of (p.cards||[])){ if(!c.img||!/^data:image\//.test(c.img)||c.img.length<3000) continue; const key=c.img.length+':'+c.img.slice(-48);
     let u=IMG_UP[key]; if(!u){ try{ u=(await api('/api/img',{body:{data:c.img}})).url; IMG_UP[key]=u; }catch(e){ continue; } } c.img=u; } }
-function syncPO(p){ if(API_MODE&&p&&p.id&&(p.cards||[]).some(c=>c.img&&/^data:image\//.test(c.img)&&c.img.length>=3000)){ apiPending++; liftImgs(p).finally(()=>{ apiPending--; syncPO2(p); }); return; } syncPO2(p); }
-function syncPO2(p){ if(API_MODE&&p&&p.id){ const o=slimPO(p); const js=JSON.stringify(o); if(dbLast['out:'+p.id]===js) return; dbLast['out:'+p.id]=js; apiSave({kind:'po',po:o}); return; } if(!DB||!p||!p.id) return; const body={po:slimPO(p),at:Date.now()}; const js=JSON.stringify(body.po); if(dbLast[p.id]===js) return; dbLast[p.id]=js;
+function syncPO(p){ if(p&&p.id) LOCAL_AT[p.id]=Date.now(); if(API_MODE&&p&&p.id&&(p.cards||[]).some(c=>c.img&&/^data:image\//.test(c.img)&&c.img.length>=3000)){ apiPending++; liftImgs(p).finally(()=>{ apiPending--; syncPO2(p); }); return; } syncPO2(p); }
+function syncPO2(p){ if(API_MODE&&p&&p.id){ const o=slimPO(p); const js=JSON.stringify(o); if(dbLast['out:'+p.id]===js) return; dbLast['out:'+p.id]=js; LOCAL_AT[p.id]=Date.now(); apiSave({kind:'po',po:o}).finally(()=>{ LOCAL_AT[p.id]=Date.now(); }); return; } if(!DB||!p||!p.id) return; const body={po:slimPO(p),at:Date.now()}; const js=JSON.stringify(body.po); if(dbLast[p.id]===js) return; dbLast[p.id]=js;
   syncQ=syncQ.then(()=>DB.collection('pos').doc(docId(p.id)).set(body)).catch(e=>{ console.warn('sync',e); toast(e&&e.code==='not_granted'?'You can view but not save shared changes':'Could not save to shared data'); }); }
 function syncShared(k,body){ if(API_MODE){ if(k==='budgets') apiSave({kind:'budgets',map:body.map}); else if(k==='recv') apiSave({kind:'recv',rows:body.rows}); else if(k==='rules') apiSave({kind:'rules',list:body.list}); else if(k==='pwreq') return; else if(k==='users') apiSave({kind:'users',list:body.list.map(u=>({id:u.id,email:u.email,name:u.name,company:u.company,admin:u.admin,role:u.role,active:u.active,deleted:u.deleted,pw:u._new?u.pw:undefined}))}).then(()=>USERS.forEach(u=>{ delete u._new; delete u.pw; })); return; } if(!DB) return; syncQ=syncQ.then(()=>DB.collection('shared').doc(k).set(body)).catch(e=>console.warn('sync',e)); }
 async function dbReset(){ try{ const q=await DB.collection('pos').get(); for(const d of q.docs) await DB.collection('pos').doc(d.id).delete(); await DB.collection('shared').doc('budgets').delete(); await DB.collection('shared').doc('recv').delete(); }catch(e){ console.warn(e); } }
@@ -2311,8 +2337,8 @@ function bindRecv(){
   $('#autoT').onchange=e=>{autoScan=e.target.checked; $('#hintTxt').textContent=autoScan?'Hold the shipping barcode in the frame':'Tap to scan the shipping barcode'; autoScan?startAuto():stopAuto();};
   $('#handle').onclick=()=>{clearTimeout(sheetT); sheetOpen=!sheetOpen; $('#sheet').classList.toggle('shut',!sheetOpen);};
   $('#retryCam').onclick=e=>{e.stopPropagation(); startCam();};
-  $('#demoBtn').onclick=e=>{e.stopPropagation(); const d=$('#demoLabel'); if(d) d.classList.remove('hide'); };
-  $('#demoTop').onclick=e=>{e.stopPropagation(); const d=$('#demoLabel'); if(d) d.classList.toggle('hide'); };
+  { const db=$('#demoBtn'); if(db) db.onclick=e=>{e.stopPropagation(); const d=$('#demoLabel'); if(d) d.classList.remove('hide'); }; }
+  { const dt=$('#demoTop'); if(dt) dt.onclick=e=>{e.stopPropagation(); const d=$('#demoLabel'); if(d) d.classList.toggle('hide'); }; }
   $('#photoIn').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); lockIn(c,true); URL.revokeObjectURL(im.src); }; im.src=URL.createObjectURL(f); e.target.value=''; };
   $('#camwrap').addEventListener('click',e=>{ if(!e.target.isConnected||e.target.closest('.sheet,.cam-top,.cam-off,.demo-label')) return; if(!camStream){toast('Turn on the camera or take a photo');return;} tapScan(); });
   startCam();
@@ -2414,7 +2440,8 @@ function scanList(){
       <div class="val"><b>${money2(d.value)}</b><small>Confidence</small><em style="color:${cc}">${conf}<span class="of5">/5</span></em></div></div>`;
   }).join('')+more;
 }
-let pendingName='New Collection';
+let pendingName='New Collection'; try{ pendingName=localStorage.getItem('acv_pname')||pendingName; }catch(e){}
+const setPending=v=>{ pendingName=v; try{ localStorage.setItem('acv_pname',v); }catch(e){} };
 const nextPO=()=>'PO-2026-'+(seqMax()+1);
 function refreshScan(){
   const L=$('#scList'); if(!L) return;
@@ -2456,7 +2483,7 @@ function createFromScans(){
   const n=seqMax()+1;
   const p={id:'PO-2026-'+n,name:pendingName,type:'Pre-graded',status:'draft',created:'Dec 01, 2026',updated:'Dec 01',carrier:'',tracking:'',
     cards:fresh.map(x=>({desc:x.data.desc,img:x.img,name:x.data.name,set:x.data.set,no:x.data.number,par:x.data.variant||'Base',co:x.data.co,grade:x.data.grade,cert:x.cert,cost:null,ev:x.data.value,cl:x.data.value,conf:x.data.confidence,lastSale:x.data.lastSale||null,language:x.data.language||'English',flag:null}))};
-  POS.unshift(p); persist(true,p); scanBatch=scanBatch.filter(x=>!fresh.includes(x)); toast(p.name+' saved'); pendingName='New Collection'; go('coll',p.id);
+  POS.unshift(p); persist(true,p); scanBatch=scanBatch.filter(x=>!fresh.includes(x)); toast(p.name+' saved'); setPending('New Collection'); go('coll',p.id);
 }
 function bindScanList(){
   const L=$('#scList');
@@ -2583,7 +2610,7 @@ function bindScan(){
   $('#sessRen').onclick=e=>{ e.stopPropagation(); const box=$('#sessName');
     box.innerHTML=`<input class="inp sess-in" id="sessIn" maxlength="60" value="${esc(pendingName)}" aria-label="Collection name">`;
     $('#sessRen').style.display='none'; const i=$('#sessIn'); i.focus(); i.select();
-    const done=save=>{ if(save){ const v=i.value.trim(); if(v){ pendingName=v; pushCurrent(); } } box.textContent=pendingName; $('#sessRen').style.display=''; };
+    const done=save=>{ if(save){ const v=i.value.trim(); if(v){ setPending(v); pushCurrent(); } } box.textContent=pendingName; $('#sessRen').style.display=''; };
     i.onkeydown=k=>{ if(k.key==='Enter') done(true); if(k.key==='Escape') done(false); };
     i.onblur=()=>done(true); i.onclick=k=>k.stopPropagation(); };
   $('#handle').onclick=()=>{clearTimeout(sheetT); sheetOpen=!sheetOpen; $('#sheet').classList.toggle('shut',!sheetOpen);};
@@ -2846,7 +2873,7 @@ function bkCards(p){ const bk=(BUCKETS.find(b=>b[0]===cBucket)||BUCKETS[0])[2]; 
 function bkCopyHTML(p){ const B=BUCKETS.find(b=>b[0]===cBucket)||BUCKETS[0], list=bkCards(p);
   return `<div class="bk-copy"><span>${B[0]==='all'?'All cards':B[1]+' cards'} · <b>${list.length}</b> · ${money(sum(list,c=>+(c.cl??c.ev??0)))}</span><button class="btn sm" data-copyb="${p.id}" ${list.length?'':'disabled'}>${svg('dl',2)}Copy ${B[0]==='all'?'all':esc(B[1])} to Sheet</button>${SHEET_START[B[0]]?`<small class="bk-col">${API_MODE&&PO_SHEETS[p.id]?'writes to':'pastes at'} column ${SHEET_START[B[0]]}</small>`:''}</div>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-copyb]'); if(!b) return; const p=POS.find(x=>x.id===b.dataset.copyb); if(!p) return; const B=BUCKETS.find(x=>x[0]===cBucket)||BUCKETS[0]; copyCollection(p,bkCards(p),B[0]==='all'?'':B[1],B[0]==='all'?'':B[0]); });
-function bindColl(){
+function bindColl(){ { const pp=POS.find(x=>x.id===param); if(pp) warmSheet(pp); }
   const p=POS.find(x=>x.id===param); if(!p) return;
   document.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{ cBucket=b.dataset.bk; cLimit=60; document.querySelectorAll('[data-bk]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.bk===cBucket))); $('#cWrap').innerHTML=cGrid(); $('#bkCopy').innerHTML=bkCopyHTML(p); bindMore(); });
   $('#cSort').onchange=e=>{cSort=e.target.value;cLimit=60;$('#cWrap').innerHTML=cGrid();bindMore();};
@@ -3096,9 +3123,9 @@ function openAcct(){ if(!me) return; pushModal(); let p=$('#acctP'); if(!p){ p=d
      <div class="acct-row"><button class="btn ghost" id="apSave">Change password</button>
       <button class="link" id="apReq" ${asked?'disabled':''}>${asked?'Reset requested · an admin will send you a temporary password':'Forgot it? Request a reset'}</button></div>
     </div>
-    <button class="btn ghost acct-out" id="acOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button>
+    ${IS_LIVE&&!STANDALONE?`<button class="btn ghost" id="acInst" style="margin-top:auto">${svg('dl',2)}Install as app</button>`:''}<button class="btn ghost acct-out" id="acOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button>
    </div></aside>`;
-  const close=()=>{ p.classList.remove('open'); }; p.querySelectorAll('[data-acx]').forEach(b=>b.onclick=close);
+  const close=()=>{ p.classList.remove('open'); }; p.querySelectorAll('[data-acx]').forEach(b=>b.onclick=close); const ai=$('#acInst'); if(ai) ai.onclick=installNow;
   // swipe right to close
   (()=>{ const a=p.querySelector('.acct-p'); let x0=null,dx=0; a.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; dx=0; a.style.transition='none'; },{passive:true});
     a.addEventListener('touchmove',e=>{ if(x0==null) return; dx=e.touches[0].clientX-x0; if(dx>0) a.style.transform=`translateX(${dx}px)`; },{passive:true});
@@ -3122,10 +3149,17 @@ function openAcct(){ if(!me) return; pushModal(); let p=$('#acctP'); if(!p){ p=d
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 if(STANDALONE) document.documentElement.classList.add('standalone');
 // iPhone: suggest adding the portal to the Home Screen so it opens full screen like an app (once a week at most).
-function installHint(){ if(!IS_LIVE||STANDALONE||IN_PHONE) return; const ios=/iP(hone|ad|od)/.test(navigator.userAgent), android=/Android/.test(navigator.userAgent); if(!ios&&!android) return;
-  try{ const t=+localStorage.getItem('acv_inst')||0; if(Date.now()-t<7*864e5) return; localStorage.setItem('acv_inst',Date.now()); }catch(e){}
-  const d=document.createElement('div'); d.className='inst'; d.innerHTML=`<img src="/icon-192.png" alt=""><div><b>Install AC Vendors</b><small>${ios?'Tap Share <span aria-hidden="true">⬆︎</span>, then “Add to Home Screen”. It opens full screen like an app.':'Tap ⋮, then “Add to Home screen” / “Install app”.'}</small></div><button aria-label="Close">×</button>`;
-  d.querySelector('button').onclick=()=>d.remove(); document.body.appendChild(d); setTimeout(()=>d.remove(),15000); }
+let BIP=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); BIP=e; installHint(true); });
+window.addEventListener('appinstalled',()=>{ BIP=null; const d=document.querySelector('.inst'); if(d) d.remove(); toast('AC Vendors installed'); });
+if(IS_LIVE&&'serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+function installHint(force){ if(!IS_LIVE||STANDALONE||IN_PHONE||document.querySelector('.inst')) return; const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  if(!ios&&!BIP) return;
+  try{ const t=+localStorage.getItem('acv_inst')||0; if(Date.now()-t<3*864e5) return; localStorage.setItem('acv_inst',Date.now()); }catch(e){}
+  const d=document.createElement('div'); d.className='inst'; d.innerHTML=`<img src="/icon-192.png" alt=""><div><b>Install AC Vendors</b><small>${BIP?'Opens in its own window from your Home Screen, Dock or desktop — no link needed.':'Tap Share <span aria-hidden="true">⬆︎</span>, then “Add to Home Screen”. It opens full screen like an app.'}</small></div>${BIP?'<button class="btn inst-go">Install</button>':''}<button class="inst-x" aria-label="Close">×</button>`;
+  d.querySelector('.inst-x').onclick=()=>d.remove(); const g=d.querySelector('.inst-go'); if(g) g.onclick=async()=>{ const e=BIP; BIP=null; d.remove(); if(e){ e.prompt(); try{ await e.userChoice; }catch(_){} } };
+  document.body.appendChild(d); setTimeout(()=>d.remove(),20000); }
+function installNow(){ if(BIP){ const e=BIP; BIP=null; e.prompt(); return; } toast(/iP(hone|ad|od)/.test(navigator.userAgent)?'Tap Share ⬆︎ then “Add to Home Screen”':'In Chrome or Edge: click the install icon in the address bar (or ⋮ → Cast, save and share → Install)',8000); }
 function signedIn(){ try{return localStorage.getItem('acv_user');}catch(e){return null;} }
 function enter(email){
   me=liveUsers().find(u=>u.email===email.toLowerCase()); if(!me||!me.active){ me=null; try{localStorage.removeItem('acv_user');}catch(e){} drawTabs(); return; }

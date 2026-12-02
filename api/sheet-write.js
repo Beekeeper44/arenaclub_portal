@@ -7,6 +7,16 @@ const { callScript } = require('./_lib/script');
 module.exports = async (req, res) => {
   try {
     await init();
+    if (req.method === 'GET' && req.query && req.query.token) { // short-lived signed pass so the browser can call the Apps Script directly (faster)
+      if (!(await currentUser(req))) throw err(401, 'Not signed in');
+      const exec = String(process.env.SHEETS_WRITE_URL || '').trim(), secret = String(process.env.SHEETS_WRITE_SECRET || '').trim().replace(/^["']|["']$/g, '');
+      if (!exec || !secret) throw err(500, 'SHEETS_WRITE_URL / SHEETS_WRITE_SECRET are not set');
+      const url = String(req.query.url || ''); const sheetId = (url.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/) || [])[1];
+      if (!sheetId) throw err(400, 'This PO has no Google Sheet link');
+      const gid = (url.match(/[#?&]gid=(\d+)/) || [])[1] || '', exp = Date.now() + 30 * 60 * 1000;
+      const sig = require('crypto').createHmac('sha256', secret).update(sheetId + '|' + exp).digest('base64url');
+      return send(res, 200, { exec, sheetId, gid, exp, sig });
+    }
     if (req.method === 'GET') { // /api/sheet-write?check=1 → is the Apps Script reachable?
       const target = process.env.SHEETS_WRITE_URL; if (!target) throw err(500, 'SHEETS_WRITE_URL is not set');
       const j = await callScript(target, null); return send(res, 200, { reachable: true, script: j, secretSet: !!process.env.SHEETS_WRITE_SECRET });
@@ -25,7 +35,7 @@ module.exports = async (req, res) => {
       lastSale: String(c.lastSale || '').slice(0, 20), confidence: c.confidence ?? '', clEv: c.clEv ?? '', comp: c.comp ?? '',
     })).filter(c => c.cert);
     if (!cards.length) throw err(400, 'No cards to write');
-    const payload = JSON.stringify({ secret, sheetId, gid, cards, includeComp: !!b.includeComp, bucket: ['500', '100', '1'].includes(String(b.bucket)) ? String(b.bucket) : '' });
+    const payload = JSON.stringify({ secret, sheetId, gid, cards, includeComp: !!b.includeComp, bucket: ['500', '100', '1'].includes(String(b.bucket)) ? String(b.bucket) : '', wid: String(b.wid || '').slice(0, 80) });
     const j = await callScript(target, payload);
     if (j.error && /not allowed/i.test(j.error)) throw err(403, 'Sheet writer refused the secret. In Apps Script → Project Settings → Script properties, SECRET must be exactly the same text as SHEETS_WRITE_SECRET in Vercel (no quotes or spaces). After changing Vercel, redeploy the site.');
     if (j.error) throw err(502, 'Sheet: ' + j.error);
