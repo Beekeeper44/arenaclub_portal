@@ -50,3 +50,5 @@ Rows paste at Grading Company: column **E** ($500+), **AA** ($100–$499), **AW*
 
 ## Barcode reader
 `vendor/zxing-reader.js` + `vendor/zxing_reader.wasm` are zxing-wasm 3.1.8 (MIT, see `vendor/zxing-wasm-LICENSE`). The live site loads them from `/vendor/` so slab barcodes decode on iPhone Safari, which has no built-in barcode reader.
+
+`vendor/tess/` is Tesseract.js 5.1.1 (Apache-2.0, see `vendor/tess/LICENSE-tesseract.js`) with the English model. When a slab barcode can’t be read, the app reads the cert number from the label with it.

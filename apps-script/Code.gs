@@ -12,8 +12,9 @@
 function doPost(e) {
   try {
     var body = JSON.parse(e.postData.contents || '{}');
-    var secret = PropertiesService.getScriptProperties().getProperty('SECRET');
-    if (!secret || body.secret !== secret) return out_({ error: 'Not allowed' });
+    var secret = String(PropertiesService.getScriptProperties().getProperty('SECRET') || '').trim().replace(/^["']|["']$/g, '');
+    if (!secret) return out_({ error: 'Not allowed: the SECRET script property is not set' });
+    if (String(body.secret || '').trim() !== secret) return out_({ error: 'Not allowed: secret does not match' });
     var ss = SpreadsheetApp.openById(body.sheetId);
     var sh = ss.getSheets().filter(function (s) { return String(s.getSheetId()) === String(body.gid); })[0] || ss.getSheets()[0];
     var lock = LockService.getDocumentLock(); lock.waitLock(20000);
@@ -70,4 +71,4 @@ function write_(sh, cards, includeComp, bucket) {
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 // Open the /exec URL in a browser to check the deployment is live.
-function doGet() { return out_({ ok: true, app: "ACV Sheet Writer" }); }
+function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }

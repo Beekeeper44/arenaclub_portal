@@ -279,6 +279,7 @@ textarea.inp{min-height:110px;resize:vertical}
 .empty{padding:40px 16px;text-align:center;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--accent);color:var(--accent-ink);font-weight:800;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:99;font-size:13px}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:#FF5C5C;color:#fff}
 body:has(#view.full) .toast{bottom:auto;top:calc(150px + env(safe-area-inset-top,0px))}
 
 /* camera scan */
@@ -299,7 +300,7 @@ body:has(#view.full) .toast{bottom:auto;top:calc(150px + env(safe-area-inset-top
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
 .tog input:checked+.sw{background:var(--accent)}.tog input:checked+.sw::after{transform:translateX(22px)}
 .tog input:focus-visible+.sw{outline:2px solid var(--accent);outline-offset:2px}
-.frame{position:absolute;left:50%;top:calc(50% - 43px);height:min(clamp(220px,calc(100% - 230px),640px),calc(86vw * 522 / 310));aspect-ratio:310/522;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+.frame{position:absolute;left:50%;top:94px;height:max(220px,min(calc(100% - 94px - 175px),calc(92vw * 522 / 310),720px));aspect-ratio:310/522;transform:translateX(-50%);pointer-events:none;z-index:2}
 .frame i{position:absolute;width:30px;height:30px;border:3px solid rgba(255,255,255,.85);transition:border-color .15s}
 .frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
 .frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
@@ -644,6 +645,15 @@ button.u-cell{background:none;border:0;padding:0;text-align:left;color:inherit;c
 @media (pointer:coarse){input,select,textarea{font-size:16px!important}}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .zoom-btn{position:absolute;right:14px;top:calc(50% + 120px);z-index:4;min-width:52px;justify-content:center}
+.label-zone{position:absolute;left:4%;right:4%;top:2.5%;height:22%;border:2px dashed rgba(57,255,20,.85);border-radius:8px;background:rgba(57,255,20,.06);display:flex;align-items:flex-end;justify-content:center}
+.label-zone span{transform:translateY(calc(100% + 6px));font-size:11px;font-weight:800;color:#39FF14;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
+.frame.locked .label-zone{border-color:#39FF14;background:rgba(57,255,20,.14)}.frame.miss .label-zone{border-color:var(--warn)}
+.cr-ven{color:#39FF14;font-weight:700}
+.cr-nums{display:flex;gap:16px;flex:none;text-align:right}.cr-nums span{display:flex;flex-direction:column;min-width:64px}.cr-nums i{font-style:normal;font-size:10px;color:var(--muted);letter-spacing:.03em}.cr-nums b{font-size:13px;color:var(--accent)}.cr-nums b.y,.col-tile em.y{color:#FDE047}
+@media (max-width:700px){.cr-nums .cr-comp{display:none}.cr-nums{gap:10px}.cr-nums span{min-width:54px}.col-row .pill{display:none}}
+.ct-ven{display:block;color:#39FF14;font-weight:700;font-size:11px;margin:-2px 0 4px}
+.vendor-card button.avatar{background:linear-gradient(135deg,#39FF14,#0f6b00);color:var(--accent-ink);padding:0;width:36px;height:36px}.vendor-card button.avatar:hover{color:var(--accent-ink)}
+.ven-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid rgba(57,255,20,.45);background:rgba(57,255,20,.08);color:#39FF14;font-size:12.5px;font-weight:700;white-space:nowrap}.ven-chip svg{width:14px;height:14px;stroke:currentColor}
 .role-fixed{display:inline-block;padding:8px 12px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:10px;font-size:13px;color:var(--text);white-space:nowrap}
 .em-grid{margin:14px 0 4px}
 .st-tag{font-size:13px;font-weight:800;color:var(--dim)}.st-tag.on{color:var(--text)}
@@ -942,28 +952,28 @@ body.phone-on .app,body.phone-on .login,body.phone-on .toast,body.phone-on .revi
 <body>
 
 <div class="login" id="login">
-  <div class="login-card" id="loginForm" role="form">
+  <form class="login-card" id="loginForm" method="post" action="#" autocomplete="on" novalidate>
     <img src="LOGO_SRC" alt="Arena Club">
     <h2>Vendor Portal</h2>
     <p>Sign in to manage your purchase orders</p>
     <div class="demo-acc"><button type="button" data-acc="slabsource@yahoo.com" data-pw="ss123">Vendor demo</button><button type="button" data-acc="alan@arenaclub.com" data-pw="alan123">Admin demo</button></div>
-    <div class="field"><label for="em">Email</label><input class="inp" id="em" type="email" autocomplete="email" value=""></div>
+    <div class="field"><label for="em">Email</label><input class="inp" id="em" type="email" autocomplete="username" value=""></div>
     <div class="field"><label for="pw">Password</label><input class="inp" id="pw" type="password" autocomplete="current-password" value=""></div>
     <div class="err" id="loginErr"></div>
-    <button class="btn" type="button" id="signInBtn">Sign in</button>
+    <button class="btn" type="submit" id="signInBtn">Sign in</button>
     <p class="lg-alt">New here? <button type="button" class="link" id="toSignup">Create an account</button></p>
-  </div>
-  <div class="login-card hidden" id="signupForm" role="form">
+  </form>
+  <form class="login-card hidden" id="signupForm" method="post" action="#" autocomplete="on" novalidate>
     <h2>Create an account</h2>
     <p>Vendors and Arena Club team members</p>
     <div class="field"><label for="su1">Full name</label><input class="inp" id="su1" autocomplete="name" placeholder="First and last name"></div>
-    <div class="field"><label for="su2">Email</label><input class="inp" id="su2" type="email" autocomplete="email" placeholder="you@company.com"></div>
+    <div class="field"><label for="su2">Email</label><input class="inp" id="su2" type="email" autocomplete="username" placeholder="you@company.com"></div>
     <div class="field" id="suCoF"><label for="su3">Company</label><input class="inp" id="su3" autocomplete="organization" placeholder="Your company name"></div>
     <div class="field"><label for="su4">Password</label><input class="inp" id="su4" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
     <div class="err" id="suErr"></div>
-    <button class="btn" type="button" id="signUpBtn">Create account</button>
+    <button class="btn" type="submit" id="signUpBtn">Create account</button>
     <p class="lg-alt">Have an account? <button type="button" class="link" id="toSignin">Sign in</button></p>
-  </div>
+  </form>
 </div>
 
 <div class="app">
@@ -1243,7 +1253,7 @@ $('#navToggle').onclick=()=>{ appEl.classList.toggle('collapsed'); try{localStor
 syncToggle();
 $('#bell').onclick=()=>go('notifications');
 
-function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms||2400);}
+function toast(m,ms,kind){const t=$('#toast');t.textContent=m;t.classList.toggle('err',kind==='err');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms||2400);}
 
 /* ---------- views ---------- */
 const TITLES={rules:'Rules',users:'Users',vendors:'Vendors',coll:'Collection',card:'Card',current:'Current batch',home:'Home',scan:'Scan',collection:'PO Collections',history:'History',notifications:'Notifications',po:'Purchase order',settings:'Settings'};
@@ -1278,7 +1288,7 @@ const GS_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 
 function sheetBox(p,editing){
   const u=PO_SHEETS[p.id];
   if(u&&!editing) return `<div class="sheet-box" id="sheetBox"><span class="gs">${GS_ICON}</span><div class="sb-main"><b>Google Sheet</b><a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">Click me</a></div><button class="btn ghost sm" data-copylink="${esc(u)}" title="Copy link">Copy</button><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Open</a><button class="ren" data-sheet-edit="${p.id}" aria-label="Change sheet link" title="Change">${svg('edit',2)}</button></div>`;
-  return `<div class="sheet-box" id="sheetBox"><span class="gs">${GS_ICON}</span><input class="inp" id="sheetIn" type="url" inputmode="url" placeholder="Paste Google Sheet link" aria-label="Google Sheet link" value="${esc(editing?u||'':'')}"><button class="btn sm" data-sheet-save="${p.id}">Save</button></div>`;
+  return `<div class="sheet-box" id="sheetBox"><span class="gs">${GS_ICON}</span><input class="inp" id="sheetIn" type="url" inputmode="url" autocomplete="off" data-lpignore="true" data-1p-ignore name="po-sheet-link" placeholder="Paste Google Sheet link" aria-label="Google Sheet link" value="${esc(editing?u||'':'')}"><button class="btn sm" data-sheet-save="${p.id}">Save</button></div>`;
 }
 document.addEventListener('click',e=>{
   const sv=e.target.closest('[data-sheet-save]'), ed=e.target.closest('[data-sheet-edit]');
@@ -1541,7 +1551,7 @@ function po(){
   const st=STATUS[p.status].s; const fl=flags(p); const pre=p.type==='Pre-graded';
   const e=ev(p), c=cost(p);
   return `<button class="back" data-go="history">${svg('back',2)}History</button>
-  <div class="d-head"><div class="d-name"><div class="d-row"><h2 id="poTitle">${esc(poName(p)||p.id)}</h2><button class="ren" id="renBtn" aria-label="Rename collection" title="Rename">${svg('edit',2)}</button>${costChip(p)}</div></div>${p.status==='draft'?'':pill(p.status)}<div class="sp"></div><div class="hd-acts"><button class="btn ghost sm" id="csvOut">${svg('dl',2)}Copy<span class="lg"> to Sheet</span></button>${PO_SHEETS[p.id]?`<button class="btn ghost sm" data-pullsheet="${p.id}" title="Pull Comp values from the Google Sheet">${svg('dl',2)}Pull comps</button><button class="btn ghost sm" data-pushsheet="${p.id}" title="Write these cards into the Google Sheet">${svg('upload',2)}Send<span class="lg"> to Sheet</span></button>`:''}</div></div>
+  <div class="d-head"><div class="d-name"><div class="d-row"><h2 id="poTitle">${esc(poName(p)||p.id)}</h2><button class="ren" id="renBtn" aria-label="Rename collection" title="Rename">${svg('edit',2)}</button>${isAdmin()?`<span class="ven-chip">${svg('inv',2)}${esc(vco(p))}</span>`:''}${costChip(p)}</div></div>${p.status==='draft'?'':pill(p.status)}<div class="sp"></div><div class="hd-acts"><button class="btn ghost sm" id="csvOut">${svg('dl',2)}Copy<span class="lg"> to Sheet</span></button>${PO_SHEETS[p.id]?`<button class="btn ghost sm" data-pullsheet="${p.id}" title="Pull Comp values from the Google Sheet">${svg('dl',2)}Pull comps</button><button class="btn ghost sm" data-pushsheet="${p.id}" title="Write these cards into the Google Sheet">${svg('upload',2)}Send<span class="lg"> to Sheet</span></button>`:''}</div></div>
   ${p.status!=='draft'?`<div class="po-cyc">${cycleBar(p.status)}</div>`:''}
   ${flowBar(p)}
   ${pkgs(p).length?`<div class="box pk-box"><div class="box-h"><h3>Packages</h3><div class="sp"></div><span class="pill p-info">${pkgs(p).length}</span></div>${pkgs(p).map((k,i)=>{const got=(p.rcvd||[]).includes(normT(k.tracking))||['arrived','qa','grading','released','paid'].includes(p.status); return `<div class="pk-row"><span class="pk-n">${i+1}</span><div><b>${carPill(k.carrier)}</b><small>${esc(k.tracking)}</small></div><span class="pill ${got?'p-green':'p-info'}">${got?'Received':'In transit'}</span></div>`;}).join('')}</div>`:''}
@@ -1585,7 +1595,7 @@ function writeSheet(p,cards,n,bucket){ const u=PO_SHEETS[p.id]; if(!u){ toast('L
   if(!cards.length){ toast('No cards in this group to write'); return Promise.resolve(); }
   const rows=cards.map(c=>({cert:c.cert,grader:String(c.co||'').toLowerCase(),desc:sheetDesc(c),lastSale:sheetDate(c.lastSale&&c.lastSale.date),confidence:c.conf??c.confidence??'',clEv:+(+(c.cl??c.ev??0)).toFixed(2),comp:c.comp??''}));
   toast(`Writing ${n||rows.length+' cards'} to the sheet…`);
-  return api('/api/sheet-write',{body:{url:u,cards:rows,includeComp:rows.some(c=>c.comp!==''),bucket:bucket||''}}).then(j=>toast(`Written to the sheet${bucket&&SHEET_START[bucket]?' at column '+SHEET_START[bucket]:''} · ${j.updated} updated · ${j.added} added${j.skipped&&j.skipped.length?` · ${j.skipped.length} had no empty row`:''}`)).catch(x=>toast(x.message)); }
+  return api('/api/sheet-write',{body:{url:u,cards:rows,includeComp:rows.some(c=>c.comp!==''),bucket:bucket||''}}).then(j=>toast(`Written to the sheet${bucket&&SHEET_START[bucket]?' at column '+SHEET_START[bucket]:''} · ${j.updated} updated · ${j.added} added${j.skipped&&j.skipped.length?` · ${j.skipped.length} had no empty row`:''}`)).catch(x=>toast(x.message,9000,'err')); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-copyp]'); if(!b) return; const p=POS.find(x=>x.id===b.dataset.copyp); if(p) copyCollection(p); });
 function exportCSV(p){
   const pre=p.type==='Pre-graded';
@@ -1962,7 +1972,7 @@ function scan(){
       <div style="display:flex;gap:8px"><button class="glass" id="toManual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></svg>Manual Entry</button>${IS_LIVE?'':'<button class="glass" id="demoTop">Demo</button>'}</div>
       <label class="glass tog">Auto Scan<input type="checkbox" id="autoT" ${autoScan?'checked':''}><span class="sw"></span></label>
     </div>
-    <div class="frame" id="frame"><i></i><i></i><i></i><i></i><span class="lock-msg" id="lockMsg">Locked</span>
+    <div class="frame" id="frame"><i></i><i></i><i></i><i></i><div class="label-zone" aria-hidden="true"><span>Label · barcode &amp; cert</span></div><span class="lock-msg" id="lockMsg">Locked</span>
     <div class="tap-hint" id="tapHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg><span id="hintTxt">${autoScan?'Hold the slab inside the frame':'Tap anywhere to scan'}</span></div></div>
     <section class="sheet ${sheetOpen?'':'shut'}" id="sheet" aria-label="Recent scans">
       <button class="handle" id="handle" aria-label="Show or hide recent scans"><span></span></button>
@@ -2319,10 +2329,17 @@ async function runLookup(x){
   x.match=match; x.data=data; x.co=data.co||x.co; x.state='done'; refreshScan();
   openReview(x);
 }
+// Duplicate cert check: this scan batch, the current batch, and every saved collection / PO.
+function dupWhere(cert,exceptId){ if(!cert) return null;
+  if(scanBatch.some(x=>x.cert===cert&&x.id!==exceptId)) return 'already scanned in this batch';
+  if(CURRENT.some(x=>x.cert===cert)) return 'already in your current batch';
+  const p=POS.find(p=>(p.cards||[]).some(c=>String(c.cert)===cert)); if(p) return 'already in '+collLabel(p);
+  return null; }
+function dupError(cert,where){ toast('Duplicate cert '+cert+' · '+where,4200,'err'); const fm=$('#frame'), lm=$('#lockMsg'); if(fm&&lm){ lm.textContent='Duplicate cert'; fm.classList.add('locked','miss'); setTimeout(()=>fm.classList.remove('locked','miss'),1600); } try{ navigator.vibrate&&navigator.vibrate([80,60,80]); }catch(e){} }
 function addScan({cert,co,img}){
   cert=(cert||'').replace(/\D/g,'');
   if(cert && cert.length<6) cert='';
-  if(cert && scanBatch.some(x=>x.cert===cert)){toast('Cert '+cert+' is already scanned');return false;}
+  { const w=dupWhere(cert); if(w){ dupError(cert,w); return false; } }
   const x={id:++sid,cert,co:co||'PSA',img,match:null,data:null,state:cert?'loading':'unread'};
   scanBatch.unshift(x); sheetAll=false;
   if(!cert){ clearTimeout(sheetT); sheetOpen=true; const sh=$('#sheet'); if(sh) sh.classList.remove('shut'); }
@@ -2439,7 +2456,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&(reviewing||$('#re
 function fixCert(id){
   const v=(($(`[data-fix="${id}"]`)||{}).value||'').replace(/\D/g,''); const co=($(`[data-fco="${id}"]`)||{}).value||'PSA';
   if(v.length<6){toast('Cert numbers are at least 6 digits');return;}
-  if(scanBatch.some(x=>x.cert===v)){toast('Cert '+v+' is already scanned');return;}
+  { const w=dupWhere(v,id); if(w){ dupError(v,w); return; } }
   const x=scanBatch.find(y=>y.id===id); if(!x) return;
   x.cert=v; x.co=co; runLookup(x);
 }
@@ -2478,7 +2495,7 @@ async function startCam(){
   stopCam();
   try{
     camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false});
-    const v=$('#camV'); if(!v){stopCam();return;} v.srcObject=camStream; await v.play(); fitVideo(); v.onloadedmetadata=fitVideo; v.onresize=fitVideo; addZoom();
+    const v=$('#camV'); if(!v){stopCam();return;} v.srcObject=camStream; await v.play(); fitVideo(); v.onloadedmetadata=fitVideo; v.onresize=fitVideo; addZoom(); if(IS_LIVE&&!isRecv()) setTimeout(()=>ocrReady().catch(()=>{}),1500);
     $('#camOff').classList.add('hidden');
     if(autoScan) startAuto();
   }catch(e){ camStream=null; const o=$('#camOff'); if(o) o.classList.remove('hidden'); }
@@ -2495,18 +2512,21 @@ function addZoom(){ const w=$('#camwrap'); if(!w||!camStream) return; const tr=c
   w.appendChild(b); }
 function stopCam(){ stopAuto(); if(camStream){camStream.getTracks().forEach(t=>t.stop()); camStream=null;} }
 // Auto Scan: grabs when a barcode reads, or when a card/slab is held steady inside the frame.
-let autoSig=null, autoLast=null, autoSteady=0;
+let autoSig=null, autoLast=null, autoSteady=0, autoDup=null;
 function frameSig(c){ const cr=frameCrop(c)||c; const W=24,H=40,t=document.createElement('canvas'); t.width=W; t.height=H; const g=t.getContext('2d'); g.drawImage(cr,0,0,W,H);
   const d=g.getImageData(0,0,W,H).data, a=new Float32Array(W*H); for(let i=0;i<W*H;i++) a[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
   let e=0; for(let y=0;y<H;y++) for(let x=1;x<W;x++) e+=Math.abs(a[y*W+x]-a[y*W+x-1]); for(let y=1;y<H;y++) for(let x=0;x<W;x++) e+=Math.abs(a[y*W+x]-a[(y-1)*W+x]);
   let m=0; for(const v of a) m+=v; m/=a.length; let sd=0; for(const v of a) sd+=(v-m)*(v-m); return {a,edge:e/(W*H),sd:Math.sqrt(sd/a.length)}; }
 const sigDiff=(p,q)=>{ if(!p||!q) return 255; let s=0; for(let i=0;i<p.a.length;i++) s+=Math.abs(p.a[i]-q.a[i]); return s/p.a.length; };
-function startAuto(){ stopAuto(); autoSig=null; autoLast=null; autoSteady=0; autoTimer=setInterval(async()=>{ if(busy||reviewing||!camStream) return; const c=grab(); if(!c) return; const code=await decode(c,true);
+function startAuto(){ stopAuto(); autoSig=null; autoLast=null; autoSteady=0; autoDup=null; autoTimer=setInterval(async()=>{ if(busy||reviewing||!camStream) return; const c=grab(); if(!c) return; const lab=isRecv()?null:labelCrop(frameCrop(c)); const code=(lab&&await decode(lab,true))||await decode(c,true);
   if(code&&isRecv()){ const t=parseTracking(code); if(t.num&&!RECV.some(x=>x.num===t.num&&Date.now()-x.t<8000)) lockIn(c,false,code); return; }
-  if(code){ const cert=code.replace(/\D/g,''); if(cert.length>=6&&!scanBatch.some(x=>x.cert===cert)){ autoSig=frameSig(c); lockIn(c,false,code); return; } }
   if(isRecv()) return;
-  const sg=frameSig(c), steady=sigDiff(sg,autoLast)<9, card=sg.edge>16&&sg.sd>22, fresh=sigDiff(sg,autoSig)>28; autoLast=sg;
-  autoSteady=steady&&card&&fresh?autoSteady+1:0; const h=$('#hintTxt'); if(h) h.textContent=card&&fresh?(autoSteady?'Hold still…':'Card found · hold still'):'Hold the slab inside the frame';
+  const sg=frameSig(c), card=sg.edge>16&&sg.sd>22;
+  if(!card){ autoSig=null; autoDup=null; } // card taken away: the next card is always a new scan
+  if(code&&!autoSig){ const cert=code.replace(/\D/g,''); if(cert.length>=6){ const w=dupWhere(cert); autoSig=sg; autoLast=sg;
+      if(w){ if(autoDup!==cert){ autoDup=cert; dupError(cert,w); } return; } lockIn(c,false,code); return; } }
+  const steady=sigDiff(sg,autoLast)<9, fresh=!autoSig; autoLast=sg;
+  autoSteady=steady&&card&&fresh?autoSteady+1:0; const h=$('#hintTxt'); if(h) h.textContent=!card?'Hold the slab inside the frame':fresh?(autoSteady?'Hold still…':'Card found · hold still'):'Scanned · remove the card for the next one';
   if(autoSteady>=2){ autoSteady=0; autoSig=sg; lockIn(c,false); } },650); }
 function stopAuto(){ if(autoTimer){clearInterval(autoTimer);autoTimer=null;} }
 function grab(){
@@ -2520,8 +2540,9 @@ async function lockIn(c,fromPhoto,known){
   if(fr){ fr.src=c.toDataURL('image/jpeg',.8); fr.classList.add('on'); }
   if(fl){ fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); }
   if(fm){ fm.classList.add('locked'); lm.textContent='Reading label…'; }
-  const crop=fromPhoto?null:frameCrop(c);
-  const code=known||await decode(c)||(crop&&await decode(crop));
+  const crop=fromPhoto?null:frameCrop(c), lab=labelCrop(crop);
+  let code=known||(lab&&await decode(lab,true))||await decode(c)||(crop&&await decode(crop));
+  if(!code&&!isRecv()){ if(lm) lm.textContent='Reading cert number…'; const n=await ocrCert(lab||c); if(n){ code=n; toast('Cert '+n+' read from the label · check it matches'); } }
   if(lm) lm.textContent=code?'Locked':'No barcode found';
   if(fm) fm.classList.toggle('miss',!code);
   if(isRecv()) recvCode(code||''); else addScan({cert:code||'',img:slabShot(crop||c)});
@@ -2539,6 +2560,22 @@ function frameCrop(c){
   const t=document.createElement('canvas'); t.width=Math.round(sw); t.height=Math.round(sh);
   t.getContext('2d').drawImage(c,sx,sy,sw,sh,0,0,t.width,t.height); return t;
 }
+// The slab label (barcode + cert number) sits in the top of the frame: crop it and enlarge it for the readers.
+function labelCrop(fc){ if(!fc) return null; const h=Math.round(fc.height*.30), up=Math.min(3,1800/fc.width); const t=document.createElement('canvas'); t.width=Math.round(fc.width*up); t.height=Math.round(h*up);
+  const g=t.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(fc,0,0,fc.width,h,0,0,t.width,t.height); return t; }
+// Cert number OCR (Tesseract) when the barcode can't be read. Loaded on first use.
+let ocrW=null, ocrP=null;
+const OCR_BASE=IS_LIVE||window.__ZXW_BASE?(window.__ZXW_BASE||'/vendor/')+'tess/':null;
+function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>no(new Error('load '+src)); document.head.appendChild(s); }); }
+function ocrReady(){ if(ocrP) return ocrP; ocrP=(async()=>{ if(!window.Tesseract) await loadScript(OCR_BASE?OCR_BASE+'tesseract.min.js':'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    const opt=OCR_BASE?{workerPath:OCR_BASE+'worker.min.js',corePath:OCR_BASE,langPath:OCR_BASE.replace(/\/$/,''),gzip:true}:{};
+    ocrW=await Tesseract.createWorker('eng',1,opt); await ocrW.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'11'}); return ocrW; })().catch(e=>{ ocrP=null; throw e; }); return ocrP; }
+function bw(cv){ const t=document.createElement('canvas'); t.width=cv.width; t.height=cv.height; const g=t.getContext('2d'); g.drawImage(cv,0,0); const im=g.getImageData(0,0,t.width,t.height), d=im.data;
+  let sum=0; for(let i=0;i<d.length;i+=4){ const v=d[i]*.3+d[i+1]*.59+d[i+2]*.11; d[i]=v; sum+=v; } const m=sum/(d.length/4);
+  for(let i=0;i<d.length;i+=4){ const v=d[i]<m*.78?0:255; d[i]=d[i+1]=d[i+2]=v; } g.putImageData(im,0,0); return t; }
+async function ocrCert(cv){ if(!cv) return null; try{ const w=await ocrReady(); let best=null;
+    for(const src of [cv,bw(cv)]){ const r=await w.recognize(src); const runs=(r.data.text||'').replace(/[^0-9\n ]/g,' ').split(/\s+/).filter(x=>/^\d{7,10}$/.test(x)); for(const x of runs) if(!best||x.length>best.length) best=x; if(best&&best.length>=8) break; }
+    return best; }catch(e){ console.warn('ocr',e); return null; } }
 // Card photo like the demo: the slab inside the scan frame, cropped to slab shape (310:522), 520px wide.
 function slabShot(c){ const A=310/522; let w=c.width,h=c.height,x=0,y=0; if(w/h>A){ const nw=h*A; x=(w-nw)/2; w=nw; } else { const nh=w/A; y=(h-nh)/2; h=nh; }
   const t=document.createElement('canvas'); t.width=520; t.height=Math.round(520/A); t.getContext('2d').drawImage(c,x,y,w,h,0,0,t.width,t.height); return t.toDataURL('image/jpeg',.82); }
@@ -2631,34 +2668,42 @@ function collection(){
   const all=allCards(), counts={}; all.forEach(c=>{const k=category(c); counts[k]=(counts[k]||0)+1;});
   const cats=CAT_ORDER.filter(k=>counts[k]);
   if(cFilter!=='all'&&!counts[cFilter]) cFilter='all';
-  return hero('collection','PO Collections','Every collection you have sent or are sending to Arena Club.')+
+  const vends=isAdmin()?[...new Set(POS.map(vco))].sort():[]; if(colVendor!=='all'&&!vends.includes(colVendor)) colVendor='all';
+  return hero('collection','PO Collections',isAdmin()?`Every vendor collection · ${POS.length} PO${POS.length===1?'':'s'} from ${vends.length} vendor${vends.length===1?'':'s'}`:'Every collection you have sent or are sending to Arena Club.')+
   `<div class="cat-bar" role="group" aria-label="Category"><button class="chip" data-cf="all" aria-pressed="${cFilter==='all'}">All <span>${all.length}</span></button>${cats.map(k=>`<button class="chip" data-cf="${k}" aria-pressed="${cFilter===k}">${k} <span>${counts[k]}</span></button>`).join('')}</div>
-   <div class="toolbar"><label class="search">${svg('search',2)}<input id="colq" placeholder="Search collections or cards" value="${esc(colq)}"></label>
-   <select class="inp sort-sel" id="colSort" aria-label="Sort collections"><option value="name" ${colSort==='name'?'selected':''}>Name A–Z</option><option value="new" ${colSort==='new'?'selected':''}>Newest</option><option value="value" ${colSort==='value'?'selected':''}>Value: high to low</option><option value="cards" ${colSort==='cards'?'selected':''}>Most cards</option></select>
+   <div class="toolbar"><label class="search">${svg('search',2)}<input id="colq" placeholder="${isAdmin()?'Search vendor, collection or card':'Search collections or cards'}" value="${esc(colq)}"></label>
+   <select class="inp sort-sel" id="colSort" aria-label="Sort collections"><option value="name" ${colSort==='name'?'selected':''}>Name A–Z</option><option value="new" ${colSort==='new'?'selected':''}>Newest</option><option value="value" ${colSort==='value'?'selected':''}>Value: high to low</option><option value="cards" ${colSort==='cards'?'selected':''}>Most cards</option><option value="cost" ${colSort==='cost'?'selected':''}>Purchase cost: high to low</option>${isAdmin()?`<option value="vendor" ${colSort==='vendor'?'selected':''}>Vendor A–Z</option>`:''}</select>
+   ${isAdmin()&&vends.length?`<select class="inp sort-sel" id="colVen" aria-label="Vendor"><option value="all">All vendors</option>${vends.map(v=>`<option ${colVendor===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`:''}
    <div class="vt" role="group" aria-label="View"><button data-cv="list" aria-pressed="${colView==='list'}" aria-label="List view" title="List"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button data-cv="grid" aria-pressed="${colView==='grid'}" aria-label="Grid view" title="Grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button></div></div>
    <div id="colWrap">${colGrid()}</div>`;
 }
+const poCL=(cards)=>sum(cards,c=>+(c.cl??c.ev??0));
+const poCompV=(cards)=>{ const k=cards.filter(c=>c.comp!=null&&c.comp!==''); return k.length?sum(k,c=>+c.comp):null; };
+function poCostKnown(p){ const v=SHEET_COST[p.id]??p.sheetCost; if(v!=null) return v; if(!IS_LIVE&&p.id===DEMO_ID) return DEMO_SHEET_COST; const c=cost(p); return c>0?c:null; }
+let colVendor='all';
 function colList(){
   const s=colq.toLowerCase(), order=POS.map(p=>p.id);
   const list=POS.map(p=>{ const cards=p.cards.filter(c=>cFilter==='all'||category(c)===cFilter); return {p,cards}; })
-    .filter(({p,cards})=>cards.length&&(!s||collLabel(p).toLowerCase().includes(s)||p.id.toLowerCase().includes(s)||cards.some(c=>(c.name+' '+(c.desc||c.set)+' '+(c.cert||'')).toLowerCase().includes(s))));
+    .filter(({p})=>!isAdmin()||colVendor==='all'||vco(p)===colVendor)
+    .filter(({p,cards})=>cards.length&&(!s||collLabel(p).toLowerCase().includes(s)||p.id.toLowerCase().includes(s)||(isAdmin()&&vco(p).toLowerCase().includes(s))||cards.some(c=>(c.name+' '+(c.desc||c.set)+' '+(c.cert||'')).toLowerCase().includes(s))));
   const by={name:(a,b)=>collLabel(a.p).localeCompare(collLabel(b.p),undefined,{numeric:true,sensitivity:'base'}),
     new:(a,b)=>order.indexOf(a.p.id)-order.indexOf(b.p.id),
-    value:(a,b)=>sum(b.cards,c=>c.ev)-sum(a.cards,c=>c.ev), cards:(a,b)=>b.cards.length-a.cards.length}[colSort];
+    value:(a,b)=>poCL(b.cards)-poCL(a.cards), cost:(a,b)=>(poCostKnown(b.p)||0)-(poCostKnown(a.p)||0), vendor:(a,b)=>vco(a.p).localeCompare(vco(b.p)), cards:(a,b)=>b.cards.length-a.cards.length}[colSort];
   return list.sort(by);
 }
 function colGrid(){
   const list=colList(); if(!list.length) return POS.length?'<div class="empty">No collections match. Try another filter.</div>':`<div class="box"><div class="empty">No collections yet.<br><br><button class="btn" data-go="scan" style="display:inline-flex">Scan cards to start one</button></div></div>`;
   if(colView==='list') return `<p class="hint">${list.length} collection${list.length===1?'':'s'}</p><div class="box col-list">${list.map(({p,cards})=>{
     const c0=cards[0];
-    return `<button class="col-row" data-go="coll" data-p="${p.id}"><span class="cr-th">${c0.img?`<img src="${c0.img}" alt="">`:slabArt(c0)}</span><span class="cr-main"><b>${esc(collLabel(p))}</b><small>${cards.length} card${cards.length===1?'':'s'} · ${p.created}</small></span>${p.status==='draft'?'<span class="pill p-dim">Draft</span>':pill(p.status)}<em>${money(sum(cards,c=>c.ev))}</em><svg class="cr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>`;}).join('')}</div>`;
+    return `<button class="col-row" data-go="coll" data-p="${p.id}"><span class="cr-th">${c0.img?`<img src="${c0.img}" alt="">`:slabArt(c0)}</span><span class="cr-main"><b>${esc(collLabel(p))}</b><small>${isAdmin()?`<span class="cr-ven">${esc(vco(p))}</span> · `:''}${cards.length} card${cards.length===1?'':'s'} · ${p.created}</small></span>${p.status==='draft'?'<span class="pill p-dim">Draft</span>':pill(p.status)}<span class="cr-nums"><span><i>Cost</i><b class="y">${poCostKnown(p)!=null?money(poCostKnown(p)):'—'}</b></span><span><i>CL value</i><b>${money(poCL(cards))}</b></span><span class="cr-comp"><i>Comp</i><b>${poCompV(cards)!=null?money(poCompV(cards)):'—'}</b></span></span><svg class="cr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>`;}).join('')}</div>`;
   return `<p class="hint">${list.length} collection${list.length===1?'':'s'}</p><div class="colgrid">${list.map(({p,cards})=>{
     const th=cards.slice(0,3).map(c=>`<span class="ct">${c.img?`<img src="${c.img}" alt="">`:slabArt(c)}</span>`).join('');
-    return `<button class="col-tile" data-go="coll" data-p="${p.id}"><div class="ct-row">${th}</div><b>${esc(collLabel(p))}</b><div class="row"><small>${cards.length} card${cards.length===1?'':'s'}</small><em>${money(sum(cards,c=>c.ev))}</em></div></button>`;}).join('')}</div>`;
+    return `<button class="col-tile" data-go="coll" data-p="${p.id}"><div class="ct-row">${th}</div><b>${esc(collLabel(p))}</b>${isAdmin()?`<small class="ct-ven">${esc(vco(p))}</small>`:''}<div class="row"><small>${cards.length} card${cards.length===1?'':'s'}</small><em>${money(poCL(cards))}</em></div><div class="row"><small>Cost</small><em class="y">${poCostKnown(p)!=null?money(poCostKnown(p)):'—'}</em></div></button>`;}).join('')}</div>`;
 }
 function bindCollection(){
   document.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{cFilter=b.dataset.cf;render();});
   $('#colSort').onchange=e=>{colSort=e.target.value;$('#colWrap').innerHTML=colGrid();};
+  { const v=$('#colVen'); if(v) v.onchange=e=>{ colVendor=e.target.value; $('#colWrap').innerHTML=colGrid(); }; }
   document.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{ colView=b.dataset.cv; try{localStorage.setItem('acv_colview',colView);}catch(e){} document.querySelectorAll('[data-cv]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.cv===colView))); $('#colWrap').innerHTML=colGrid(); });
   const i=$('#colq'); i.oninput=()=>{colq=i.value;$('#colWrap').innerHTML=colGrid();};
 }
@@ -2666,7 +2711,7 @@ function coll(){
   const p=POS.find(x=>x.id===param); if(!p) return `<button class="back" data-go="collection">${svg('back',2)}Collections</button><div class="empty">That collection was not found.</div>`;
   const cards=p.cards;
   return `<button class="back" data-go="collection">${svg('back',2)}Collections</button>
-  <div class="d-head"><div class="d-name"><div class="d-row"><h2 id="poTitle">${esc(collLabel(p))}</h2><button class="ren" id="renBtn" aria-label="Rename collection" title="Rename">${svg('edit',2)}</button>${costChip(p)}</div></div>${p.status==='draft'?'':pill(p.status)}<div class="sp"></div><div class="hd-acts"><button class="btn ghost sm" data-copyp="${p.id}">${svg('dl',2)}Copy<span class="lg"> to Sheet</span></button>${PO_SHEETS[p.id]?`<button class="btn ghost sm" data-pullsheet="${p.id}" title="Pull Comp values from the Google Sheet">${svg('dl',2)}Pull comps</button><button class="btn ghost sm" data-pushsheet="${p.id}" title="Write these cards into the Google Sheet">${svg('upload',2)}Send<span class="lg"> to Sheet</span></button>`:''}</div></div>
+  <div class="d-head"><div class="d-name"><div class="d-row"><h2 id="poTitle">${esc(collLabel(p))}</h2><button class="ren" id="renBtn" aria-label="Rename collection" title="Rename">${svg('edit',2)}</button>${isAdmin()?`<span class="ven-chip">${svg('inv',2)}${esc(vco(p))}</span>`:''}${costChip(p)}</div></div>${p.status==='draft'?'':pill(p.status)}<div class="sp"></div><div class="hd-acts"><button class="btn ghost sm" data-copyp="${p.id}">${svg('dl',2)}Copy<span class="lg"> to Sheet</span></button>${PO_SHEETS[p.id]?`<button class="btn ghost sm" data-pullsheet="${p.id}" title="Pull Comp values from the Google Sheet">${svg('dl',2)}Pull comps</button><button class="btn ghost sm" data-pushsheet="${p.id}" title="Write these cards into the Google Sheet">${svg('upload',2)}Send<span class="lg"> to Sheet</span></button>`:''}</div></div>
   ${p.status!=='draft'?`<div class="po-cyc">${cycleBar(p.status)}</div>`:''}
   ${flowBar(p)}
   ${pkgs(p).length?`<div class="box pk-box"><div class="box-h"><h3>Packages</h3><div class="sp"></div><span class="pill p-info">${pkgs(p).length}</span></div>${pkgs(p).map((k,i)=>{const got=(p.rcvd||[]).includes(normT(k.tracking))||['arrived','qa','grading','released','paid'].includes(p.status); return `<div class="pk-row"><span class="pk-n">${i+1}</span><div><b>${carPill(k.carrier)}</b><small>${esc(k.tracking)}</small></div><span class="pill ${got?'p-green':'p-info'}">${got?'Received':'In transit'}</span></div>`;}).join('')}</div>`:''}
@@ -2908,10 +2953,10 @@ function openAcct(){ if(!me) return; let p=$('#acctP'); if(!p){ p=document.creat
     </div>
     <button class="btn" id="acSave">Save changes</button>
     <div class="acct-sec"><h4>Password</h4>
-     <div class="form-grid acct-f">
+     <form class="form-grid acct-f" id="apForm" autocomplete="on" onsubmit="return false"><input type="email" autocomplete="username" value="${esc(me.email)}" hidden>
       <div class="field"><label for="ap1">Current password</label><input class="inp" id="ap1" type="password" autocomplete="current-password"></div>
       <div class="field"><label for="ap2">New password</label><input class="inp" id="ap2" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
-     </div>
+     </form>
      <div class="acct-row"><button class="btn ghost" id="apSave">Change password</button>
       <button class="link" id="apReq" ${asked?'disabled':''}>${asked?'Reset requested · an admin will send you a temporary password':'Forgot it? Request a reset'}</button></div>
     </div>
@@ -2943,7 +2988,7 @@ function enter(email){
   me=liveUsers().find(u=>u.email===email.toLowerCase()); if(!me||!me.active){ me=null; try{localStorage.removeItem('acv_user');}catch(e){} drawTabs(); return; }
   loadDismissed();
   if(!API_MODE){ me.lastLogin=new Date().toISOString(); try{ localStorage.setItem('acv_users',JSON.stringify(USERS)); }catch(e){} }
-  signed=true; $('#login').classList.add('hidden'); paintMe(); { const ap=$('#acctP'); if(ap) ap.classList.remove('open'); }
+  signed=true; $('#login').classList.add('hidden'); { const pw=$('#pw'); if(pw) pw.value=''; } paintMe(); { const ap=$('#acctP'); if(ap) ap.classList.remove('open'); }
   route='home'; param=null; homeTab='all'; stopCam(); try{history.replaceState(null,'',location.pathname);}catch(e){} render();
 }
 const doLogin=e=>{
@@ -2960,7 +3005,7 @@ const doLogin=e=>{
   $('#loginErr').textContent='';
   try{localStorage.setItem('acv_user',u.email);}catch(err){} enter(u.email);
 };
-$('#signInBtn').onclick=doLogin;
+$('#loginForm').addEventListener('submit',e=>{ e.preventDefault(); doLogin(e); });
 const showSignup=on=>{ $('#loginForm').classList.toggle('hidden',on); $('#signupForm').classList.toggle('hidden',!on); (on?$('#su1'):$('#em')).focus(); };
 $('#toSignup').onclick=()=>showSignup(true); $('#toSignin').onclick=()=>showSignup(false);
 $('#su2').oninput=()=>{ $('#suCoF').style.display=/@arenaclub\.com$/i.test($('#su2').value.trim())?'none':''; };
@@ -2975,8 +3020,7 @@ const doSignup=()=>{ const name=$('#su1').value.trim(), email=$('#su2').value.tr
   if(liveUsers().some(u=>u.email===email)){E.textContent='That email already has an account. Sign in instead.';return;}
   USERS.push({id:'u'+Date.now(),company,name,email,pw,admin:team,role:team?'member':undefined,active:true,isNew:true,created:new Date().toISOString().slice(0,10),stats:team?{pos:0,cards:0,value:0}:{pos:0,cards:0,value:0}});
   saveUsers(); E.textContent=''; showSignup(false); try{localStorage.setItem('acv_user',email);}catch(e){} enter(email); toast(team?'Welcome · Arena Club member account':'Welcome · vendor account created'); };
-$('#signUpBtn').onclick=doSignup; $('#signupForm').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); doSignup(); } });
-$('#loginForm').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); doLogin(e); } });
+$('#signupForm').addEventListener('submit',e=>{ e.preventDefault(); doSignup(); });
 function signOut(){ if(API_MODE&&TOKEN){ api('/api/auth',{body:{action:'logout'}}).catch(()=>{}); setToken(''); } setTimeout(pushDemo,0); if(reviewing) closeReview(); stopCam(); signed=false; me=null; vAdd=false; try{localStorage.removeItem('acv_user');}catch(e){} $('#login').classList.remove('hidden'); drawTabs(); toast('Logged out'); }
 $('#signOut').onclick=signOut; $('#topAv').onclick=openAcct; $('#vAv').onclick=openAcct;
 document.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{ $('#em').value=b.dataset.acc; $('#pw').value=b.dataset.pw; $('#loginErr').textContent=''; });
