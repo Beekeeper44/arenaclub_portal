@@ -24,7 +24,7 @@ function doPost(e) {
 }
 
 function write_(sh, cards, includeComp, bucket) {
-  // Read only the columns the blocks use (fast), find the header row and the three blocks.
+  // Speed: read only the header rows and each block's Cert + Description columns, then write each run of rows once.
   var lastRow = Math.max(sh.getLastRow(), 3), lastCol = Math.min(sh.getLastColumn(), 120);
   var top = sh.getRange(1, 1, Math.min(30, lastRow), lastCol).getValues();
   var H = -1;
@@ -44,38 +44,46 @@ function write_(sh, cards, includeComp, bucket) {
   });
   var bucketBlock = { '500': blocks[0], '100': blocks[1] || blocks[0], '10': blocks[2] || blocks[1] || blocks[0] };
   var certOf = function (v) { return String(v || '').replace(/\D/g, ''); };
-  // One read per block: values + formulas for its columns, below the header.
-  var n = lastRow - (H + 1) + 1, first = H + 2; // sheet row of the first data row
-  blocks.forEach(function (b) { var rg = sh.getRange(first, b.c0 + 1, Math.max(n, 1), b.c1 - b.c0 + 1); b.vals = rg.getValues(); b.fx = rg.getFormulas(); b.touched = {}; });
+  var first = H + 2, n = Math.max(lastRow - first + 1, 1);
+  // Cert + Description columns only (2 narrow reads per block)
+  blocks.forEach(function (b) {
+    b.certs = sh.getRange(first, b.cert + 1, n, 1).getValues().map(function (x) { return certOf(x[0]); });
+    b.descs = b.desc >= 0 ? sh.getRange(first, b.desc + 1, n, 1).getValues().map(function (x) { return String(x[0] || '').trim(); }) : [];
+    b.rows = {}; b.next = 0;
+  });
   var where = {};
-  blocks.forEach(function (b) { for (var i = 0; i < b.vals.length; i++) { var c = certOf(b.vals[i][b.cert - b.c0]); if (c) where[c] = { i: i, b: b }; } });
+  blocks.forEach(function (b) { b.certs.forEach(function (c, i) { if (c) where[c] = { i: i, b: b }; }); });
   var updated = 0, added = 0, skipped = [];
-  var set = function (b, i, col, v) { if (col < 0 || v === undefined || v === null || v === '') return; while (b.vals.length <= i) { b.vals.push(new Array(b.c1 - b.c0 + 1).fill('')); b.fx.push(new Array(b.c1 - b.c0 + 1).fill('')); } b.vals[i][col - b.c0] = v; b.fx[i][col - b.c0] = ''; b.touched[i] = 1; };
   cards.forEach(function (card) {
     var cert = certOf(card.cert); if (!cert) return;
-    var hit = where[cert], i, b;
+    var hit = where[cert], i, b, isNew = false;
     if (hit) { i = hit.i; b = hit.b; updated++; }
     else {
       var v = Number(card.clEv) || 0; var bk = bucket === '500' || bucket === '100' ? bucket : bucket === '1' || bucket === '10' ? '10' : (v >= 500 ? '500' : v >= 100 ? '100' : '10'); b = bucketBlock[bk];
-      i = -1;
-      for (var k = 0; k < b.vals.length + 50000; k++) {
-        var rw = b.vals[k];
-        if (!rw || (!certOf(rw[b.cert - b.c0]) && !String(rw[b.desc - b.c0] || '').trim() && !b.touched[k])) { i = k; break; }
-      }
+      i = -1; for (var k = b.next; k < b.certs.length + 50000; k++) { if (!b.certs[k] && !b.descs[k] && !b.rows[k]) { i = k; break; } }
       if (i < 0) { skipped.push(cert); return; }
-      set(b, i, b.grader, String(card.grader || '').toLowerCase()); set(b, i, b.cert, cert); where[cert] = { i: i, b: b }; added++;
+      b.next = i + 1; b.certs[i] = cert; where[cert] = { i: i, b: b }; isNew = true; added++;
     }
-    set(b, i, b.desc, card.desc); set(b, i, b.date, card.lastSale); set(b, i, b.conf, card.confidence); set(b, i, b.ev, card.clEv);
-    if (includeComp) set(b, i, b.comp, card.comp);
+    var f = b.rows[i] || (b.rows[i] = {});
+    if (isNew) { f[b.grader] = String(card.grader || '').toLowerCase(); f[b.cert] = cert; }
+    f[b.desc] = card.desc; f[b.date] = card.lastSale; f[b.conf] = card.confidence; f[b.ev] = card.clEv;
+    if (includeComp) f[b.comp] = card.comp;
   });
-  // One write per block: the touched rows only, keeping any formulas that were in those cells.
+  // Write: one read (values + formulas) and one write per run of consecutive rows in each block.
   blocks.forEach(function (b) {
-    var rows = Object.keys(b.touched).map(Number).sort(function (x, y) { return x - y; }); if (!rows.length) return;
-    // consecutive touched rows are written together; rows in between are left alone
+    var rows = Object.keys(b.rows).map(Number).sort(function (x, y) { return x - y; });
     for (var s = 0; s < rows.length;) {
       var e = s; while (e + 1 < rows.length && rows[e + 1] === rows[e] + 1) e++;
-      var out = []; for (var i = rows[s]; i <= rows[e]; i++) out.push(b.vals[i].map(function (v, j) { return b.fx[i][j] ? b.fx[i][j] : v; }));
-      sh.getRange(first + rows[s], b.c0 + 1, out.length, out[0].length).setValues(out);
+      var r0 = rows[s], cnt = rows[e] - r0 + 1, w = b.c1 - b.c0 + 1;
+      var rg = sh.getRange(first + r0, b.c0 + 1, cnt, w), vals = rg.getValues(), fx = rg.getFormulas();
+      for (var q = 0; q < cnt; q++) {
+        var f = b.rows[r0 + q] || {};
+        for (var j = 0; j < w; j++) {
+          var col = b.c0 + j, nv = f[col];
+          if (nv !== undefined && nv !== null && nv !== '' && col >= 0) vals[q][j] = nv; else if (fx[q][j]) vals[q][j] = fx[q][j];
+        }
+      }
+      rg.setValues(vals);
       s = e + 1;
     }
   });

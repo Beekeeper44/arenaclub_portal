@@ -10,6 +10,11 @@ async function init() {
   if (!sql) throw Object.assign(new Error('DATABASE_URL is not set'), { status: 500 });
   if (ready) return ready;
   ready = (async () => {
+    // Fast path: everything already set up -> one quick query instead of ~10 (saves time on every cold start).
+    try {
+      const [ok] = await sql`SELECT to_regclass('public.acv_imgs') IS NOT NULL AND to_regclass('public.acv_kv') IS NOT NULL AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'acv_users' AND column_name = 'photo') AND EXISTS (SELECT 1 FROM acv_users LIMIT 1) AS ready`;
+      if (ok && ok.ready) return;
+    } catch (e) { /* first run: fall through and create everything */ }
     await sql`CREATE TABLE IF NOT EXISTS acv_users (
       id text PRIMARY KEY, email text UNIQUE NOT NULL, name text NOT NULL DEFAULT '', company text NOT NULL DEFAULT '',
       role text NOT NULL DEFAULT 'vendor', active boolean NOT NULL DEFAULT true, deleted boolean NOT NULL DEFAULT false,

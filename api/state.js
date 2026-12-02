@@ -16,7 +16,7 @@ async function loadState(me) {
   if (me.role === 'super') users = await sql`SELECT * FROM acv_users WHERE NOT deleted ORDER BY created_at`;
   else if (me.role === 'admin') users = await sql`SELECT * FROM acv_users WHERE NOT deleted ORDER BY created_at`;
   else users = [me];
-  const kv = await sql`SELECT key, data FROM acv_kv WHERE key IN ('budgets','recv','rules','pwreq',${'dismiss:' + me.id})`;
+  const kv = await sql`SELECT key, data FROM acv_kv WHERE key IN ('budgets','recv','rules','pwreq',${'dismiss:' + me.id},${'cur:' + me.id})`;
   const get = k => (kv.find(r => r.key === k) || {}).data;
   let budgets = (get('budgets') || {}).map || {};
   if (!staff) budgets = budgets[me.email] ? { [me.email]: budgets[me.email] } : {};
@@ -27,6 +27,8 @@ async function loadState(me) {
     pos: pos.map(r => ({ ...r.data, owner: r.owner_id, vendor: r.data.vendor || owners[r.owner_id] || '' })),
     budgets,
     rules: (get('rules') || {}).list || [],
+    current: get('cur:' + me.id) ? (get('cur:' + me.id).list || []) : undefined,
+    currentName: (get('cur:' + me.id) || {}).name || undefined,
     pwreqs: ['super', 'admin'].includes(me.role) ? ((get('pwreq') || {}).list || []) : ((get('pwreq') || {}).list || []).filter(r => r.uid === me.id),
     recv: staff ? ((get('recv') || {}).rows || []) : [],
     dismissed: (get('dismiss:' + me.id) || {}).ids || [],
@@ -109,7 +111,7 @@ module.exports = async (req, res) => {
     else if (b.kind === 'rules') {
       if (!['super', 'admin'].includes(me.role)) throw err(403, 'Your role can’t edit rules');
       const list = (Array.isArray(b.list) ? b.list : []).slice(0, 500).map(r => ({ id: String(r.id || '').slice(0, 40), cat: r.cat === 'sports' ? 'sports' : 'tcg', bk: String(r.bk || '').slice(0, 20),
-        name: String(r.name || '').slice(0, 120), pct: r.pct == null ? null : Math.max(0, Math.min(500, Math.round(+r.pct) || 0)), note: String(r.note || '').slice(0, 200), by: String(r.by || '').slice(0, 80), on: String(r.on || '').slice(0, 10) })).filter(r => r.id && r.name);
+        name: String(r.name || '').slice(0, 400), pct: r.pct == null ? null : Math.max(0, Math.min(500, Math.round(+r.pct) || 0)), note: String(r.note || '').slice(0, 800), by: String(r.by || '').slice(0, 80), on: String(r.on || '').slice(0, 10) })).filter(r => r.id && r.name);
       await sql`INSERT INTO acv_kv (key,data) VALUES ('rules', ${JSON.stringify({ list })}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
     }
     else if (b.kind === 'budgets') {
@@ -122,6 +124,11 @@ module.exports = async (req, res) => {
     else if (b.kind === 'dismiss') {
       const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).slice(-500);
       await sql`INSERT INTO acv_kv (key,data) VALUES (${'dismiss:' + me.id}, ${JSON.stringify({ ids })}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+    }
+    else if (b.kind === 'current') {
+      const data = JSON.stringify({ list: Array.isArray(b.list) ? b.list.slice(0, 20000) : [], name: String(b.name || '').slice(0, 80) });
+      if (data.length > 4000000) throw err(413, 'Current batch is too large to sync');
+      await sql`INSERT INTO acv_kv (key,data) VALUES (${'cur:' + me.id}, ${data}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
     }
     else if (b.kind === 'podelete') {
       const id = String(b.id || '').slice(0, 60);

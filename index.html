@@ -256,6 +256,7 @@ textarea.inp{min-height:110px;resize:vertical}
 .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px}
 .seg button{background:none;border:0;border-radius:9px;padding:9px 16px;color:var(--muted);font-weight:700;font-size:13px}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg{max-width:100%}@media (max-width:380px){.seg button{padding:9px 8px;font-size:12px}}
 .edit td{padding:6px 8px}
 .edit td .inp{padding:8px 10px;font-size:12px;min-width:90px}
 .edit .rm{background:none;border:0;color:var(--dim);padding:6px}
@@ -644,6 +645,27 @@ button.u-cell{background:none;border:0;padding:0;text-align:left;color:inherit;c
 .acct-out{margin-top:auto}
 @media (pointer:coarse){input,select,textarea{font-size:16px!important}}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+/* ---- native-app feel on phones ---- */
+html,body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+@media (max-width:900px){
+  html,body{height:100dvh;overflow:hidden}
+  .app{height:100dvh}
+  button,.btn,.chip,.tabbar,.nav,.col-row,.cl-row,.cur-row,.tile,.glass,.seg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #view{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:28px}
+  .top{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .tabbar{padding:8px 2px calc(8px + env(safe-area-inset-bottom,0px))!important}
+  .tabbar button{position:relative}
+  .tabbar [aria-current="page"]::before{content:"";position:absolute;top:-8px;left:50%;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--accent);transform:translateX(-50%)}
+  .tabbar button:active .clip{transform:scale(.9)}
+  .view-in{animation:viewIn .22s ease both}
+  .btn{min-height:44px}
+}
+@keyframes viewIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes viewBack{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.view-back{animation:viewBack .22s ease both}
+.inst{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:250;background:var(--panel);border:1px solid rgba(57,255,20,.45);border-radius:16px;padding:14px 14px 14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+.inst img{width:42px;height:42px;border-radius:10px;flex:none}.inst b{display:block;font-size:13.5px}.inst small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.inst button{flex:none;background:none;border:0;color:var(--text);font-size:20px;line-height:1;padding:6px;cursor:pointer}
 .zoom-btn{position:absolute;right:14px;top:calc(50% + 120px);z-index:4;min-width:52px;justify-content:center}
 .label-zone{position:absolute;left:4%;right:4%;top:2.5%;height:22%;border:2px dashed rgba(57,255,20,.85);border-radius:8px;background:rgba(57,255,20,.06);display:flex;align-items:flex-end;justify-content:center}
 .label-zone span{transform:translateY(calc(100% + 6px));font-size:11px;font-weight:800;color:#39FF14;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
@@ -797,6 +819,9 @@ body.phone-on .app,body.phone-on .login,body.phone-on .toast,body.phone-on .revi
 #copySheet{white-space:nowrap}
 .cur-acts{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}
 .cur-acts .btn{flex:1;justify-content:center;white-space:nowrap;padding:12px 10px}
+.cur-acts{flex-wrap:wrap}
+@media (max-width:700px){.cur-acts .btn{flex:1 1 calc(50% - 5px);min-width:0}.cur-acts #curNC{flex:1 1 100%;order:-1}}
+.in-phone .cur-acts .btn{flex:1 1 calc(50% - 5px);min-width:0}.in-phone .cur-acts #curNC{flex:1 1 100%;order:-1}
 .cur-hint{margin:0;padding:12px 16px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 
@@ -1241,7 +1266,19 @@ function drawTabs(){
     `<button id="authTab" ${signed?'':'aria-current="page"'}>${signed?CLIP.logout:CLIP.login}<span>${signed?'Log Out':'Log In'}</span></button>`;
   $('#authTab').onclick=()=>{ if(signed) signOut(); else $('#em').focus(); };
 }
-function go(r,p){ if(r==='coll'&&p!==param) cBucket='all'; if(reviewing||$('#review').classList.contains('open')) closeReview(); stopCam(); if(ALIAS[r]){hTab=ALIAS[r][1]; r='history';} if(r==='submit'){scanMode='form'; r='scan';} else if(r==='scan'&&route!=='scan') scanMode='camera'; route=r; param=p??null; closeNav(); render(); $('#view').scrollTop=0; if(r!=='po') try{history.replaceState(null,'',r==='home'?location.pathname:'#'+r);}catch(e){} }
+let NAV_BACK=false, NAV_LASTP=null;
+function pushModal(){ try{ if(signed) window.history.pushState({acv:1,r:route,p:param,modal:1},'',location.href); }catch(e){} }
+function go(r,p){ if(r==='coll'&&p!==param) cBucket='all'; if(reviewing||$('#review').classList.contains('open')) closeReview(); stopCam(); if(ALIAS[r]){hTab=ALIAS[r][1]; r='history';} if(r==='submit'){scanMode='form'; r='scan';} else if(r==='scan'&&route!=='scan') scanMode='camera'; const prev=route; route=r; param=p??null; closeNav(); render(); $('#view').scrollTop=0;
+  { const w=$('#view .wrap'); if(w){ w.classList.add(NAV_BACK?'view-back':'view-in'); } }
+  if(!NAV_BACK&&signed&&(prev!==r||param!==NAV_LASTP)) try{ window.history.pushState({acv:1,r,p:param},'',r==='home'?location.pathname:'#'+r); }catch(e){}
+  NAV_LASTP=param; NAV_BACK=false; }
+// Phone back swipe / Android back: close an open sheet first, otherwise go to the previous screen.
+addEventListener('popstate',e=>{ if(!signed) return;
+  const open=[...document.querySelectorAll('#acctP.open,#editM.open,#ruleM.open,#vendM.open,.ship-m.open')];
+  if($('#review').classList.contains('open')){ closeReview(); return; }
+  if(open.length){ open.forEach(m=>m.classList.remove('open')); return; }
+  if(document.querySelector('#nav.open')){ closeNav(); try{ window.history.pushState({acv:1,r:route,p:param},'',location.href); }catch(x){} return; }
+  const st=e.state; NAV_BACK=true; if(st&&st.acv) go(st.r,st.p); else go('home'); });
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]'); if(g){ go(g.dataset.go, g.dataset.p); return; }
 });
@@ -1355,7 +1392,15 @@ document.addEventListener('click',e=>{
   if(c){ e.preventDefault(); e.stopPropagation(); if(curArm!=='*'){ curArm='*'; c.classList.add('armed'); c.lastChild.textContent='Tap again to clear'; setTimeout(()=>{ if(curArm==='*'){ curArm=null; render(); } },3500); return; }
     curArm=null; const certs=new Set(CURRENT.map(x=>x.cert)); CURRENT.length=0; saveCurrent(); scanBatch=scanBatch.filter(x=>!certs.has(x.cert)); render(); toast('Current batch cleared'); }
 },true);
-function saveCurrent(){ try{ localStorage.setItem('acv_current',JSON.stringify(CURRENT)); }catch(e){} }
+function saveCurrent(){ try{ localStorage.setItem('acv_current',JSON.stringify(CURRENT)); }catch(e){} pushCurrent(); }
+// Live site: the current batch follows you to every device you are signed in on (phone ⇄ web).
+let curT=null, curSent='', curEdit=0;
+function pushCurrent(){ if(!API_MODE||!me) return; curEdit=Date.now(); clearTimeout(curT); curT=setTimeout(async()=>{ apiPending++;
+  try{ await liftImgs({cards:CURRENT}); try{ localStorage.setItem('acv_current',JSON.stringify(CURRENT)); }catch(e){}
+    const body={list:CURRENT.map(c=>({...c})),name:pendingName}; const js=JSON.stringify(body); if(js!==curSent){ curSent=js; await api('/api/state',{body:{kind:'current',...body}}); } }
+  catch(e){ console.warn('current sync',e); } finally{ apiPending--; } },500); }
+function pullCurrent(st){ if(!st||!Array.isArray(st.current)||Date.now()-curEdit<4000) return false; const js=JSON.stringify({list:st.current,name:st.currentName||pendingName});
+  if(js===curSent) return false; curSent=js; CURRENT.splice(0,CURRENT.length,...st.current); if(st.currentName) pendingName=st.currentName; try{ localStorage.setItem('acv_current',JSON.stringify(CURRENT)); }catch(e){} return true; }
 // Sheet format: placeholder until the final column order is provided. One tab-separated row per card, no header.
 // Google Sheet format: Grading Company | Cert Number | Description | Comp (no header row)
 const plain=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ · /g,' ').replace(/\s+/g,' ').trim();
@@ -1685,14 +1730,51 @@ const DEFAULT_RULES=[
  ...[['Pokemon - Tier 1 & 2 Cards',100],['Pokemon - Tier 3 & 4 Cards',100],['One Piece',100],['Disney',100],['Star Wars',100],['Marvel/DC',100],['Riftbound',100],['Dragon Ball',100],['Bonus (2)',115],['Bonus (3)',110],['Bonus (4)',110],['Bonus (6)',110]].map(([n,p])=>rr('tcg','$500+',n,p)),
  ...[['Pokemon - Tier 1 & 2 Cards',100],['Pokemon - Tier 3 & 4 Cards',100],['One Piece',null],['Disney',null],['Star Wars',null],['Marvel/DC',100],['Riftbound',100],['Dragon Ball',null],['Bonus (2)',115],['Bonus (3)',110],['Bonus (4)',110],['Bonus (5)',140],['Bonus (6)',110],['Bonus (7)',125]].map(([n,p])=>rr('tcg','$100-$499',n,p)),
  ...[['Pokemon Tier 1 & 2 ($10-$25)',125],['Pokemon Tier 1 & 2 ($26-$50)',120],['Pokemon Tier 1 & 2 ($51-$99)',120],['Pokemon - Tier 3 & 4 Cards',110],['One Piece',null],['Disney',105],['Star Wars',null],['Marvel/DC',105],['Riftbound',null],['Dragon Ball',null]].map(([n,p])=>rr('tcg','$10-$99',n,p))];
+
+// TCG do-not-buy list ("This list does not change") and the do-not-buy list titles.
+const TCG_DNB_GEN=["Foreign language cards|Region exclusive promos and all Japanese are allowed", "Grades below 8 for cards 2016 – current|", "PSA 1s|", "No more than 5 duplicates $50–$99|", "2 or more of the same card $100–$499|Unless bonus, then it's 10", "2 or more of the same card $500+|", "Pokemon Center ETB promo stamp cards|", "Prize Pack stamped cards|", "Non-holo low pop cards|", "Energy cards|", "Items|", "Trainers over $200|", "Staff cards|"];
+const TCG_DNB_TITLES=["2025 Pokemon Svp En-Sv Black Star Promo 173 Eevee Prismatic Evolutions Elite Trainer Box", "2025 Pokemon Svp En-Sv Black Star Promo 174 Eevee Ex Prismatic Evolutions Super-Premium Collection", "2025 Pokemon Pre En-Prismatic Evolutions 161 Umbreon Ex Special Illustration Rare", "2025 Pokemon Svp En-Sv Black Star Promo #176 Umbreon Ex Pre Premium Figure Coll", "2025 Pokemon Pre En-Prismatic Evolutions 155 Espeon Ex Special Illustration Rare", "2021 Pokemon Celebrations Classic Collection 17 Umbreon-Gold Star", "2022 Pokemon Sword & Shield Brilliant Stars #TG23 Fa / Umbreon Vmax Brilliant Stars", "2020 Pokemon Swsh Black Star Promo 074 Special Delivery Pikachu-Holo Pokemon Center Canada", "2023 Pokemon Svp En-Sv Black Star Promo 085 Pikachu With Grey Felt Hat Pokemon X Van Gogh", "2023 Pokemon Sword and Shield Crown Zenith 160 Full Art/pikachu", "2024 Pokemon Ssp En-Surging Sparks 247 Pikachu Ex Hyper Rare", "2024 Pokemon Ssp En-Surging Sparks #219 Pikachu Ex Ultra Rare", "2022 Pokemon Sword & Shield Lost Origin Tg05 Full Art/pikachu", "2021 Pokemon Celebrations Classic Collection 24 Birthday Pikachu-Holo", "2025 Pokemon Pfl En-Phantasmal Flames #056 Mega Gengar Ex", "2024 Pokemon Tef En-Temporal Forces 193 Gengar Ex Ultra Rare", "2021 Pokemon Sword & Shield Fusion Strike #157 Fa / Gengar Vmax Fusion Strike", "2026 Pokemon Asc En-Ascended Heroes #269 Mega Gengar Ex Mega Attack Rare", "2023 Pokemon Svp En-Sv Black Star Promo #053 Mew Ex 151 Ultra-Premium Coll", "2023 Pokemon Sword and Shield Crown Zenith Gg44 Full Art/mewtwo Vstar", "2025 Pokemon Dri En-Destined Rivals 213 Team Rocket's Mewtwo Ex Ultra Rare", "2025 Pokemon Dri En-Destined Rivals 240 Team Rocket's Mewtwo Ex Hyper Rare", "2000 Pokemon Game Movie Ancient Mew Pokemon 2000 Movie", "2023 Pokemon 151 Ultra-Premium Collection #205 Mew Ex", "2023 Pokemon Mew En-151 #205 Mew Ex Hyper Rare", "2021 Pokemon Sword & Shield Fusion Strike 114 Full Art/mew Vmax", "2022 Pokemon Go 072 Full Art/mewtwo V", "2025 Pokemon Meg En-Mega Evolution 133 Bulbasaur Illustration Rare", "2025 Pokemon Mep En-Me Black Star Promo #024 Oricorio Ex Ultra-Premium Collection", "2025 Pokemon Pfl En-Phantasmal Flames #129 Dawn Special Illustration Rare", "2023 Pokemon Svp En-Sv Black Star Promo 051 Snorlax 151 Elite Trainer Box", "2025 Pokemon Jtg En-Journey Together 161 Articuno Illustration Rare", "2025 Pokemon Meg En-Mega Evolution #146 Marshadow Illustration Rare", "2025 Pokemon Pre En-Prismatic Evolutions 147 Ceruledge Ex Special Illustration Rare", "2025 Pokemon Pfl En-Phantasmal Flames #102 Paldean Wooper Illustration Rare", "2023 Pokemon Mew En-151 201 Alakazam Ex Special Illustration Rare", "2025 Pokemon Meg En-Mega Evolution 135 Exeggutor Illustration Rare", "2025 Pokemon Meg En-Mega Evolution #136 Shuckle Illustration Rare", "2025 Pokemon Meg En-Mega Evolution #150 Steelix Illustration Rare", "2026 Pokemon Asc En-Ascended Heroes #238 Team Rocket's Mimikyu Illustration Rare", "2025 Pokemon Svp En-Sv Black Star Promo 211 Gothitelle White Flare Tech Sticker Collection", "2021 Pokemon Swsh Black Star Promo 144 Greninja-Gold Star Celebrations Elite Trainer Box", "2025 Pokemon Meg En-Mega Evolution 163 Mega Latias Ex Ultra Rare", "2025 Pokemon Meg En-Mega Evolution #153 Gumshoos Illustration Rare", "2022 Pokemon Sword & Shield Silver Tempest #138 Lugia V Silver Tempest", "2021 Pokemon Celebrations Classic Collection 76 M Rayquaza Ex", "2025 Pokemon Pfl En-Phantasmal Flames #128 Mega Lopunny Ex Special Illustration Rare", "2025 Pokemon Pfl En-Phantasmal Flames #127 Mega Sharpedo Ex Special Illustration Rare", "1998-99 Pokemon Japanese Pokemon Japanese Promo Ancient Mew I \"nintedo\" Error", "2025 Pokemon Japanese MC-Start Deck 100 Battle Collection #755 Eevee", "2024 Pokemon Japanese Sv8a-Terastal Fest Ex 224 Eevee Ex Special Art Rare", "2024 Pokemon Japanese Sv8a-Terastal Fest Ex 217 Umbreon Ex Special Art Rare", "2024 Pokemon Japanese Sv8a-Terastal Fest Ex 211 Espeon Ex Special Art Rare", "2021 Pokemon Japanese Promo Card Pack 25th Anniversary Edition 012 Umbreon-Gold Star", "2021 Pokemon Japanese Sword & Shield Vmax Climax #245 Fa / Umbreon Vmax Vmax Climax", "2025 Pokemon Japanese M-P Promo #020 Pikachu Mcdonald's", "2023 Pokemon Japanese Sv-P Promo 120 Pikachu Gym Event Campaign", "2022 Pokemon Japanese S Promo 323 Full Art/pikachu Precious Collector Box Sword & Shield", "2024 Pokemon Japanese Sv8-Super Electric Breaker #136 Pikachu Ex Ultra Rare", "2024 Pokemon Japanese Sv8-Super Electric Breaker #122 Pikachu Ex Super Rare", "2023 Pokemon Japanese Sv-P Promo 098 Detective Pikachu Detective Pikachu Returns Pre-Order", "2022 Pokemon Japanese Sword & Shield Dark Phantasma #073 Fa / Pikachu Dark Phantasma", "2021 Pokemon Japanese Promo Card Pack 25th Anniversary Edition 007 Birthday Pikachu-Holo", "2025 Pokemon Japanese Mbg-Mega Starter Set Mega Gengar Ex #003 Mega Gengar Ex", "2024 Pokemon Japanese Sv5k-Wild Force #088 Gengar Ex Super Rare", "2021 Pokemon Japanese Sword & Shield Gengar Vmax High-Class Deck #002 Fa / Gengar Vmax Gengar Vmax High-Cls.dk.", "2025 Pokemon Japanese M2a-Mega Dream Ex #230 Mega Gengar Ex Mega Attack Rare", "2023 Pokemon Japanese Sv2a-Pokemon 151 205 Mew Ex Special Art Rare", "2022 Pokemon Japanese Sword & Shield Vstar Universe 221 Full Art/mewtwo Vstar", "2025 Pokemon Japanese Sv10-Glory of Team Rocket #114 Rocket's Mewtwo Ex Super Rare", "2025 Pokemon Japanese Sv10-Glory of Team Rocket 130 Team Rocket's Mewtwo Ex Ultra Rare", "1998-99 Pokemon Japanese Pokemon Japanese Promo Ancient Mew II Promo", "2023 Pokemon Japanese Sv2a-Pokemon 151 208 Mew Ex Ultra Rare", "2021 Pokemon Japanese Sword & Shield Fusion Arts #040 Fa / Mew Vmax Fusion Arts", "2022 Pokemon Go Japanese #074 Fa / Mewtwo V", "2025 Pokemon Japanese M1l-Mega Brave #064 Bulbasaur Art Rare", "2025 Pokemon Japanese M2-Inferno X #111 Oricorio Ex Special Art Rare", "2025 Pokemon Japanese M2-Inferno X 115 Dawn Special Art Rare", "2023 Pokemon Japanese Sv2a-Pokemon Card 151 #181 Snorlax Art Rare", "2025 Pokemon Japanese Sv9-Battle Partners 102 Articuno Art Rare", "2025 Pokemon Japanese M1l-Mega Brave 069 Marshadow Art Rare", "2024 Pokemon Japanese Sv8a-Terastal Fest Ex 203 Ceruledge Ex Special Art Rare", "2024 Pokemon Japanese Sv-P Promo 193 Paldean Wooper Start Deck Generations Special Battle Set", "2023 Pokemon Japanese Sv2a-Pokemon Card 151 #203 Alakazam Ex Special Art Rare", "2025 Pokemon Japanese M1l-Mega Brave #066 Exeggutor Art Rare", "2025 Pokemon Japanese M1s-Mega Symphonia #064 Shuckle Art Rare", "2025 Pokemon Japanese M1l-Mega Brave 073 Steelix Art Rare", "2025 Pokemon Japanese M2a-Mega Dream Ex #205 Team Rocket's Mimikyu Art Rare", "2025 Pokemon Japanese Sv11w-White Flare #123 Gothitelle Art Rare", "2025 Pokemon Japanese M1s-Mega Symphonia 079 Mega Latias Ex Super Rare", "2025 Pokemon Japanese M1l-Mega Brave #075 Gumshoos Art Rare", "2022 Pokemon Japanese S Promo 324 Lugia V Lugia Get Challenge", "2021 Pokemon Japanese Promo Card Pack 25th Anniversary Edition #024 M Rayquaza Ex Pcp 25th Anniversary Ed.", "2025 Pokemon Japanese M2-Inferno X #114 Mega Lopunny Ex Special Art Rare", "2025 Pokemon Japanese M2-Inferno X 113 Mega Sharpedo Ex Special Art Rare", "2024 Pokemon Twm En-Twilight Masquerade 188 Eevee Illustration Rare", "2019 Pokemon Sm Black Star Promo #SM168 Pikachu & Zekrom Gx Promo-Tag Team Tins-Fa", "2018 Pokemon Japanese Sun & Moon Tag Bolt 101 Full Art/pikachu & Zekrom Gx", "2022 Pokemon Sword & Shield Lost Origin Tg17 Full Art/pikachu Vmax", "2021 Pokemon Japanese Sword & Shield Vmax Climax 223 Full Art/pikachu Vmax", "2022 Pokemon Chinese Sv Promo 001 Pikachu Scarlet & Violet Pre-Order", "2022 Pokemon Japanese Sv Promo #001 Pikachu Scarlet / Violet Pre-Order", "2023 Pokemon Svp En-Sv Black Star Promo 027 Pikachu Paldea Evolved Pokemon Center Elite Trainer Box", "2019 Pokemon Sun & Moon Cosmic Eclipse 241 Full Art/pikachu Secret", "2019 Pokemon Japanese Sun & Moon Dream League 054 Full Art/pikachu", "2024 Pokemon Ssp En-Surging Sparks #238 Pikachu Ex Special Illustration Rare", "2024 Pokemon Japanese Sv8-Super Electric Breaker 132 Pikachu Ex Special Art Rare"];
+const TCG_DNB=[...TCG_DNB_GEN.map(x=>{ const [n,t]=x.split('|'); return {...rr('tcg','',n,null,t),sec:'Do not buy'}; }),...TCG_DNB_TITLES.map(n=>({...rr('tcg','',n,null,''),sec:'Do not buy list titles'}))];
+DEFAULT_RULES.push(...TCG_DNB);
+// Sports buying rules (from the Sports rules sheet, last updated Oct 14, 2026). "Not buying" unless a % is set.
+const sr=(bk,name,note)=>({...rr('sports',bk,name,null,note),sec:/^general/i.test(note)?'General do not buy':/^special/i.test(note)?'Special notes':/^Obvious/.test(name)?'Obvious pass names':'Do not buy over $50'});
+const SPORTS_RULES=[
+ sr('','WNBA','General do not buy'),
+ sr('','Collegiate above $25','General do not buy'),
+ sr('','Any vintage above $100','General do not buy · except GOAT basketball'),
+ sr('','Modern SGC above $30','General do not buy'),
+ sr('','Modern below grade 8 (above $25)','General do not buy'),
+ sr('','Duplicates marked "Dark Red" or on the Buddy "Blacklist"','General do not buy'),
+ sr('','2024 Football Downtowns','Special note'),
+ sr('','Any facsimile auto type cards','Special note'),
+ sr('','Michael Jordan Fleer not 1986, above $500','Special note'),
+ sr('','Any Prizm Monopoly','Special note'),
+ sr('','Badly off-centered vintage','Special note'),
+ sr('','Any clear or sticker cards','Special note'),
+ sr('','Obvious pass · Basketball: Karl Malone','Obvious pass names · not a full list'),
+ sr('','Obvious pass · Football: obvious garbage QBs and players','Examples: Will Levis, Deshaun Watson, Zach Wilson, Kenny Pickett, Desmond Ridder, Trey Lance, Henry Ruggs, Anthony Richardson, Derek Carr, Justin Fields, Tua Tagovailoa, Joe Milton, Mac Jones'),
+ sr('','Obvious pass · Baseball: Trevor Bauer, Wander Franco','Obvious pass names · not a full list'),
+ sr('','Over $50 · Basketball: Trae Young, Jaren Jackson Jr., Ja Morant, Zion Williamson, Scoot Henderson','Do not buy these players over $50 · not a full list'),
+ sr('','Over $50 · Football: JJ McCarthy, Michael Penix Jr., Brian Thomas Jr., Marvin Harrison Jr., Rome Odunze, De\'Von Achane, Jaxson Dart, Cam Ward, Quentin Johnston, Xavier Worthy, Tyreek Hill, Malik Willis, Baker Mayfield, Jalen Hurts','Do not buy these players over $50 · not a full list'),
+ sr('','Over $50 · Baseball: Jasson Dominguez, Dylan Crews','Do not buy these players over $50 · not a full list')];
 let BUY_RULES; try{ BUY_RULES=JSON.parse(localStorage.getItem('acv_rules')||'null'); }catch(e){} if(!Array.isArray(BUY_RULES)) BUY_RULES=DEFAULT_RULES.map(r=>({...r}));
+function mergeRules(){ let ch=false; if(!BUY_RULES.some(r=>r.cat==='sports')){ BUY_RULES=BUY_RULES.concat(SPORTS_RULES.map(r=>({...r}))); ch=true; } if(!BUY_RULES.some(r=>r.sec==='Do not buy list titles')){ BUY_RULES=BUY_RULES.concat(TCG_DNB.map(r=>({...r}))); ch=true; } return ch; }
+mergeRules();
 let rTab='tcg', rq='';
 const canRules=()=>canVendors();
 function saveRules(){ try{ localStorage.setItem('acv_rules',JSON.stringify(BUY_RULES)); }catch(e){} syncShared('rules',{list:BUY_RULES}); }
+const RULE_SECS=['Do not buy','Do not buy list titles','General do not buy','Special notes','Obvious pass names','Do not buy over $50'];
+const ruleSec=r=>r.sec||(r.cat==='sports'&&!r.bk?(/^general/i.test(r.note||'')?'General do not buy':/^special/i.test(r.note||'')?'Special notes':/^Obvious/.test(r.name)?'Obvious pass names':/^Over \$50/.test(r.name)?'Do not buy over $50':''):'');
+// Does a card match a TCG do-not-buy list title? (every word and number of the title appears in the card's description)
+const dnbTok=t=>String(t||'').toLowerCase().replace(/full art/g,'fa').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+function dnbHit(c){ if(!c) return null; const d=new Set(dnbTok(clDesc(c)+' '+(c.name||'')+' '+(c.set||''))); if(d.size<4) return null;
+  return BUY_RULES.find(r=>r.sec==='Do not buy list titles'&&(()=>{ const t=dnbTok(r.name); return t.length&&t.every(w=>d.has(w)||(/^0+\d/.test(w)&&d.has(w.replace(/^0+/,'')))); })())||null; }
+const dnbChip=c=>dnbHit(c)?'<span class="gchip rej" title="On the do-not-buy list">Do not buy</span>':'';
 const pctTag=p=>p==null?'<span class="r-pct no">Not buying</span>':`<span class="r-pct">${p}%</span>`;
 function rules(){
   const ed=canRules(), list=BUY_RULES.filter(r=>r.cat===rTab&&(!rq||(r.name+' '+r.note+' '+r.bk).toLowerCase().includes(rq.toLowerCase())));
-  const groups=[...RULE_BK,'Any value'].map(bk=>[bk,list.filter(r=>(r.bk||'Any value')===bk)]).filter(([,l])=>l.length);
+  const order=[...RULE_BK,...RULE_SECS,'Any value'], keyOf=r=>ruleSec(r)||r.bk||'Any value';
+  const groups=[...order,...[...new Set(list.map(keyOf))].filter(k=>!order.includes(k))].map(k=>[k,list.filter(r=>keyOf(r)===k)]).filter(([,l])=>l.length);
   return hero('rules','Rules',`Comp percentages and buying rules · ${BUY_RULES.filter(r=>r.cat==='tcg').length} TCG · ${BUY_RULES.filter(r=>r.cat==='sports').length} Sports${ed?'':' · view only'}`)+
   `<div class="seg" role="group" aria-label="Rule set"><button data-rt="tcg" aria-pressed="${rTab==='tcg'}">TCG</button><button data-rt="sports" aria-pressed="${rTab==='sports'}">Sports</button></div>
   <div class="toolbar"><label class="search">${svg('search',2)}<input id="rq" placeholder="Search rules" value="${esc(rq)}"></label>${ed?`<button class="btn" id="rAdd">${svg('plus',2.4)}Add rule</button>`:''}</div>
@@ -1722,7 +1804,7 @@ function ruleModal(id){ if(!canRules()) return; const r=id?BUY_RULES.find(x=>x.i
   const dl=$('#rmDel'); if(dl) dl.onclick=()=>{ if(!del){ del=true; dl.querySelector('span').textContent='Tap again to delete'; return; } BUY_RULES=BUY_RULES.filter(x=>x.id!==id); saveRules(); close(); render(); toast('Rule deleted'); };
   $('#rmSave').onclick=()=>{ const name=$('#rm1').value.trim(); if(!name){ toast('Add a category or rule name'); $('#rm1').focus(); return; }
     let pct=null; if(buying){ pct=Math.round(+String($('#rm2').value).replace(/[^0-9.]/g,'')); if(!(pct>0&&pct<=500)){ toast('Enter a comp % between 1 and 500'); $('#rm2').focus(); return; } }
-    const o={id:id||('r'+Date.now().toString(36)),cat,bk:bk==='Any value'?'':bk,name,pct,note:$('#rm3').value.trim(),by:me&&me.name,on:new Date().toISOString().slice(0,10)};
+    const o={id:id||('r'+Date.now().toString(36)),cat,bk:bk==='Any value'?'':bk,sec:r.sec||undefined,name,pct,note:$('#rm3').value.trim(),by:me&&me.name,on:new Date().toISOString().slice(0,10)};
     if(id) BUY_RULES=BUY_RULES.map(x=>x.id===id?o:x); else BUY_RULES.push(o); rTab=cat; saveRules(); close(); render(); toast(id?'Rule saved':'Rule added'); };
   requestAnimationFrame(()=>{ m.classList.add('open'); $('#rm1').focus(); }); }
 function bindRules(){ document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{ rTab=b.dataset.rt; render(); });
@@ -1733,7 +1815,7 @@ const canEditU=u=>!!me&&(isSuper()||(canVendors()&&(u.id===me.id||roleKey(u)!=='
 const canRole=u=>!!me&&!!u.admin&&u.id!==me.id&&(isSuper()||(canVendors()&&roleKey(u)!=='super'));
 const canDel=u=>!!me&&u.id!==me.id&&(isSuper()||(canVendors()&&roleKey(u)!=='super'));
 const roleOpts=()=>isSuper()?['super','admin','member']:['admin','member'];
-function editUser(id){ const u=USERS.find(x=>x.id===id); if(!u||!canEditU(u)) return; const self=me&&u.id===me.id;
+function editUser(id){ const u=USERS.find(x=>x.id===id); if(!u||!canEditU(u)) return; pushModal(); const self=me&&u.id===me.id;
   let m=$('#editM'); if(!m){ m=document.createElement('div'); m.id='editM'; m.className='ship-m'; document.body.appendChild(m); }
   let role=roleKey(u);
   m.innerHTML=`<div class="ship-card" role="dialog" aria-modal="true" aria-labelledby="emT"><div class="ship-h"><span class="avatar">${esc(initials(u))}</span><div><h3 id="emT">Edit ${u.admin?'user':'vendor'}</h3><p>${esc(u.admin?u.name:u.company)}${self?' · you':''}</p></div><button class="ship-x" id="emX" aria-label="Close">${svg('x',2)}</button></div>
@@ -2053,7 +2135,7 @@ let apiPending=0, apiTimer=null;
 function applyServer(st){
   USERS.length=0; (st.users||[]).forEach(u=>USERS.push(fromSrv(u)));
   if(me){ const m=USERS.find(u=>u.id===me.id); if(m){ me=m; paintMe(); } }
-  if(Array.isArray(st.pwreqs)) PW_REQS=st.pwreqs; BUDGETS=st.budgets||{}; RECV=st.recv||[]; if(Array.isArray(st.rules)&&st.rules.length){ BUY_RULES=st.rules; try{ localStorage.setItem('acv_rules',JSON.stringify(BUY_RULES)); }catch(e){} } if(Array.isArray(st.dismissed)){ st.dismissed.forEach(id=>DISMISSED.add(id)); }
+  if(Array.isArray(st.pwreqs)) PW_REQS=st.pwreqs; pullCurrent(st); BUDGETS=st.budgets||{}; RECV=st.recv||[]; if(Array.isArray(st.rules)&&st.rules.length){ BUY_RULES=st.rules; if(mergeRules()&&me&&canVendors()) setTimeout(()=>syncShared('rules',{list:BUY_RULES}),0); try{ localStorage.setItem('acv_rules',JSON.stringify(BUY_RULES)); }catch(e){} } if(Array.isArray(st.dismissed)){ st.dismissed.forEach(id=>DISMISSED.add(id)); }
   const seen=new Set();
   (st.pos||[]).forEach(o=>{ seen.add(o.id); const js=JSON.stringify(o); if(dbLast['srv:'+o.id]===js&&POS.some(x=>x.id===o.id)) return; dbLast['srv:'+o.id]=js; applyPO(JSON.parse(js)); });
   if(!apiPending) for(let i=POS.length-1;i>=0;i--) if(!seen.has(POS[i].id)) POS.splice(i,1);
@@ -2061,7 +2143,7 @@ function applyServer(st){
 async function apiRefresh(quiet){ if(!API_MODE||!TOKEN||apiPending) return; try{ applyServer(await api('/api/state')); if(signed) syncRefresh(); }
   catch(e){ if(e.status===401){ setToken(''); if(signed){ signOut(); toast('Signed out · please sign in again'); } } else if(!quiet) toast('Can’t reach the server · '+e.message); } }
 function apiSave(body){ apiPending++; return api('/api/state',{body}).catch(e=>{ toast(e.status===403?e.message:'Not saved · '+e.message); }).finally(()=>{ apiPending--; if(!apiPending) apiRefresh(true); }); }
-if(API_MODE){ apiTimer=setInterval(()=>{ if(document.visibilityState==='visible') apiRefresh(true); },12000); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') apiRefresh(true); }); }
+if(API_MODE){ apiTimer=setInterval(()=>{ if(document.visibilityState==='visible') apiRefresh(true); },6000); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') apiRefresh(true); }); }
 const slimPO=p=>{ const o=JSON.parse(JSON.stringify(p)); o.cards=(o.cards||[]).map(c=>{ if(c.img&&c.img.length>30000&&DEMO_CATALOG.some(d=>d.cert===c.cert||d.img===c.img)) delete c.img; return c; });
   o._sheet=PO_SHEETS[p.id]||''; o._name=PO_NAMES[p.id]||p.name||''; return o; };
 const docId=id=>String(id).replace(/[^A-Za-z0-9_-]/g,'_');
@@ -2332,7 +2414,7 @@ function scanList(){
     if(x.state==='loading') return `<div class="sc-item">${th}<div class="mid"><p class="t shim">Looking up cert ${esc(x.cert)}</p><p class="st shim-bar"></p><span class="gchip">${x.co}</span></div><div class="val"><b class="shim-bar sm"></b></div></div>`;
     const title=esc(d.name);
     const conf=d.confidence==null?'—':d.confidence; const cc=conf>=4?'var(--accent)':conf>=3?'var(--warn)':'var(--bad)';
-    return `<div class="sc-item click" data-rev="${x.id}">${th}<div class="mid"><p class="t">${title}</p><p class="st">${esc(clDesc(d))}</p><div class="chips2"><span class="gchip">${d.co} ${d.grade}</span>${x.decision==='confirm'?'<span class="gchip ok">Accepted</span>':x.decision==='reject'?'<span class="gchip rej">Rejected</span>':'<span class="gchip new">Needs review</span>'}</div></div>
+    return `<div class="sc-item click" data-rev="${x.id}">${th}<div class="mid"><p class="t">${title}</p><p class="st">${esc(clDesc(d))}</p><div class="chips2"><span class="gchip">${d.co} ${d.grade}</span>${dnbChip(d)}${x.decision==='confirm'?'<span class="gchip ok">Accepted</span>':x.decision==='reject'?'<span class="gchip rej">Rejected</span>':'<span class="gchip new">Needs review</span>'}</div></div>
       <div class="val"><b>${money2(d.value)}</b><small>Confidence</small><em style="color:${cc}">${conf}<span class="of5">/5</span></em></div></div>`;
   }).join('')+more;
 }
@@ -2442,7 +2524,7 @@ let reviewing=null;
 const ago=n=>n===0?'Today':n===1?'Yesterday':n+' days ago';
 const fmtDate=iso=>{const [y,m,d]=iso.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
 const CONF_TXT=['','Very low','Low','Medium','High','Very high'];
-function openReview(x){
+function openReview(x){ pushModal();
   reviewing=x; const d=x.data;
   const tcg=isTCG(d);
   const res=(tcg?TCG_RULES:RULES).map(r=>{ const t=r.test(d,x); return {label:r.label,ok:t===null?null:!!t,val:r.show(d,x)}; });
@@ -2454,7 +2536,7 @@ function openReview(x){
   el.innerHTML=`<div class="rv-card" role="dialog" aria-modal="true" aria-labelledby="rvT">
     <div class="rv-head"><h3 id="rvT">Review scan</h3><button class="rv-close" id="rvClose" aria-label="Close and scan next">${svg('x',2.2)}</button></div>
     <div class="rv-body">
-      <div class="rv-top"><div class="rv-img">${art}</div><div class="rv-id"><p class="t">${title}</p><p class="st">${esc(clDesc(d))}</p><div class="chips2"><span class="gchip">${d.co} ${d.grade}</span>${x.match?`<span class="gchip po">On ${x.match.po}</span>`:''}</div></div></div>
+      <div class="rv-top"><div class="rv-img">${art}</div><div class="rv-id"><p class="t">${title}</p><p class="st">${esc(clDesc(d))}</p><div class="chips2"><span class="gchip">${d.co} ${d.grade}</span>${dnbChip(d)}${x.match?`<span class="gchip po">On ${x.match.po}</span>`:''}</div></div></div>
       <div class="rv-info">
         <div class="rv-cell"><span class="lbl">Card Ladder value</span><b class="big">${money2(d.value)}</b><span class="sub2">Market estimate</span></div>
         <div class="rv-cell"><span class="lbl">Confidence</span><b class="big tone-${cTone}">${conf}<small>/5</small></b><span class="sub2 tone-${cTone}">${CONF_TXT[conf]||'No score'}</span></div>
@@ -2505,7 +2587,7 @@ function bindScan(){
   $('#sessRen').onclick=e=>{ e.stopPropagation(); const box=$('#sessName');
     box.innerHTML=`<input class="inp sess-in" id="sessIn" maxlength="60" value="${esc(pendingName)}" aria-label="Collection name">`;
     $('#sessRen').style.display='none'; const i=$('#sessIn'); i.focus(); i.select();
-    const done=save=>{ if(save){ const v=i.value.trim(); if(v) pendingName=v; } box.textContent=pendingName; $('#sessRen').style.display=''; };
+    const done=save=>{ if(save){ const v=i.value.trim(); if(v){ pendingName=v; pushCurrent(); } } box.textContent=pendingName; $('#sessRen').style.display=''; };
     i.onkeydown=k=>{ if(k.key==='Enter') done(true); if(k.key==='Escape') done(false); };
     i.onblur=()=>done(true); i.onclick=k=>k.stopPropagation(); };
   $('#handle').onclick=()=>{clearTimeout(sheetT); sheetOpen=!sheetOpen; $('#sheet').classList.toggle('shut',!sheetOpen);};
@@ -2520,9 +2602,9 @@ function bindScan(){
   startCam();
 }
 async function startCam(){
-  stopCam();
+  stopAuto(); clearTimeout(camIdleT);
   try{
-    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false});
+    if(!camLive()){ hardStopCam(); camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false}); }
     const v=$('#camV'); if(!v){stopCam();return;} v.srcObject=camStream; await v.play(); fitVideo(); v.onloadedmetadata=fitVideo; v.onresize=fitVideo; addZoom(); try{ const tr=camStream.getVideoTracks()[0], cp=tr.getCapabilities?tr.getCapabilities():{}; if(cp.focusMode&&cp.focusMode.includes('continuous')) tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{}); }catch(e){} if(IS_LIVE&&!isRecv()) setTimeout(()=>ocrReady().catch(()=>{}),1500);
     $('#camOff').classList.add('hidden');
     if(autoScan) startAuto();
@@ -2538,7 +2620,11 @@ function addZoom(){ const w=$('#camwrap'); if(!w||!camStream) return; const tr=c
   const b=document.createElement('button'); b.id='zoomBtn'; b.className='glass zoom-btn'; b.textContent='1×'; b.setAttribute('aria-label','Camera zoom');
   b.onclick=async e=>{ e.stopPropagation(); i=(i+1)%lv.length; try{ await tr.applyConstraints({advanced:[{zoom:lv[i]}]}); b.textContent=(Math.round(lv[i]/lv[0]*10)/10)+'×'; }catch(x){ toast('Zoom not available'); } };
   w.appendChild(b); }
-function stopCam(){ stopAuto(); if(camStream){camStream.getTracks().forEach(t=>t.stop()); camStream=null;} }
+// Leaving Scan keeps the camera warm for 60 s, so coming back opens instantly without asking for the camera again.
+let camIdleT=null;
+function stopCam(){ stopAuto(); const v=$('#camV'); if(v) v.srcObject=null; clearTimeout(camIdleT); if(camStream) camIdleT=setTimeout(hardStopCam,60000); }
+function hardStopCam(){ clearTimeout(camIdleT); if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; } }
+const camLive=()=>camStream&&camStream.getVideoTracks().some(t=>t.readyState==='live');
 // Auto Scan: grabs when a barcode reads, or when a card/slab is held steady inside the frame.
 let autoSig=null, autoLast=null, autoSteady=0, autoDup=null;
 function frameSig(c){ const cr=frameCrop(c)||c; const W=24,H=40,t=document.createElement('canvas'); t.width=W; t.height=H; const g=t.getContext('2d'); g.drawImage(cr,0,0,W,H);
@@ -2654,7 +2740,7 @@ function card(cert,modal){
   return `${modal?'':c._cur?`<button class="back" data-go="current">${svg('back',2)}Current batch</button>`:c.po?`<button class="back" data-go="coll" data-p="${c.po}">${svg('back',2)}${esc(collLabel(POS.find(x=>x.id===c.po)||{id:c.po}))}</button>`:`<button class="back" data-go="collection">${svg('back',2)}Collections</button>`}
   <div class="cd"><div class="cd-img">${c.img?`<img src="${c.img}" alt="${esc(c.name)} slab">`:slabArt(c)}</div>
   <div class="cd-main"><h2 class="cd-t">${title}</h2><p class="cd-s">${esc(clDesc(c))}</p>
-    <div class="chips2" style="margin-bottom:14px"><span class="gchip">${c.co} ${c.grade}</span>${c._cur?'<span class="gchip ok">Accepted</span>':pill(c.status)}${c.language&&c.language!=='English'?`<span class="gchip new">${esc(c.language)}</span>`:''}</div>
+    <div class="chips2" style="margin-bottom:14px"><span class="gchip">${c.co} ${c.grade}</span>${dnbChip(c)}${c._cur?'<span class="gchip ok">Accepted</span>':pill(c.status)}${c.language&&c.language!=='English'?`<span class="gchip new">${esc(c.language)}</span>`:''}</div>
     <div class="rv-info">
       <div class="rv-cell"><span class="lbl">Card Ladder value</span><b class="big">${c.cl!=null?money2(c.cl):'—'}</b><span class="sub2">Market estimate</span></div>
       <div class="rv-cell"><span class="lbl">Confidence</span><b class="big tone-${tone}">${conf??'—'}<small>/5</small></b><span class="sub2 tone-${tone}">${conf?CONF_TXT[conf]:'No score'}</span></div>
@@ -2671,7 +2757,7 @@ function card(cert,modal){
 function cardDelBtn(c){ if(c._cur) return `<div class="danger-row"><button class="btn ghost danger" data-curdel="${esc(c.cert)}">${TRASH_SVG}<span>Delete card</span></button></div>`;
   const p=c.po&&POS.find(x=>x.id===c.po); if(p&&(isAdmin()||normSt(p.status)==='draft')) return `<div class="danger-row"><button class="btn ghost danger" data-cdel="${esc(c.cert)}" data-cdpo="${esc(p.id)}">${TRASH_SVG}<span>Delete card</span></button></div>`; return ''; }
 function afterCardDelete(pid){ if($('#review').classList.contains('open')) closeReview(); if(route==='card') go(pid?'coll':'current',pid||undefined); }
-function openCardModal(cert){
+function openCardModal(cert){ pushModal();
   const el=$('#review');
   el.innerHTML=`<div class="rv-card cm-card" role="dialog" aria-modal="true" aria-label="Card details"><div class="rv-head"><h3>Card details</h3><button class="rv-close" id="cmClose" aria-label="Close">${svg('x',2.2)}</button></div><div class="rv-body cm-body">${card(cert,true)}</div></div>`;
   el.classList.add('open'); document.body.classList.add('rv-on');
@@ -2990,7 +3076,7 @@ function shrinkPhoto(file){ return new Promise((ok,no)=>{ if(!file||!/^image\//.
   const fr=new FileReader(); fr.onerror=()=>no(new Error('Could not read that file')); fr.onload=()=>{ const im=new Image(); im.onerror=()=>no(new Error('Could not open that image'));
     im.onload=()=>{ const S=256, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); const s=Math.min(im.width,im.height);
       g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,S,S); ok(c.toDataURL('image/jpeg',.82)); }; im.src=fr.result; }; fr.readAsDataURL(file); }); }
-function openAcct(){ if(!me) return; let p=$('#acctP'); if(!p){ p=document.createElement('div'); p.id='acctP'; p.className='acct-wrap'; document.body.appendChild(p); }
+function openAcct(){ if(!me) return; pushModal(); let p=$('#acctP'); if(!p){ p=document.createElement('div'); p.id='acctP'; p.className='acct-wrap'; document.body.appendChild(p); }
   let photo=me.photo||''; const team=!!me.admin, asked=PW_REQS.some(r=>r.uid===me.id);
   const role=team?ROLE_L[roleKey(me)]:'Vendor';
   p.innerHTML=`<div class="acct-scrim" data-acx></div><aside class="acct-p" role="dialog" aria-modal="true" aria-labelledby="acT">
@@ -3037,13 +3123,20 @@ function openAcct(){ if(!me) return; let p=$('#acctP'); if(!p){ p=document.creat
   $('#acOut').onclick=()=>{ close(); signOut(); };
   requestAnimationFrame(()=>p.classList.add('open')); }
 /* ---------- auth ---------- */
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(STANDALONE) document.documentElement.classList.add('standalone');
+// iPhone: suggest adding the portal to the Home Screen so it opens full screen like an app (once a week at most).
+function installHint(){ if(!IS_LIVE||STANDALONE||IN_PHONE) return; const ios=/iP(hone|ad|od)/.test(navigator.userAgent), android=/Android/.test(navigator.userAgent); if(!ios&&!android) return;
+  try{ const t=+localStorage.getItem('acv_inst')||0; if(Date.now()-t<7*864e5) return; localStorage.setItem('acv_inst',Date.now()); }catch(e){}
+  const d=document.createElement('div'); d.className='inst'; d.innerHTML=`<img src="/icon-192.png" alt=""><div><b>Install AC Vendors</b><small>${ios?'Tap Share <span aria-hidden="true">⬆︎</span>, then “Add to Home Screen”. It opens full screen like an app.':'Tap ⋮, then “Add to Home screen” / “Install app”.'}</small></div><button aria-label="Close">×</button>`;
+  d.querySelector('button').onclick=()=>d.remove(); document.body.appendChild(d); setTimeout(()=>d.remove(),15000); }
 function signedIn(){ try{return localStorage.getItem('acv_user');}catch(e){return null;} }
 function enter(email){
   me=liveUsers().find(u=>u.email===email.toLowerCase()); if(!me||!me.active){ me=null; try{localStorage.removeItem('acv_user');}catch(e){} drawTabs(); return; }
   loadDismissed();
   if(!API_MODE){ me.lastLogin=new Date().toISOString(); try{ localStorage.setItem('acv_users',JSON.stringify(USERS)); }catch(e){} }
-  signed=true; $('#login').classList.add('hidden'); { const pw=$('#pw'); if(pw) pw.value=''; } paintMe(); { const ap=$('#acctP'); if(ap) ap.classList.remove('open'); }
-  route='home'; param=null; homeTab='all'; stopCam(); try{history.replaceState(null,'',location.pathname);}catch(e){} render();
+  signed=true; $('#login').classList.add('hidden'); setTimeout(installHint,2500); try{ window.history.replaceState({acv:1,r:'home',p:null},'',location.pathname); }catch(e){} { const pw=$('#pw'); if(pw) pw.value=''; } paintMe(); { const ap=$('#acctP'); if(ap) ap.classList.remove('open'); }
+  route='home'; param=null; homeTab='all'; stopCam(); try{window.history.replaceState(null,'',location.pathname);}catch(e){} render();
 }
 const doLogin=e=>{
   e.preventDefault(); const em=$('#em').value.trim(), pw=$('#pw').value;
@@ -3075,7 +3168,7 @@ const doSignup=()=>{ const name=$('#su1').value.trim(), email=$('#su2').value.tr
   USERS.push({id:'u'+Date.now(),company,name,email,pw,admin:team,role:team?'member':undefined,active:true,isNew:true,created:new Date().toISOString().slice(0,10),stats:team?{pos:0,cards:0,value:0}:{pos:0,cards:0,value:0}});
   saveUsers(); E.textContent=''; showSignup(false); try{localStorage.setItem('acv_user',email);}catch(e){} enter(email); toast(team?'Welcome · Arena Club member account':'Welcome · vendor account created'); };
 $('#signupForm').addEventListener('submit',e=>{ e.preventDefault(); doSignup(); });
-function signOut(){ if(API_MODE&&TOKEN){ api('/api/auth',{body:{action:'logout'}}).catch(()=>{}); setToken(''); } setTimeout(pushDemo,0); if(reviewing) closeReview(); stopCam(); signed=false; me=null; vAdd=false; try{localStorage.removeItem('acv_user');}catch(e){} $('#login').classList.remove('hidden'); drawTabs(); toast('Logged out'); }
+function signOut(){ hardStopCam(); if(API_MODE&&TOKEN){ api('/api/auth',{body:{action:'logout'}}).catch(()=>{}); setToken(''); } setTimeout(pushDemo,0); if(reviewing) closeReview(); stopCam(); signed=false; me=null; vAdd=false; try{localStorage.removeItem('acv_user');}catch(e){} $('#login').classList.remove('hidden'); drawTabs(); toast('Logged out'); }
 $('#signOut').onclick=signOut; $('#topAv').onclick=openAcct; $('#vAv').onclick=openAcct;
 document.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{ $('#em').value=b.dataset.acc; $('#pw').value=b.dataset.pw; $('#loginErr').textContent=''; });
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(TITLES[h]&&h!==route&&h!=='po'){route=h;render();}});
