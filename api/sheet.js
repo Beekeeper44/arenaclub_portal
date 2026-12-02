@@ -46,10 +46,19 @@ module.exports = async (req, res) => {
         acComp: b.ac >= 0 ? money(rw[b.ac]) : null, clEv: b.ev >= 0 ? money(rw[b.ev]) : null,
         lastSale: b.date >= 0 ? String(rw[b.date] || '').trim() || null : null, confidence: b.conf >= 0 ? money(rw[b.conf]) : null });
     }
-    // Purchase cost lives in one cell (default CC18; override with SHEET_COST_CELL)
+    // Purchase cost: the "Grand Total" row under the "SUM of Purchase Cost" column (TCG sheet → CC18, Sports sheet → CF18).
+    // Falls back to SHEET_COST_CELL (default CC18) when those labels aren't found.
+    let purchaseCost = null, costAt = null;
+    const colName = c => { let s = '', n = c + 1; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+    for (let r = 0; r < Math.min(rows.length, 200) && purchaseCost == null; r++) {
+      const ci = rows[r].findIndex(c => /^sum of purchase/i.test(String(c).trim()));
+      if (ci < 0) continue;
+      for (let r2 = r + 1; r2 < Math.min(rows.length, r + 40); r2++) {
+        if (rows[r2].some(c => /^grand total$/i.test(String(c).trim()))) { purchaseCost = money(rows[r2][ci]); costAt = colName(ci) + (r2 + 1); break; }
+      }
+    }
     const cm = String(process.env.SHEET_COST_CELL || 'CC18').toUpperCase().match(/^([A-Z]+)(\d+)$/);
-    let purchaseCost = null;
-    if (cm) { const col = [...cm[1]].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1; const rw = rows[+cm[2] - 1]; if (rw) purchaseCost = money(rw[col]); }
-    return send(res, 200, { sheetId: id, gid, count: out.length, rows: out, purchaseCost, costCell: cm ? cm[0] : null });
+    if (purchaseCost == null && cm) { const col = [...cm[1]].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1; const rw = rows[+cm[2] - 1]; if (rw) { purchaseCost = money(rw[col]); costAt = cm[0]; } }
+    return send(res, 200, { sheetId: id, gid, count: out.length, rows: out, purchaseCost, costCell: costAt });
   } catch (e) { return fail(res, e); }
 };

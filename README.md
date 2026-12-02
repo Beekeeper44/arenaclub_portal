@@ -23,7 +23,7 @@ Vendor portal: vendors scan graded slabs (Card Ladder values), build PO collecti
    - `METABASE_HOST` – `https://arena-club.metabaseapp.com`
    - `METABASE_API_KEY` – Metabase API key
    - `SHEETS_WRITE_URL`, `SHEETS_WRITE_SECRET` – for Send to Sheet (see below)
-   - `SHEET_COST_CELL` (optional, default `CC18`) – the sheet cell shown as Purchase cost next to the PO title
+   - `SHEET_COST_CELL` (optional, default `CC18`) – fallback cell for Purchase cost. Normally found automatically: the "Grand Total" row under "SUM of Purchase Cost" (TCG sheets CC18, Sports sheets CF18)
 
 ## Send to Sheet setup (one time, about 5 minutes)
 1. Go to script.google.com → **New project**, paste `apps-script/Code.gs`, save.
@@ -47,3 +47,6 @@ Rows paste at Grading Company: column **E** ($500+), **AA** ($100–$499), **AW*
 - On `*.vercel.app` the app runs live (Neon + Card Ladder). Add a custom domain to `LIVE_HOSTS` in the source.
 - New @arenaclub.com sign-ups start as Members and stay off until a Super Admin turns them on.
 - The claude.ai preview and local files run in demo mode with sample data.
+
+## Barcode reader
+`vendor/zxing-reader.js` + `vendor/zxing_reader.wasm` are zxing-wasm 3.1.8 (MIT, see `vendor/zxing-wasm-LICENSE`). The live site loads them from `/vendor/` so slab barcodes decode on iPhone Safari, which has no built-in barcode reader.

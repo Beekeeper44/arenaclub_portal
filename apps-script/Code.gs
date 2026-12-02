@@ -68,3 +68,6 @@ function write_(sh, cards, includeComp, bucket) {
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+// Open the /exec URL in a browser to check the deployment is live.
+function doGet() { return out_({ ok: true, app: "ACV Sheet Writer" }); }

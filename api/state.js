@@ -16,7 +16,7 @@ async function loadState(me) {
   if (me.role === 'super') users = await sql`SELECT * FROM acv_users WHERE NOT deleted ORDER BY created_at`;
   else if (me.role === 'admin') users = await sql`SELECT * FROM acv_users WHERE NOT deleted ORDER BY created_at`;
   else users = [me];
-  const kv = await sql`SELECT key, data FROM acv_kv WHERE key IN ('budgets','recv','rules',${'dismiss:' + me.id})`;
+  const kv = await sql`SELECT key, data FROM acv_kv WHERE key IN ('budgets','recv','rules','pwreq',${'dismiss:' + me.id})`;
   const get = k => (kv.find(r => r.key === k) || {}).data;
   let budgets = (get('budgets') || {}).map || {};
   if (!staff) budgets = budgets[me.email] ? { [me.email]: budgets[me.email] } : {};
@@ -27,6 +27,7 @@ async function loadState(me) {
     pos: pos.map(r => ({ ...r.data, owner: r.owner_id, vendor: r.data.vendor || owners[r.owner_id] || '' })),
     budgets,
     rules: (get('rules') || {}).list || [],
+    pwreqs: ['super', 'admin'].includes(me.role) ? ((get('pwreq') || {}).list || []) : ((get('pwreq') || {}).list || []).filter(r => r.uid === me.id),
     recv: staff ? ((get('recv') || {}).rows || []) : [],
     dismissed: (get('dismiss:' + me.id) || {}).ids || [],
   };
@@ -122,14 +123,29 @@ module.exports = async (req, res) => {
       const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).slice(-500);
       await sql`INSERT INTO acv_kv (key,data) VALUES (${'dismiss:' + me.id}, ${JSON.stringify({ ids })}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
     }
+    else if (b.kind === 'profile') {
+      const name = String(b.name || '').trim().slice(0, 80) || me.name, phone = String(b.phone || '').trim().slice(0, 40);
+      let photo = String(b.photo || ''); if (photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo)) throw err(400, 'Photo must be an image');
+      if (photo.length > 200000) throw err(400, 'Photo is too large');
+      const company = me.role === 'vendor' ? (String(b.company || '').trim().slice(0, 80) || me.company) : me.company;
+      await sql`UPDATE acv_users SET name = ${name}, phone = ${phone}, photo = ${photo}, company = ${company} WHERE id = ${me.id}`;
+    }
+    else if (b.kind === 'pwreq') {
+      const [row] = await sql`SELECT data FROM acv_kv WHERE key = 'pwreq'`;
+      const list = ((row && row.data && row.data.list) || []).filter(r => r.uid !== me.id).slice(-200);
+      list.push({ id: 'pw' + Date.now().toString(36), uid: me.id, email: me.email, name: me.name, company: me.company, at: Date.now() });
+      await sql`INSERT INTO acv_kv (key,data) VALUES ('pwreq', ${JSON.stringify({ list })}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+    }
     else if (b.kind === 'resetpw') {
       if (!['super', 'admin'].includes(me.role)) throw err(403, 'Your role can’t reset passwords');
       const [u] = await sql`SELECT * FROM acv_users WHERE id = ${String(b.id || '')} AND NOT deleted`;
       if (!u) throw err(404, 'Account not found');
-      if (me.role === 'admin' && u.role !== 'vendor') throw err(403, 'Admins can reset vendor passwords only');
+      if (me.role === 'admin' && u.role === 'super') throw err(403, 'Only a Super Admin can reset a Super Admin password');
       const temp = (String(u.name || 'user').split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g, '') || 'user') + Math.floor(100 + Math.random() * 900);
       await sql`UPDATE acv_users SET pw_hash = ${hashPw(temp)} WHERE id = ${u.id}`;
       await sql`DELETE FROM acv_sessions WHERE user_id = ${u.id}`;
+      const [pr] = await sql`SELECT data FROM acv_kv WHERE key = 'pwreq'`;
+      if (pr && pr.data && Array.isArray(pr.data.list)) await sql`UPDATE acv_kv SET data = ${JSON.stringify({ list: pr.data.list.filter(r => r.uid !== u.id) })}::jsonb WHERE key = 'pwreq'`;
       return send(res, 200, { ok: true, temp });
     }
     else if (b.kind === 'reset') {

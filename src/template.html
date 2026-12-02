@@ -114,6 +114,7 @@ button,a,label,[role="button"],input,select,.tile,.note,tr.click,.sc-item{touch-
 .scanbox{background:var(--panel);border:1px dashed #2f5a36;border-radius:16px;padding:26px;display:grid;grid-template-columns:150px 1fr;gap:26px;align-items:center;margin-bottom:16px}
 .scanbox .big svg{width:150px;height:150px}
 .scan-in{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#scGo{flex:1 1 100%;justify-content:center;min-height:46px}
 .scan-in .inp{flex:1;min-width:200px;font-size:18px;padding:14px 16px;letter-spacing:.06em}
 .scan-in select.inp{flex:0 0 110px;min-width:0;font-size:14px}
 .cam{margin-top:14px;border-radius:12px;overflow:hidden;background:#000;display:none;position:relative}
@@ -298,7 +299,7 @@ body:has(#view.full) .toast{bottom:auto;top:calc(150px + env(safe-area-inset-top
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
 .tog input:checked+.sw{background:var(--accent)}.tog input:checked+.sw::after{transform:translateX(22px)}
 .tog input:focus-visible+.sw{outline:2px solid var(--accent);outline-offset:2px}
-.frame{position:absolute;left:50%;top:calc(50% - 43px);height:clamp(190px,calc(100% - 300px),520px);aspect-ratio:310/522;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+.frame{position:absolute;left:50%;top:calc(50% - 43px);height:min(clamp(220px,calc(100% - 230px),640px),calc(86vw * 522 / 310));aspect-ratio:310/522;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
 .frame i{position:absolute;width:30px;height:30px;border:3px solid rgba(255,255,255,.85);transition:border-color .15s}
 .frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
 .frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
@@ -326,7 +327,7 @@ body:has(#view.full) .toast{bottom:auto;top:calc(150px + env(safe-area-inset-top
 .sc-item{display:flex;align-items:flex-start;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
 .sc-item:last-child{border-bottom:0}
 .sc-item .th{width:62px;height:100px;flex:none;border-radius:6px;overflow:hidden;background:var(--panel-2);display:grid;place-items:center;position:relative}
-.sc-item .th img{width:100%;height:100%;object-fit:cover}.sc-item .th svg{width:56px}
+.sc-item .th img{width:100%;height:100%;object-fit:contain;background:#000}.sc-item .th svg{width:56px}
 .th-x{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;padding:0;opacity:.8}
 .th-x svg{width:11px!important;height:11px;stroke:currentColor}.th-x:hover{opacity:1;background:var(--bad)}
 .sc-item .mid{flex:1;min-width:0;padding-top:2px}
@@ -624,6 +625,25 @@ button.u-cell{background:none;border:0;padding:0;text-align:left;color:inherit;c
 .r-main{flex:1;min-width:0}.r-main b{display:block;font-size:14px}.r-main small{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
 .r-pct{flex:none;padding:5px 11px;border-radius:999px;font-weight:800;font-size:13px;color:#05140a;background:#39FF14}
 .r-pct.no{background:transparent;color:#FF7A59;border:1px solid rgba(255,122,89,.55)}
+.avatar{overflow:hidden;border:0;padding:0;cursor:pointer;font:inherit;font-weight:800}.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar.xl{width:72px;height:72px;font-size:24px;cursor:default}
+.live #demoLabel{display:none}
+.acct-wrap{position:fixed;inset:0;z-index:300;pointer-events:none}
+.acct-scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .2s}
+.acct-p{position:absolute;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+.acct-wrap.open{pointer-events:auto}.acct-wrap.open .acct-scrim{opacity:1}.acct-wrap.open .acct-p{transform:none}
+.acct-h{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 12px;border-bottom:1px solid var(--line)}.acct-h h3{margin:0;font-size:17px}
+.acct-b{flex:1;overflow:auto;padding:18px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.acct-ph{display:flex;gap:14px;align-items:center}.acct-ph b{display:block;font-size:16px}.acct-ph small{display:block;margin-top:2px;font-size:12.5px}
+.acct-ph-b{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.acct-ph-b label{cursor:pointer}
+.acct-f{grid-template-columns:1fr!important;gap:12px}.inp.ro{display:flex;align-items:center;opacity:.85;cursor:not-allowed}
+.acct-n{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+.acct-sec{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:12px}.acct-sec h4{margin:0;font-size:14px}
+.acct-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.acct-row .link{font-size:12.5px;text-align:left}.acct-row .link[disabled]{color:#FFB020;cursor:default}
+.acct-out{margin-top:auto}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+.zoom-btn{position:absolute;right:14px;top:calc(50% + 120px);z-index:4;min-width:52px;justify-content:center}
 .role-fixed{display:inline-block;padding:8px 12px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:10px;font-size:13px;color:var(--text);white-space:nowrap}
 .em-grid{margin:14px 0 4px}
 .st-tag{font-size:13px;font-weight:800;color:var(--dim)}.st-tag.on{color:var(--text)}
@@ -917,6 +937,7 @@ body.phone-on .app,body.phone-on .login,body.phone-on .toast,body.phone-on .revi
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.flash.go,.shim-bar{animation:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script>(function(){ var live=/\.vercel\.app$/.test(location.hostname)||/[?&]cl=1\b/.test(location.search); var base=window.__ZXW_BASE||(live?"/vendor/":"https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/"); var s=document.createElement("script"); s.src=live||window.__ZXW_BASE?base+"zxing-reader.js":base+"iife/reader/index.js"; s.async=true; s.onload=function(){ try{ ZXingWASM.prepareZXingModule({overrides:{locateFile:function(p,pre){ return p.endsWith(".wasm")?(live||window.__ZXW_BASE?base+p:base+"reader/"+p):pre+p; }},fireImmediately:true}); }catch(e){} }; document.head.appendChild(s); })();</script>
 </head>
 <body>
 
@@ -956,7 +977,7 @@ body.phone-on .app,body.phone-on .login,body.phone-on .toast,body.phone-on .revi
     <div class="mode-pill" id="modePill" role="group" aria-label="Admin mode"></div>
     <ul id="navList"></ul>
     <div class="vendor-card">
-      <div class="avatar" id="vAv">NW</div>
+      <button class="avatar" id="vAv" aria-label="My account">NW</button>
       <div><b id="vName">Slab Source</b><small id="vMail"></small></div>
       <button title="Sign out" aria-label="Sign out" id="signOut"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
     </div>
@@ -970,7 +991,7 @@ body.phone-on .app,body.phone-on .login,body.phone-on .toast,body.phone-on .revi
       <div class="sp"></div>
       <div class="view-tog phone-btn" id="phoneBtn" role="group" aria-label="View"><button data-view="desktop" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Desktop</span></button><button data-view="mobile" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span>Mobile</span></button></div>
       <button class="icon-btn" aria-label="Notifications" id="bell"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span></button>
-      <button class="avatar" id="topAv" data-go="settings" aria-label="Account settings">NW</button>
+      <button class="avatar" id="topAv" aria-label="My account">NW</button>
     </header>
     <main id="view"></main>
     <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
@@ -1222,7 +1243,7 @@ $('#navToggle').onclick=()=>{ appEl.classList.toggle('collapsed'); try{localStor
 syncToggle();
 $('#bell').onclick=()=>go('notifications');
 
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400);}
+function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms||2400);}
 
 /* ---------- views ---------- */
 const TITLES={rules:'Rules',users:'Users',vendors:'Vendors',coll:'Collection',card:'Card',current:'Current batch',home:'Home',scan:'Scan',collection:'PO Collections',history:'History',notifications:'Notifications',po:'Purchase order',settings:'Settings'};
@@ -1383,7 +1404,7 @@ function current(){
 function poRow(p){
   return `<button class="col-row po-row" data-go="po" data-p="${p.id}"><span class="cr-main"><b>${esc(collLabel(p))}</b><small>${isAdmin()?vco(p)+' · ':''}${p.created} · ${nCards(p)}</small>${pkgs(p).length?`<span class="row-trk">${pkgs(p).map(k=>carPill(k.carrier)+`<code>${esc(k.tracking)}</code>`).join('')}</span>`:''}</span>${pill(p.status)}<svg class="cr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>${normSt(p.status)!=='draft'?cycleBar(p.status):''}</button>`; }
 const DEMO_ID='PO-5000', DEMO_SHEET='https://docs.google.com/spreadsheets/d/1l9gsj8toz2zw-o0XNibf3SLNuJ6bOL5yW8QAKlaa71M/edit?gid=102234699#gid=102234699';
-if(!PO_SHEETS[DEMO_ID]||/1ArenaClubDemoPO5000/.test(PO_SHEETS[DEMO_ID])) PO_SHEETS[DEMO_ID]=DEMO_SHEET;
+if(!IS_LIVE&&(!PO_SHEETS[DEMO_ID]||/1ArenaClubDemoPO5000/.test(PO_SHEETS[DEMO_ID]))) PO_SHEETS[DEMO_ID]=DEMO_SHEET;
 function demoPanel(){
   if(!signed) return `<div class="dp-sec"><p class="demo-p">Sign in to run the demo.</p><div class="demo-acts"><button class="btn sm" data-demo="as-v">Sign in as Vendor</button><button class="btn ghost sm" data-demo="as-a">Sign in as Admin</button></div></div>`;
   const p=POS.find(x=>x.id===DEMO_ID), cur=p?normSt(p.status):'';
@@ -1396,7 +1417,7 @@ function demoPanel(){
     ${p&&['finalize','approved'].includes(st)?`<button class="btn sm dp-wide" data-demo="ship-test">Ship PO 5000 with ${demoCars.length} package${demoCars.length===1?'':'s'}</button>`:''}
     ${p&&pkgs(p).length&&cycleIdx(st)>=cycleIdx('transit')?`<div class="dp-pk"><b class="dp-t">PO 5000 packages · ${pkgs(p).length}</b>${pkgs(p).map(k=>{ const got=st!=='transit'||(p.rcvd||[]).includes(normT(k.tracking)); return `<div class="dp-tr">${carPill(k.carrier)}<code>${esc(k.tracking)}</code>${got?'<span class="pill st" style="--c:#34D399"><i></i>Received</span>':`<button class="btn sm" data-demo="scan-pkg" data-st="${esc(k.tracking)}">Scan</button>`}</div>`; }).join('')}</div>`:''}
 </div>`;
-  return `<div class="dp-who"><span class="avatar sm">${esc(initials(me))}</span><div><b>${esc(me.company)}</b><small>${isAdmin()?'Admin · '+(adminMode==='receiving'?'Receiving':'Buying'):'Vendor'}</small></div></div>`+demoBox()+shipSec+tl; }
+  return `<div class="dp-who"><span class="avatar sm">${avInner(me)}</span><div><b>${esc(me.name||me.company)}</b><small>${isAdmin()?'Admin · '+(adminMode==='receiving'?'Receiving':'Buying'):'Vendor'}</small></div></div>`+demoBox()+shipSec+tl; }
 let demoCars=['UPS','FedEx'];
 const TEST_TRK={UPS:'1Z84R6A10391111111',FedEx:'771234567890',USPS:'9400111899223197428490',DHL:'4719283650'};
 function demoBox(){ const p=POS.find(x=>x.id===DEMO_ID);
@@ -1456,7 +1477,7 @@ function adminHome(){
   </div>
   ${adminMode==='receiving'?grp('In Transit',['transit'],'Nothing in transit right now.',`<div class="cur-acts"><button class="btn" id="goRecv">${CLIP.scan}Scan packages</button></div>`)+grp('Arrived & Processing',['arrived','processing'],'Nothing to process.'):
    grp('Buying review',['review','inprogress','finalize','approved'],'No sheets waiting on review.')+grp('In Transit',['transit'],'Nothing in transit right now.')+grp('Pending Payment',['released'],'Nothing waiting on payment.')}
-  <div class="reset-link"><button data-reset>${svg('reset',2)}Reset demo</button></div>`;
+  ${IS_LIVE?'':`<div class="reset-link"><button data-reset>${svg('reset',2)}Reset demo</button></div>`}`;
 }
 document.addEventListener('click',e=>{ if(e.target.closest('#goRecv')){ adminMode='receiving'; try{ localStorage.setItem('acv_mode','receiving'); }catch(x){} go('scan'); } });
 function home(){
@@ -1486,7 +1507,7 @@ function home(){
   ${homeTab==='all'?`<div class="box nc2"><div class="nc2-top"><div class="nc-art">${CLIP.scan}</div><div><h3>Start a New Collection</h3><p>Scan slabs, review each card against the buying rules, then save.</p></div></div>
     <div class="nc2-btns"><button class="btn" data-go="scan">${svg('plus',2.4)}Scan cards</button><button class="btn ghost" data-go="submit">Enter manually</button></div></div>`:''}
   ${POS.some(p=>normSt(p.status)!=='draft')?`<div class="box"><div class="box-h"><h3>Your POs</h3><div class="sp"></div><button class="link" data-go="history">See all</button></div><div class="col-list">${POS.filter(p=>normSt(p.status)!=='draft').sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,4).map(poRow).join('')}</div></div>`:''}
-  <div class="reset-link"><button data-reset>${svg('reset',2)}Reset demo</button></div>`;
+  ${IS_LIVE?'':`<div class="reset-link"><button data-reset>${svg('reset',2)}Reset demo</button></div>`}`;
 }
 
 const STEPS9=FLOW.slice(1);
@@ -1617,8 +1638,9 @@ function lastIn(u){ if(!u.lastLogin) return '—'; const d=new Date(u.lastLogin)
 document.addEventListener('click',e=>{
   const so=e.target.closest('[data-sort]'); if(so){ const [t,k]=so.dataset.sort.split(':'); const S=SORTS[t]; if(S.k===k) S.d*=-1; else { S.k=k; S.d=1; } render(); return; }
   const rp=e.target.closest('[data-rpw]'); if(rp){ const u=USERS.find(x=>x.id===rp.dataset.rpw); if(!u) return;
-    if(API_MODE){ api('/api/state',{body:{kind:'resetpw',id:u.id}}).then(j=>toast(`Temp password for ${u.name}: ${j.temp}`)).catch(x=>toast(x.message)); return; }
-    const temp=(u.name.split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g,'')||'user')+Math.floor(100+Math.random()*900); u.pw=temp; saveUsers(); toast(`Temp password for ${u.name}: ${temp}`); return; }
+    const clearReq=()=>{ PW_REQS=PW_REQS.filter(r=>r.uid!==u.id); try{ localStorage.setItem('acv_pwreq',JSON.stringify(PW_REQS)); }catch(e){} render(); };
+    if(API_MODE){ api('/api/state',{body:{kind:'resetpw',id:u.id}}).then(j=>{ clearReq(); toast(`Temp password for ${u.name}: ${j.temp} · send it to them`,12000); }).catch(x=>toast(x.message)); return; }
+    const temp=(u.name.split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g,'')||'user')+Math.floor(100+Math.random()*900); u.pw=temp; saveUsers(); PW_REQS=PW_REQS.filter(r=>r.uid!==u.id); savePwReqs(); render(); toast(`Temp password for ${u.name}: ${temp} · send it to them`,12000); return; }
   const tg=e.target.closest('[data-tog]'); if(tg){ const u=USERS.find(x=>x.id===tg.dataset.tog); if(!u) return; if(me&&u.id===me.id){ toast('You can’t turn off your own account'); return; }
     u.active=!u.active; saveUsers(); render(); toast(`${u.admin?u.name:u.company} ${u.active?'can sign in':'is turned off'}`); return; }
 });
@@ -1849,6 +1871,8 @@ function notes(){
   const out=[], role=roleOf();
   if(!isAdmin()){ const bd=me&&BUDGETS[me.email];
     if(bd) out.push({id:'bud-'+bd.seq,at:bd.seq,budget:1,c:'#39FF14',title:bd.amt?`Check out your ${bd.month?mkName(bd.month,true).split(' ')[0]:'Monthly'} Budget`:`${mkName(bd.month||CUR_MK,true).split(' ')[0]} budget cleared`,sub:`${money(bd.amt)} for ${mkName(bd.month||CUR_MK,true)}${(bd.month||CUR_MK)===CUR_MK?` · ${money(Math.max(0,bd.amt-monthSpend()))} left`:''} · set by Arena Club`,when:bd.on}); }
+  if(isAdmin()&&canVendors()) PW_REQS.forEach(r=>{ const u=USERS.find(x=>x.id===r.uid); if(!u||u.deleted) return; if(roleKey(u)==='super'&&!isSuper()) return;
+    out.push({id:'pw-'+r.id,at:r.at||0,c:'#FFB020',pwreq:r,title:`${r.name||r.email} asked for a password reset`,sub:`${u.admin?'Arena Club':u.company||''} · ${r.email}`,when:new Date(r.at||Date.now()).toLocaleDateString('en-US',{month:'short',day:'numeric'})}); });
   const M=role==='vendor'?NOTE_V:role==='receiving'?NOTE_R:NOTE_B;
   POS.forEach(p=>{ const st=normSt(p.status);
     if(st==='draft'&&p.sentBack&&role==='vendor'){ out.push({id:`v-sb-${p.id}-${p.sentBack}`,p:p.id,st,at:p.at||0,c:'#FF5C5C',title:'Sent back',sub:'Make changes and submit it again',when:p.when||p.updated,act:true}); return; }
@@ -1865,11 +1889,11 @@ const mustAct=n=>{ const p=n.p&&POS.find(x=>x.id===n.p); return !!(p&&n.act&&can
 function dismissNote(id){ DISMISSED.add(id); readSet.add(id); saveRead(); saveDismissed(); }
 const unreadCount=()=>notes().filter(n=>!readSet.has(n.id)).length;
 function noteHTML(n){ const p=n.p&&POS.find(x=>x.id===n.p);
-  const acts=(n.sheet?`<a class="nt-sheet" href="${esc(n.sheet)}" target="_blank" rel="noopener" data-stop="1">${GS_ICON}Click me</a>`:'')+(p&&n.act?flowBtns(p,true):'')+(n.budget?`<button class="btn sm" data-go="home">View budget</button>`:'');
+  const acts=(n.sheet?`<a class="nt-sheet" href="${esc(n.sheet)}" target="_blank" rel="noopener" data-stop="1">${GS_ICON}Click me</a>`:'')+(p&&n.act?flowBtns(p,true):'')+(n.budget?`<button class="btn sm" data-go="home">View budget</button>`:'')+(n.pwreq?`<button class="btn sm" data-rpw="${esc(n.pwreq.uid)}">Reset password</button>`:'');
   return `<div class="nt ${readSet.has(n.id)?'':'unread'}" data-note="${n.id}" data-p="${n.p||''}" role="button" tabindex="0" style="--c:${n.c}">
     ${mustAct(n)?'<span class="nt-x lock" title="Your turn · finish the action to clear it">●</span>':`<button class="nt-x" data-ndel="${n.id}" aria-label="Dismiss notification" title="Dismiss">${svg('x',2.2)}</button>`}
-    <span class="nt-st">${p?pillN(n.st):'<span class="pill st" style="--c:#39FF14"><i></i>Budget</span>'}</span>
-    <div class="nt-b"><div class="nt-top"><b>${p?esc(collLabel(p)):'Monthly budget'}</b><span class="nt-when">${esc(n.when||'')}</span></div>
+    <span class="nt-st">${p?pillN(n.st):n.pwreq?'<span class="pill st" style="--c:#FFB020"><i></i>Account</span>':'<span class="pill st" style="--c:#39FF14"><i></i>Budget</span>'}</span>
+    <div class="nt-b"><div class="nt-top"><b>${p?esc(collLabel(p)):n.pwreq?'Password reset':'Monthly budget'}</b><span class="nt-when">${esc(n.when||'')}</span></div>
       <div class="nt-t"><span>${esc(n.title)}</span></div>
       ${n.sub?`<p class="nt-s">${esc(n.sub)}</p>`:''}
       ${acts?`<div class="nt-acts">${acts}</div>`:''}</div></div>`; }
@@ -1924,7 +1948,7 @@ function scan(){
   if(scanMode==='form') return `<button class="back" id="toCam">${svg('back',2)}Back to camera</button>`+hero('scan','Enter a card list','Pre-graded certs or raw cards with comps.')+submit();
   if(scanMode==='manual') return `<button class="back" id="toCam">${svg('back',2)}Back to camera</button>`+hero('scan','Manual entry','Type a cert number or use a USB scanner, then press Enter.')+`
   <div class="scanbox"><div class="big">${CLIP.scan}</div><div>
-    <div class="scan-in"><select class="inp" id="scCo" aria-label="Grader">${['PSA','BGS','CGC','SGC'].map(o=>`<option>${o}</option>`).join('')}</select><input class="inp" id="scIn" inputmode="numeric" autocomplete="off" placeholder="Cert number" aria-label="Cert number"></div>
+    <div class="scan-in"><select class="inp" id="scCo" aria-label="Grader">${['PSA','BGS','CGC','SGC'].map(o=>`<option>${o}</option>`).join('')}</select><input class="inp" id="scIn" inputmode="numeric" enterkeyhint="search" autocomplete="off" placeholder="Cert number" aria-label="Cert number"><button class="btn" id="scGo">${svg('search',2.2)}Search Card Ladder</button></div>
     <p class="hint" style="margin:12px 0 0">Have a full list? <button class="link" id="toForm">Enter a card list</button></p>
   </div></div>
   <div class="box"><div class="box-h"><h3>Recent scans</h3><div class="sp"></div><b id="scTotal" style="color:var(--accent)"></b></div><div id="scList"></div><div id="scFoot"></div></div>`;
@@ -1933,13 +1957,13 @@ function scan(){
     <img id="freeze" class="freeze" alt="">
     <div class="flash" id="flash"></div>
     <div class="cam-off hidden" id="camOff"><div>${CLIP.scan}<h3>Camera is off</h3><p>Allow camera access, or take a photo of the slab label.</p>
-      <div class="cam-off-b"><label class="btn">Take photo<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label><button class="btn ghost" id="demoBtn">Run demo scan</button><button class="btn ghost" id="retryCam">Try camera again</button></div></div></div>
+      <div class="cam-off-b"><label class="btn">Take photo<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label>${IS_LIVE?'':'<button class="btn ghost" id="demoBtn">Run demo scan</button>'}<button class="btn ghost" id="retryCam">Try camera again</button></div></div></div>
     <div class="cam-top">
-      <div style="display:flex;gap:8px"><button class="glass" id="toManual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></svg>Manual Entry</button><button class="glass" id="demoTop">Demo</button></div>
+      <div style="display:flex;gap:8px"><button class="glass" id="toManual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></svg>Manual Entry</button>${IS_LIVE?'':'<button class="glass" id="demoTop">Demo</button>'}</div>
       <label class="glass tog">Auto Scan<input type="checkbox" id="autoT" ${autoScan?'checked':''}><span class="sw"></span></label>
     </div>
     <div class="frame" id="frame"><i></i><i></i><i></i><i></i><span class="lock-msg" id="lockMsg">Locked</span>
-    <div class="tap-hint" id="tapHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg><span id="hintTxt">${autoScan?'Hold the slab label in the frame':'Tap anywhere to scan'}</span></div></div>
+    <div class="tap-hint" id="tapHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg><span id="hintTxt">${autoScan?'Hold the slab inside the frame':'Tap anywhere to scan'}</span></div></div>
     <section class="sheet ${sheetOpen?'':'shut'}" id="sheet" aria-label="Recent scans">
       <button class="handle" id="handle" aria-label="Show or hide recent scans"><span></span></button>
       <h3>Recent Scans: <span id="scTotal"></span></h3>
@@ -1991,13 +2015,13 @@ const API_MODE=IS_LIVE;
 let TOKEN=''; try{ TOKEN=localStorage.getItem('acv_token')||''; }catch(e){}
 const setToken=t=>{ TOKEN=t||''; try{ t?localStorage.setItem('acv_token',t):localStorage.removeItem('acv_token'); }catch(e){} };
 async function api(path,opts){ opts=opts||{}; const r=await fetch(path,{method:opts.method||(opts.body?'POST':'GET'),headers:Object.assign({'Content-Type':'application/json'},TOKEN?{Authorization:'Bearer '+TOKEN}:{}),body:opts.body?JSON.stringify(opts.body):undefined});
-  let j={}; try{ j=await r.json(); }catch(e){} if(!r.ok){ const e=new Error(j.error||('HTTP '+r.status)); e.status=r.status; throw e; } return j; }
-const fromSrv=u=>({id:u.id,email:u.email,name:u.name,company:u.company,admin:u.role!=='vendor',role:u.role==='vendor'?undefined:u.role,active:u.active,created:String(u.created||'').slice(0,10),lastLogin:u.lastLogin||null,stats:null});
+  let j={}; try{ j=await r.json(); }catch(e){} if(!r.ok){ const e=new Error((j.error||('HTTP '+r.status))+(j.detail?' · '+j.detail:'')); e.status=r.status; throw e; } return j; }
+const fromSrv=u=>({id:u.id,email:u.email,name:u.name,company:u.company,admin:u.role!=='vendor',role:u.role==='vendor'?undefined:u.role,active:u.active,created:String(u.created||'').slice(0,10),lastLogin:u.lastLogin||null,phone:u.phone||'',photo:u.photo||'',stats:null});
 let apiPending=0, apiTimer=null;
 function applyServer(st){
   USERS.length=0; (st.users||[]).forEach(u=>USERS.push(fromSrv(u)));
-  if(me){ const m=USERS.find(u=>u.id===me.id); if(m) me=m; }
-  BUDGETS=st.budgets||{}; RECV=st.recv||[]; if(Array.isArray(st.rules)&&st.rules.length){ BUY_RULES=st.rules; try{ localStorage.setItem('acv_rules',JSON.stringify(BUY_RULES)); }catch(e){} } if(Array.isArray(st.dismissed)){ st.dismissed.forEach(id=>DISMISSED.add(id)); }
+  if(me){ const m=USERS.find(u=>u.id===me.id); if(m){ me=m; paintMe(); } }
+  if(Array.isArray(st.pwreqs)) PW_REQS=st.pwreqs; BUDGETS=st.budgets||{}; RECV=st.recv||[]; if(Array.isArray(st.rules)&&st.rules.length){ BUY_RULES=st.rules; try{ localStorage.setItem('acv_rules',JSON.stringify(BUY_RULES)); }catch(e){} } if(Array.isArray(st.dismissed)){ st.dismissed.forEach(id=>DISMISSED.add(id)); }
   const seen=new Set();
   (st.pos||[]).forEach(o=>{ seen.add(o.id); const js=JSON.stringify(o); if(dbLast['srv:'+o.id]===js&&POS.some(x=>x.id===o.id)) return; dbLast['srv:'+o.id]=js; applyPO(JSON.parse(js)); });
   if(!apiPending) for(let i=POS.length-1;i>=0;i--) if(!seen.has(POS[i].id)) POS.splice(i,1);
@@ -2012,7 +2036,7 @@ const docId=id=>String(id).replace(/[^A-Za-z0-9_-]/g,'_');
 let syncQ=Promise.resolve();
 function syncPO(p){ if(API_MODE&&p&&p.id){ const o=slimPO(p); const js=JSON.stringify(o); if(dbLast['out:'+p.id]===js) return; dbLast['out:'+p.id]=js; apiSave({kind:'po',po:o}); return; } if(!DB||!p||!p.id) return; const body={po:slimPO(p),at:Date.now()}; const js=JSON.stringify(body.po); if(dbLast[p.id]===js) return; dbLast[p.id]=js;
   syncQ=syncQ.then(()=>DB.collection('pos').doc(docId(p.id)).set(body)).catch(e=>{ console.warn('sync',e); toast(e&&e.code==='not_granted'?'You can view but not save shared changes':'Could not save to shared data'); }); }
-function syncShared(k,body){ if(API_MODE){ if(k==='budgets') apiSave({kind:'budgets',map:body.map}); else if(k==='recv') apiSave({kind:'recv',rows:body.rows}); else if(k==='rules') apiSave({kind:'rules',list:body.list}); else if(k==='users') apiSave({kind:'users',list:body.list.map(u=>({id:u.id,email:u.email,name:u.name,company:u.company,admin:u.admin,role:u.role,active:u.active,deleted:u.deleted,pw:u._new?u.pw:undefined}))}).then(()=>USERS.forEach(u=>{ delete u._new; delete u.pw; })); return; } if(!DB) return; syncQ=syncQ.then(()=>DB.collection('shared').doc(k).set(body)).catch(e=>console.warn('sync',e)); }
+function syncShared(k,body){ if(API_MODE){ if(k==='budgets') apiSave({kind:'budgets',map:body.map}); else if(k==='recv') apiSave({kind:'recv',rows:body.rows}); else if(k==='rules') apiSave({kind:'rules',list:body.list}); else if(k==='pwreq') return; else if(k==='users') apiSave({kind:'users',list:body.list.map(u=>({id:u.id,email:u.email,name:u.name,company:u.company,admin:u.admin,role:u.role,active:u.active,deleted:u.deleted,pw:u._new?u.pw:undefined}))}).then(()=>USERS.forEach(u=>{ delete u._new; delete u.pw; })); return; } if(!DB) return; syncQ=syncQ.then(()=>DB.collection('shared').doc(k).set(body)).catch(e=>console.warn('sync',e)); }
 async function dbReset(){ try{ const q=await DB.collection('pos').get(); for(const d of q.docs) await DB.collection('pos').doc(d.id).delete(); await DB.collection('shared').doc('budgets').delete(); await DB.collection('shared').doc('recv').delete(); }catch(e){ console.warn(e); } }
 const busyUI=()=>{ const a=document.activeElement; return route==='scan'||!!shipFor||(typeof reviewing!=='undefined'&&reviewing)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(!IN_PHONE&&document.body.classList.contains('phone-on')); };
 let syncDirty=false;
@@ -2021,7 +2045,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{ if(syncDirty&&!busyUI(
 function applyPO(o){
   const sheet=o._sheet, name=o._name; delete o._sheet; delete o._name; o.status=normSt(o.status);
   o.cards=(o.cards||[]).map(c=>{ if(!c.img){ const d=DEMO_CATALOG.find(x=>x.cert===c.cert); if(d&&d.img) c.img=d.img; } return c; });
-  if(sheet) PO_SHEETS[o.id]=/1ArenaClubDemoPO5000/.test(sheet)?DEMO_SHEET:sheet; if(o.id==='PO-5000'&&!PO_SHEETS[o.id]) PO_SHEETS[o.id]=DEMO_SHEET; if(name){ PO_NAMES[o.id]=name; }
+  if(sheet) PO_SHEETS[o.id]=/1ArenaClubDemoPO5000/.test(sheet)?DEMO_SHEET:sheet; if(!IS_LIVE&&o.id==='PO-5000'&&!PO_SHEETS[o.id]) PO_SHEETS[o.id]=DEMO_SHEET; if(name){ PO_NAMES[o.id]=name; }
   const cur=POS.find(x=>x.id===o.id);
   if(cur){ Object.keys(cur).forEach(k=>{ if(!(k in o)) delete cur[k]; }); Object.assign(cur,o); } else POS.unshift(o);
   dbLast[o.id]=JSON.stringify(slimPO(cur||POS.find(x=>x.id===o.id)));
@@ -2040,11 +2064,12 @@ function applyPO(o){
     dbIds=seen; if(!changed) return; try{ localStorage.setItem('acv_sheets',JSON.stringify(PO_SHEETS)); localStorage.setItem('acv_names',JSON.stringify(PO_NAMES)); }catch(e){}
     syncRefresh();
   },e=>console.warn('pos feed',e));
+  db.collection('shared').doc('pwreq').onSnapshot(d=>{ const b=d.exists&&d.data(); if(b&&Array.isArray(b.list)){ PW_REQS=b.list; try{ localStorage.setItem('acv_pwreq',JSON.stringify(PW_REQS)); }catch(e){} syncRefresh(); } },()=>{});
   db.collection('shared').doc('rules').onSnapshot(d=>{ const b=d.exists&&d.data(); if(b&&Array.isArray(b.list)){ BUY_RULES=b.list; try{ localStorage.setItem('acv_rules',JSON.stringify(BUY_RULES)); }catch(e){} syncRefresh(); } },()=>{});
   db.collection('shared').doc('budgets').onSnapshot(d=>{ const b=d.exists&&d.data(); BUDGETS=(b&&b.map)||{}; saveBudgets(); syncRefresh(); },()=>{});
   db.collection('shared').doc('users').onSnapshot(d=>{ const b=d.exists&&d.data(); if(!b||!Array.isArray(b.list)) { syncShared('users',{list:USERS}); return; }
     const L=JSON.parse(JSON.stringify(b.list)).filter(u=>!RETIRED_IDS.includes(u.id)); SEED_USERS.forEach(s0=>{ if(!L.some(u=>u.id===s0.id)) L.push(s0); }); USERS.length=0; L.forEach(u=>USERS.push(u)); try{ localStorage.setItem('acv_users',JSON.stringify(USERS)); }catch(e){}
-    if(me){ const m=USERS.find(u=>u.id===me.id); if(m) me=m; } syncRefresh(); },()=>{});
+    if(me){ const m=USERS.find(u=>u.id===me.id); if(m){ me=m; paintMe(); } } syncRefresh(); },()=>{});
   db.collection('shared').doc('recv').onSnapshot(d=>{ const b=d.exists&&d.data(); if(b&&Array.isArray(b.rows)){ RECV=b.rows; saveRecv(); if(route==='scan'&&isRecv()) drawRecv(); } },()=>{});
 })();
 /* ---------- vendor: ship a finalized collection (carrier + tracking per package) ---------- */
@@ -2116,7 +2141,7 @@ function code128(txt,h){ const codes=[104]; for(const ch of txt){ const v=ch.cha
   let x=10, bars=''; codes.forEach(c=>{ const w=C128[c]; for(let i=0;i<w.length;i++){ const n=+w[i]; if(i%2===0) bars+=`<rect x="${x}" y="0" width="${n}" height="${h}"/>`; x+=n; } });
   return `<svg class="bc" viewBox="0 0 ${x+10} ${h}" preserveAspectRatio="none" aria-hidden="true"><rect width="${x+10}" height="${h}" fill="#fff"/><g fill="#000">${bars}</g></svg>`; }
 function nextPkg(){ for(const p of POS.filter(x=>normSt(x.status)==='transit')){ const k=pkgs(p).find(k=>!(p.rcvd||[]).includes(normT(k.tracking))); if(k) return {p,k,i:pkgs(p).indexOf(k)}; } return null; }
-function demoLabelHTML(){ const n=nextPkg();
+function demoLabelHTML(){ if(IS_LIVE) return ''; const n=nextPkg();
   const sample=!n, p=n?n.p:null, k=n?n.k:{carrier:'UPS',tracking:'1Z84R6A10399999999'}, i=n?n.i:0, t=normT(k.tracking);
   if(sample) return `<div class="dl-card"><div class="dl-top">${carPill(k.carrier)}<span>Sample label</span></div>
     <div class="dl-addr"><small>SHIP TO</small><b>Arena Club · Receiving</b><small>No PO in transit right now · this scan won't match</small></div>
@@ -2147,10 +2172,10 @@ function recvScanHTML(){
     <img id="freeze" class="freeze" alt="">
     <div class="flash" id="flash"></div>
     <div class="cam-off hidden" id="camOff"><div>${CLIP.scan}<h3>Camera is off</h3><p>Allow camera access, or take a photo of the shipping label.</p>
-      <div class="cam-off-b"><label class="btn">Take photo<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label><button class="btn ghost" id="demoBtn">Run demo scan</button><button class="btn ghost" id="retryCam">Try camera again</button></div></div></div>
+      <div class="cam-off-b"><label class="btn">Take photo<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label>${IS_LIVE?'':'<button class="btn ghost" id="demoBtn">Run demo scan</button>'}<button class="btn ghost" id="retryCam">Try camera again</button></div></div></div>
     <div class="demo-label" id="demoLabel"></div>
     <div class="cam-top">
-      <div style="display:flex;gap:8px"><button class="glass" id="toManual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></svg>Manual Entry</button><button class="glass" id="demoTop">Demo</button></div>
+      <div style="display:flex;gap:8px"><button class="glass" id="toManual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></svg>Manual Entry</button>${IS_LIVE?'':'<button class="glass" id="demoTop">Demo</button>'}</div>
       <label class="glass tog">Auto Scan<input type="checkbox" id="autoT" ${autoScan?'checked':''}><span class="sw"></span></label>
     </div>
     <div class="frame wide" id="frame"><i></i><i></i><i></i><i></i><span class="lock-msg" id="lockMsg">Locked</span>
@@ -2212,7 +2237,19 @@ async function runDemo(){
   addScan({cert:dm.cert,co:'PSA',img:dm.img});
   setTimeout(()=>{ fr.classList.remove('on','demo'); fr.style.cssText=''; fm.classList.remove('locked'); busy=false; if(!camStream&&off&&route==='scan') off.classList.remove('hidden'); },1500);
 }
+// Live site: Card Ladder only. No demo values; a card it doesn't know comes back blank for you to fill in.
+async function liveLookup(cert,co){
+  const match=allCards().find(c=>c.cert===cert)||null;
+  try{ const r=await fetch(`${CARD_LADDER.endpoint}?cert=${encodeURIComponent(cert)}&grader=${encodeURIComponent(String(co||'psa').toLowerCase())}`);
+    if(r.ok){ const j=await r.json(); const d=normalizeCL(j); if(!d.co) d.co=String(co||'').toUpperCase();
+      if(d.value||d.desc){ try{ const q=new URLSearchParams({desc:d.desc||'',name:d.name||'',number:d.number||'',grader:d.co||'',grade:String(d.grade||'')}); const k=await api('/api/duplicates?'+q); d.invCount=k.count; }catch(e){ d.invCount=null; } return {match,data:d}; } }
+    toast(r.status===404?'Card Ladder has no estimate for this cert':`Card Ladder lookup failed (${r.status})`);
+  }catch(e){ toast('Card Ladder unreachable'); }
+  if(match) return {match,data:{desc:match.desc,name:match.name,variant:match.par,number:match.no,set:match.set,co:match.co,grade:match.grade,value:match.cl??match.ev,confidence:match.conf??null,language:match.language,lastSale:match.lastSale||null}};
+  return {match:null,data:{desc:'',name:'Cert '+cert,variant:'',number:'',set:'',co:String(co||'PSA').toUpperCase(),grade:'',value:null,confidence:null,language:'',lastSale:null}};
+}
 async function lookupCert(cert,co){
+  if(IS_LIVE) return liveLookup(cert,co);
   if(DEMO_ALIAS[cert]){ // a repeat demo copy: same card data, new cert, not already sent
     await new Promise(z=>setTimeout(z,700)); const bc=DEMO_ALIAS[cert];
     if(bc===DEMO.cert) return {match:null,data:JSON.parse(JSON.stringify(DEMO.data))};
@@ -2414,11 +2451,12 @@ function bindScan(){
   if(scanMode==='manual'){
     $('#toForm').onclick=()=>{scanMode='form';render();};
     const inp=$('#scIn'); inp.focus();
-    inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); if(addScan({cert:inp.value,co:$('#scCo').value})!==false) inp.value=''; } };
+    const go=()=>{ const v=inp.value.replace(/\D/g,''); if(v.length<6){ toast('Enter the full cert number'); inp.focus(); return; } if(addScan({cert:v,co:$('#scCo').value})!==false){ inp.value=''; } };
+    inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } }; $('#scGo').onclick=go;
     return;
   }
   $('#toManual').onclick=e=>{e.stopPropagation(); stopCam(); scanMode='manual'; render();};
-  $('#autoT').onchange=e=>{autoScan=e.target.checked; $('#hintTxt').textContent=autoScan?'Hold the slab label in the frame':'Tap anywhere to scan'; autoScan?startAuto():stopAuto();};
+  $('#autoT').onchange=e=>{autoScan=e.target.checked; $('#hintTxt').textContent=autoScan?'Hold the slab inside the frame':'Tap anywhere to scan'; autoScan?startAuto():stopAuto();};
   $('#sessRen').onclick=e=>{ e.stopPropagation(); const box=$('#sessName');
     box.innerHTML=`<input class="inp sess-in" id="sessIn" maxlength="60" value="${esc(pendingName)}" aria-label="Collection name">`;
     $('#sessRen').style.display='none'; const i=$('#sessIn'); i.focus(); i.select();
@@ -2427,8 +2465,7 @@ function bindScan(){
     i.onblur=()=>done(true); i.onclick=k=>k.stopPropagation(); };
   $('#handle').onclick=()=>{clearTimeout(sheetT); sheetOpen=!sheetOpen; $('#sheet').classList.toggle('shut',!sheetOpen);};
   $('#retryCam').onclick=e=>{e.stopPropagation(); startCam();};
-  $('#demoBtn').onclick=e=>{e.stopPropagation(); runDemo();};
-  $('#demoTop').onclick=e=>{e.stopPropagation(); runDemo();};
+  { const b1=$('#demoBtn'), b2=$('#demoTop'); if(b1) b1.onclick=e=>{e.stopPropagation(); runDemo();}; if(b2) b2.onclick=e=>{e.stopPropagation(); runDemo();}; }
   $('#photoIn').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); lockIn(c,true); URL.revokeObjectURL(im.src); }; im.src=URL.createObjectURL(f); e.target.value=''; };
   $('#camwrap').addEventListener('click',e=>{
     if(!e.target.isConnected||e.target.closest('.sheet,.cam-top,.cam-off')) return;
@@ -2440,14 +2477,37 @@ function bindScan(){
 async function startCam(){
   stopCam();
   try{
-    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
-    const v=$('#camV'); if(!v){stopCam();return;} v.srcObject=camStream; await v.play();
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false});
+    const v=$('#camV'); if(!v){stopCam();return;} v.srcObject=camStream; await v.play(); fitVideo(); v.onloadedmetadata=fitVideo; v.onresize=fitVideo; addZoom();
     $('#camOff').classList.add('hidden');
     if(autoScan) startAuto();
   }catch(e){ camStream=null; const o=$('#camOff'); if(o) o.classList.remove('hidden'); }
 }
+function fitVideo(){ const v=$('#camV'), w=$('#camwrap'); if(!v||!w||!v.videoWidth) return; const W=w.clientWidth,H=w.clientHeight,k=Math.max(W/v.videoWidth,H/v.videoHeight); const vw=v.videoWidth*k, vh=v.videoHeight*k;
+  Object.assign(v.style,{width:vw+'px',height:vh+'px',left:(W-vw)/2+'px',top:(H-vh)/2+'px',right:'auto',bottom:'auto',objectFit:'fill'}); }
+addEventListener('resize',()=>setTimeout(fitVideo,120));
+// Optical zoom pill when the camera supports it (more pixels on the small label barcode)
+function addZoom(){ const w=$('#camwrap'); if(!w||!camStream) return; const tr=camStream.getVideoTracks()[0]; const cap=tr&&tr.getCapabilities?tr.getCapabilities():{};
+  const old=$('#zoomBtn'); if(old) old.remove(); if(!cap||!cap.zoom||!(cap.zoom.max>cap.zoom.min)) return;
+  const lv=[cap.zoom.min,Math.min(cap.zoom.max,2),Math.min(cap.zoom.max,3)].filter((v,i,a)=>a.indexOf(v)===i); let i=0;
+  const b=document.createElement('button'); b.id='zoomBtn'; b.className='glass zoom-btn'; b.textContent='1×'; b.setAttribute('aria-label','Camera zoom');
+  b.onclick=async e=>{ e.stopPropagation(); i=(i+1)%lv.length; try{ await tr.applyConstraints({advanced:[{zoom:lv[i]}]}); b.textContent=(Math.round(lv[i]/lv[0]*10)/10)+'×'; }catch(x){ toast('Zoom not available'); } };
+  w.appendChild(b); }
 function stopCam(){ stopAuto(); if(camStream){camStream.getTracks().forEach(t=>t.stop()); camStream=null;} }
-function startAuto(){ stopAuto(); autoTimer=setInterval(async()=>{ if(busy||reviewing||!camStream) return; const c=grab(); if(!c) return; const code=await decode(c,true); if(code&&isRecv()){ const t=parseTracking(code); if(t.num&&!RECV.some(x=>x.num===t.num&&Date.now()-x.t<8000)) lockIn(c,false,code); return; } if(code){ const cert=code.replace(/\D/g,''); if(cert.length>=6&&!scanBatch.some(x=>x.cert===cert)) lockIn(c,false,code); } },700); }
+// Auto Scan: grabs when a barcode reads, or when a card/slab is held steady inside the frame.
+let autoSig=null, autoLast=null, autoSteady=0;
+function frameSig(c){ const cr=frameCrop(c)||c; const W=24,H=40,t=document.createElement('canvas'); t.width=W; t.height=H; const g=t.getContext('2d'); g.drawImage(cr,0,0,W,H);
+  const d=g.getImageData(0,0,W,H).data, a=new Float32Array(W*H); for(let i=0;i<W*H;i++) a[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+  let e=0; for(let y=0;y<H;y++) for(let x=1;x<W;x++) e+=Math.abs(a[y*W+x]-a[y*W+x-1]); for(let y=1;y<H;y++) for(let x=0;x<W;x++) e+=Math.abs(a[y*W+x]-a[(y-1)*W+x]);
+  let m=0; for(const v of a) m+=v; m/=a.length; let sd=0; for(const v of a) sd+=(v-m)*(v-m); return {a,edge:e/(W*H),sd:Math.sqrt(sd/a.length)}; }
+const sigDiff=(p,q)=>{ if(!p||!q) return 255; let s=0; for(let i=0;i<p.a.length;i++) s+=Math.abs(p.a[i]-q.a[i]); return s/p.a.length; };
+function startAuto(){ stopAuto(); autoSig=null; autoLast=null; autoSteady=0; autoTimer=setInterval(async()=>{ if(busy||reviewing||!camStream) return; const c=grab(); if(!c) return; const code=await decode(c,true);
+  if(code&&isRecv()){ const t=parseTracking(code); if(t.num&&!RECV.some(x=>x.num===t.num&&Date.now()-x.t<8000)) lockIn(c,false,code); return; }
+  if(code){ const cert=code.replace(/\D/g,''); if(cert.length>=6&&!scanBatch.some(x=>x.cert===cert)){ autoSig=frameSig(c); lockIn(c,false,code); return; } }
+  if(isRecv()) return;
+  const sg=frameSig(c), steady=sigDiff(sg,autoLast)<9, card=sg.edge>16&&sg.sd>22, fresh=sigDiff(sg,autoSig)>28; autoLast=sg;
+  autoSteady=steady&&card&&fresh?autoSteady+1:0; const h=$('#hintTxt'); if(h) h.textContent=card&&fresh?(autoSteady?'Hold still…':'Card found · hold still'):'Hold the slab inside the frame';
+  if(autoSteady>=2){ autoSteady=0; autoSig=sg; lockIn(c,false); } },650); }
 function stopAuto(){ if(autoTimer){clearInterval(autoTimer);autoTimer=null;} }
 function grab(){
   const v=$('#camV'); if(!v||!v.videoWidth) return null;
@@ -2461,10 +2521,10 @@ async function lockIn(c,fromPhoto,known){
   if(fl){ fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); }
   if(fm){ fm.classList.add('locked'); lm.textContent='Reading label…'; }
   const crop=fromPhoto?null:frameCrop(c);
-  const code=known||(crop&&await decode(crop))||await decode(c);
+  const code=known||await decode(c)||(crop&&await decode(crop));
   if(lm) lm.textContent=code?'Locked':'No barcode found';
   if(fm) fm.classList.toggle('miss',!code);
-  if(isRecv()) recvCode(code||''); else addScan({cert:code||'',img:thumb(crop||c)});
+  if(isRecv()) recvCode(code||''); else addScan({cert:code||'',img:slabShot(crop||c)});
   setTimeout(()=>{ if(fr) fr.classList.remove('on'); if(fm) fm.classList.remove('locked','miss'); busy=false; }, 1300);
 }
 // Crop a full camera frame to the on-screen scan frame (video is drawn object-fit: cover), with a little padding.
@@ -2472,17 +2532,29 @@ function frameCrop(c){
   const v=$('#camV'), fm=$('#frame'); if(!v||!fm) return null;
   const V=v.getBoundingClientRect(), F=fm.getBoundingClientRect();
   const k=Math.max(V.width/c.width,V.height/c.height), ox=(V.width-c.width*k)/2, oy=(V.height-c.height*k)/2;
-  const pad=.06, fw=F.width*(1+2*pad), fh=F.height*(1+2*pad);
+  const pad=.03, fw=F.width*(1+2*pad), fh=F.height*(1+2*pad);
   let sx=(F.left-V.left-F.width*pad-ox)/k, sy=(F.top-V.top-F.height*pad-oy)/k, sw=fw/k, sh=fh/k;
   sx=Math.max(0,sx); sy=Math.max(0,sy); sw=Math.min(c.width-sx,sw); sh=Math.min(c.height-sy,sh);
   if(sw<40||sh<40) return null;
   const t=document.createElement('canvas'); t.width=Math.round(sw); t.height=Math.round(sh);
   t.getContext('2d').drawImage(c,sx,sy,sw,sh,0,0,t.width,t.height); return t;
 }
+// Card photo like the demo: the slab inside the scan frame, cropped to slab shape (310:522), 520px wide.
+function slabShot(c){ const A=310/522; let w=c.width,h=c.height,x=0,y=0; if(w/h>A){ const nw=h*A; x=(w-nw)/2; w=nw; } else { const nh=w/A; y=(h-nh)/2; h=nh; }
+  const t=document.createElement('canvas'); t.width=520; t.height=Math.round(520/A); t.getContext('2d').drawImage(c,x,y,w,h,0,0,t.width,t.height); return t.toDataURL('image/jpeg',.82); }
 function thumb(c){ const w=200,h=Math.round(c.height*w/c.width); const t=document.createElement('canvas'); t.width=w; t.height=h; t.getContext('2d').drawImage(c,0,0,w,h); return t.toDataURL('image/jpeg',.7); }
 let zx=null;
+const ZXW_OPTS={formats:['Code128','Code39','QRCode','DataMatrix','ITF','EAN-13'],tryHarder:true,tryRotate:true,tryInvert:true,tryDownscale:true,maxNumberOfSymbols:1};
+async function wasmRead(cv){ if(!window.ZXingWASM) return null; try{ const id=cv.getContext('2d').getImageData(0,0,cv.width,cv.height); const r=await ZXingWASM.readBarcodes(id,ZXW_OPTS); const hit=r&&r.find(x=>x.isValid&&x.text); return hit?hit.text:null; }catch(e){ return null; } }
 async function decode(c,quick){
   if('BarcodeDetector' in window){ try{ const r=await new BarcodeDetector().detect(c); if(r&&r[0]) return r[0].rawValue; }catch(e){} }
+  { const big=document.createElement('canvas'); const k=Math.min(1,2200/Math.max(c.width,c.height)); big.width=Math.round(c.width*k); big.height=Math.round(c.height*k); big.getContext('2d').drawImage(c,0,0,big.width,big.height);
+    const w=await wasmRead(big); if(w) return w;
+    if(!quick){ // the slab label sits in the top part of the card: try that band larger
+      const H=c.height, W=c.width; // tiles from the full-res frame, upscaled 2x so small label barcodes have enough pixels per bar
+      for(const [x0,y0,w0,h0] of [[0,0,1,.4],[0,.2,1,.4],[0,.4,1,.4],[0,.6,1,.4],[0,0,.6,.3],[.4,0,.6,.3],[0,.15,.6,.3],[.4,.15,.6,.3]]){
+        const sw=W*w0, sh=H*h0, up=Math.min(2,2400/Math.max(sw,sh)); const t=document.createElement('canvas'); t.width=Math.round(sw*up); t.height=Math.round(sh*up);
+        const g=t.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(c,W*x0,H*y0,sw,sh,0,0,t.width,t.height); const r=await wasmRead(t); if(r) return r; } } }
   if(!window.ZXing) return null;
   if(!zx){ zx=new ZXing.MultiFormatReader(); const h=new Map(); h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.CODE_39,ZXing.BarcodeFormat.QR_CODE,ZXing.BarcodeFormat.DATA_MATRIX,ZXing.BarcodeFormat.ITF]); h.set(ZXing.DecodeHintType.TRY_HARDER,true); zx.setHints(h); }
   const tryC=cv=>{ try{ return zx.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv)))).getText(); }catch(e){ return null; } };
@@ -2786,7 +2858,9 @@ function results(){
 }
 
 /* ---------- settings ---------- */
-function settings(){
+function settings(){ setTimeout(openAcct,0); route='home'; return home();
+  /* old demo settings below, unused */
+  // eslint-disable-next-line no-unreachable
   return `<button class="back" data-go="home">${svg('back',2)}Home</button><div class="box"><div class="box-h"><h3>Company</h3></div><div class="box-b"><div class="form-grid">
    <div class="field"><label for="s1">Company name</label><input class="inp" id="s1" value="Slab Source"></div>
    <div class="field"><label for="s2">Main contact</label><input class="inp" id="s2" value="Dana Whitfield"></div>
@@ -2806,14 +2880,70 @@ function bindSettings(){ $('#saveSet').onclick=()=>toast('Changes saved'); }
 /* ---------- template download (clipboard) ---------- */
 document.addEventListener('click',e=>{ if(e.target.closest('#tplDl')) copyOut('grader,cert,player,set,grade,cost\nPSA,84512276,Victor Wembanyama,2023 Panini Prizm Silver,10,640\n\nplayer,set,card_no,parallel,raw_comp,cost\nCaitlin Clark,2024 Panini Prizm WNBA,22,Base,85,40','CSV templates copied to clipboard'); });
 
+/* ---------- My account panel (right side): photo, name, phone, password ---------- */
+const personIni=u=>(String((u&&u.name)||(u&&u.email)||'?').split(/\s+/).filter(w=>/[A-Za-z]/.test(w)).slice(0,2).map(w=>w[0]).join('')||'?').toUpperCase();
+const avInner=u=>u&&u.photo?`<img src="${esc(u.photo)}" alt="">`:esc(personIni(u));
+function paintMe(){ if(!me) return; ['#vAv','#topAv'].forEach(s=>{ const el=$(s); if(el) el.innerHTML=avInner(me); });
+  const n=$('#vName'), m=$('#vMail'); if(n) n.textContent=me.name||me.email; if(m) m.textContent=(me.admin?'Arena Club':me.company||'')+' · '+me.email; }
+let PW_REQS; try{ PW_REQS=JSON.parse(localStorage.getItem('acv_pwreq')||'[]'); }catch(e){ PW_REQS=[]; }
+function savePwReqs(){ try{ localStorage.setItem('acv_pwreq',JSON.stringify(PW_REQS)); }catch(e){} syncShared('pwreq',{list:PW_REQS}); }
+function shrinkPhoto(file){ return new Promise((ok,no)=>{ if(!file||!/^image\//.test(file.type)){ no(new Error('Pick an image file')); return; }
+  const fr=new FileReader(); fr.onerror=()=>no(new Error('Could not read that file')); fr.onload=()=>{ const im=new Image(); im.onerror=()=>no(new Error('Could not open that image'));
+    im.onload=()=>{ const S=256, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); const s=Math.min(im.width,im.height);
+      g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,S,S); ok(c.toDataURL('image/jpeg',.82)); }; im.src=fr.result; }; fr.readAsDataURL(file); }); }
+function openAcct(){ if(!me) return; let p=$('#acctP'); if(!p){ p=document.createElement('div'); p.id='acctP'; p.className='acct-wrap'; document.body.appendChild(p); }
+  let photo=me.photo||''; const team=!!me.admin, asked=PW_REQS.some(r=>r.uid===me.id);
+  const role=team?ROLE_L[roleKey(me)]:'Vendor';
+  p.innerHTML=`<div class="acct-scrim" data-acx></div><aside class="acct-p" role="dialog" aria-modal="true" aria-labelledby="acT">
+   <div class="acct-h"><h3 id="acT">My account</h3><button class="ship-x" data-acx aria-label="Close">${svg('x',2)}</button></div>
+   <div class="acct-b">
+    <div class="acct-ph"><span class="avatar xl" id="acAv">${avInner({...me,photo})}</span>
+      <div><b>${esc(me.name||me.email)}</b><small>${esc(role)}${team?'':' · '+esc(me.company||'')}</small>
+      <div class="acct-ph-b"><label class="btn ghost sm" for="acFile">${svg('upload',2)}${photo?'Change photo':'Add photo'}</label><input type="file" id="acFile" accept="image/*" hidden>${photo?'<button class="btn ghost sm" id="acRm">Remove</button>':''}</div></div></div>
+    <div class="form-grid acct-f">
+     <div class="field"><label for="ac1">Name</label><input class="inp" id="ac1" value="${esc(me.name||'')}" autocomplete="name"></div>
+     <div class="field"><label for="ac2">Company</label>${team?`<div class="inp ro">Arena Club</div>`:`<input class="inp" id="ac2" value="${esc(me.company||'')}" autocomplete="organization">`}</div>
+     <div class="field"><label for="ac3">Phone</label><input class="inp" id="ac3" value="${esc(me.phone||'')}" inputmode="tel" autocomplete="tel" placeholder="Optional"></div>
+     <div class="field"><label>Email</label><div class="inp ro">${esc(me.email)}</div><small class="acct-n">To change your email, ask an Arena Club admin.</small></div>
+    </div>
+    <button class="btn" id="acSave">Save changes</button>
+    <div class="acct-sec"><h4>Password</h4>
+     <div class="form-grid acct-f">
+      <div class="field"><label for="ap1">Current password</label><input class="inp" id="ap1" type="password" autocomplete="current-password"></div>
+      <div class="field"><label for="ap2">New password</label><input class="inp" id="ap2" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
+     </div>
+     <div class="acct-row"><button class="btn ghost" id="apSave">Change password</button>
+      <button class="link" id="apReq" ${asked?'disabled':''}>${asked?'Reset requested · an admin will send you a temporary password':'Forgot it? Request a reset'}</button></div>
+    </div>
+    <button class="btn ghost acct-out" id="acOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button>
+   </div></aside>`;
+  const close=()=>{ p.classList.remove('open'); }; p.querySelectorAll('[data-acx]').forEach(b=>b.onclick=close);
+  // swipe right to close
+  (()=>{ const a=p.querySelector('.acct-p'); let x0=null,dx=0; a.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; dx=0; a.style.transition='none'; },{passive:true});
+    a.addEventListener('touchmove',e=>{ if(x0==null) return; dx=e.touches[0].clientX-x0; if(dx>0) a.style.transform=`translateX(${dx}px)`; },{passive:true});
+    a.addEventListener('touchend',()=>{ a.style.transition=''; a.style.transform=''; if(dx>70) close(); x0=null; }); })();
+  $('#acFile').onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; shrinkPhoto(f).then(d=>{ photo=d; $('#acAv').innerHTML=avInner({...me,photo}); toast('Photo ready · tap Save changes'); }).catch(x=>toast(x.message)); };
+  const rm=$('#acRm'); if(rm) rm.onclick=()=>{ photo=''; $('#acAv').innerHTML=avInner({...me,photo:''}); toast('Photo removed · tap Save changes'); };
+  $('#acSave').onclick=()=>{ const name=$('#ac1').value.trim(), phone=$('#ac3').value.trim(), co=team?me.company:($('#ac2').value.trim()||me.company);
+    if(!name){ toast('Add your name'); $('#ac1').focus(); return; }
+    const apply=()=>{ Object.assign(me,{name,phone,photo,company:co}); const u=USERS.find(x=>x.id===me.id); if(u&&u!==me) Object.assign(u,{name,phone,photo,company:co}); paintMe(); render(); close(); toast('Profile saved'); };
+    if(API_MODE){ $('#acSave').disabled=true; api('/api/state',{body:{kind:'profile',name,phone,photo,company:co}}).then(apply).catch(x=>toast(x.message)).finally(()=>{ const b=$('#acSave'); if(b) b.disabled=false; }); return; }
+    apply(); saveUsers(); };
+  $('#apSave').onclick=()=>{ const cur=$('#ap1').value, nw=$('#ap2').value; if(!cur){ toast('Enter your current password'); $('#ap1').focus(); return; } if(nw.length<6){ toast('New password must be at least 6 characters'); $('#ap2').focus(); return; }
+    if(API_MODE){ api('/api/auth',{body:{action:'changepw',current:cur,password:nw}}).then(()=>{ $('#ap1').value=$('#ap2').value=''; toast('Password changed'); }).catch(x=>toast(x.message)); return; }
+    if(me.pw&&cur!==me.pw){ toast('Current password is wrong'); return; } me.pw=nw; saveUsers(); $('#ap1').value=$('#ap2').value=''; toast('Password changed'); };
+  $('#apReq').onclick=()=>{ const rec={id:'pw'+Date.now().toString(36),uid:me.id,email:me.email,name:me.name,company:me.company,at:Date.now()};
+    const done=()=>{ PW_REQS=PW_REQS.filter(r=>r.uid!==me.id).concat(rec); try{ localStorage.setItem('acv_pwreq',JSON.stringify(PW_REQS)); }catch(e){} const b=$('#apReq'); b.disabled=true; b.textContent='Reset requested · an admin will send you a temporary password'; toast('Reset requested · Arena Club admins were notified'); };
+    if(API_MODE){ api('/api/state',{body:{kind:'pwreq'}}).then(done).catch(x=>toast(x.message)); return; } done(); syncShared('pwreq',{list:PW_REQS}); };
+  $('#acOut').onclick=()=>{ close(); signOut(); };
+  requestAnimationFrame(()=>p.classList.add('open')); }
 /* ---------- auth ---------- */
 function signedIn(){ try{return localStorage.getItem('acv_user');}catch(e){return null;} }
 function enter(email){
   me=liveUsers().find(u=>u.email===email.toLowerCase()); if(!me||!me.active){ me=null; try{localStorage.removeItem('acv_user');}catch(e){} drawTabs(); return; }
   loadDismissed();
   if(!API_MODE){ me.lastLogin=new Date().toISOString(); try{ localStorage.setItem('acv_users',JSON.stringify(USERS)); }catch(e){} }
-  signed=true; $('#login').classList.add('hidden'); $('#vMail').textContent=me.email; $('#vName').textContent=me.company;
-  const ini=initials(me); $('#vAv').textContent=ini; $('#topAv').textContent=ini;
+  signed=true; $('#login').classList.add('hidden'); paintMe(); { const ap=$('#acctP'); if(ap) ap.classList.remove('open'); }
   route='home'; param=null; homeTab='all'; stopCam(); try{history.replaceState(null,'',location.pathname);}catch(e){} render();
 }
 const doLogin=e=>{
@@ -2848,7 +2978,7 @@ const doSignup=()=>{ const name=$('#su1').value.trim(), email=$('#su2').value.tr
 $('#signUpBtn').onclick=doSignup; $('#signupForm').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); doSignup(); } });
 $('#loginForm').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); doLogin(e); } });
 function signOut(){ if(API_MODE&&TOKEN){ api('/api/auth',{body:{action:'logout'}}).catch(()=>{}); setToken(''); } setTimeout(pushDemo,0); if(reviewing) closeReview(); stopCam(); signed=false; me=null; vAdd=false; try{localStorage.removeItem('acv_user');}catch(e){} $('#login').classList.remove('hidden'); drawTabs(); toast('Logged out'); }
-$('#signOut').onclick=signOut;
+$('#signOut').onclick=signOut; $('#topAv').onclick=openAcct; $('#vAv').onclick=openAcct;
 document.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{ $('#em').value=b.dataset.acc; $('#pw').value=b.dataset.pw; $('#loginErr').textContent=''; });
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(TITLES[h]&&h!==route&&h!=='po'){route=h;render();}});
 if(API_MODE){ drawTabs(); if(TOKEN) api('/api/auth').then(async j=>{ applyServer(await api('/api/state')); enter(j.user.email); }).catch(()=>{ setToken(''); }); }

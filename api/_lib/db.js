@@ -15,6 +15,8 @@ async function init() {
       role text NOT NULL DEFAULT 'vendor', active boolean NOT NULL DEFAULT true, deleted boolean NOT NULL DEFAULT false,
       pw_hash text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`;
     await sql`ALTER TABLE acv_users ADD COLUMN IF NOT EXISTS last_login timestamptz`;
+    await sql`ALTER TABLE acv_users ADD COLUMN IF NOT EXISTS phone text NOT NULL DEFAULT ''`;
+    await sql`ALTER TABLE acv_users ADD COLUMN IF NOT EXISTS photo text NOT NULL DEFAULT ''`;
     await sql`CREATE TABLE IF NOT EXISTS acv_sessions (
       token text PRIMARY KEY, user_id text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL)`;
     await sql`CREATE TABLE IF NOT EXISTS acv_pos (
@@ -50,7 +52,7 @@ function checkPw(pw, stored) {
 }
 
 const isStaff = u => !!u && ['super', 'admin', 'member'].includes(u.role);
-const publicUser = u => u && ({ id: u.id, email: u.email, name: u.name, company: u.company, role: u.role, active: u.active, created: u.created_at, lastLogin: u.last_login || null });
+const publicUser = u => u && ({ id: u.id, email: u.email, name: u.name, company: u.company, role: u.role, active: u.active, created: u.created_at, lastLogin: u.last_login || null, phone: u.phone || '', photo: u.photo || '' });
 
 async function newSession(userId) {
   const token = crypto.randomBytes(32).toString('hex');

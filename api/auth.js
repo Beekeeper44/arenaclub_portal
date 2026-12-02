@@ -43,6 +43,15 @@ module.exports = async (req, res) => {
       return send(res, 200, { token: await newSession(id), user: publicUser(u) });
     }
 
+    if (b.action === 'changepw') {
+      const me = await currentUser(req); if (!me) throw err(401, 'Not signed in');
+      const [u] = await sql`SELECT * FROM acv_users WHERE id = ${me.id}`;
+      if (!checkPw(String(b.current || ''), u.pw_hash)) throw err(400, 'Current password is wrong.');
+      const pw = String(b.password || ''); if (pw.length < 6) throw err(400, 'New password must be at least 6 characters.');
+      await sql`UPDATE acv_users SET pw_hash = ${hashPw(pw)} WHERE id = ${me.id}`;
+      return send(res, 200, { ok: true });
+    }
+
     if (b.action === 'logout') {
       const m = /^Bearer\s+([a-f0-9]{64})$/i.exec(req.headers.authorization || '');
       if (m) await sql`DELETE FROM acv_sessions WHERE token = ${m[1]}`;
