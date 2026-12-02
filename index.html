@@ -658,6 +658,12 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .cl-del{background:none;border:1px solid transparent;border-radius:9px;width:34px;height:34px;display:grid;place-items:center;color:var(--text);cursor:pointer;opacity:.75}
 .cl-del svg{width:17px;height:17px}.cl-del:hover{opacity:1;color:#FF5C5C;border-color:rgba(255,92,92,.4)}
 .cl-del.armed{opacity:1;color:#fff;background:#FF5C5C;border-color:#FF5C5C}
+.cur-row .cl-del{margin-left:4px;flex:none}
+.tile{position:relative}.tile-del{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);opacity:1}
+.cur-clr svg{width:16px;height:16px}.cur-clr.armed{background:#FF5C5C;border-color:#FF5C5C;color:#fff}
+.danger-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin:14px 0 6px}
+.btn.danger{color:#FF7A6E;border-color:rgba(255,92,92,.45)}.btn.danger svg{width:16px;height:16px}.btn.danger:hover{background:rgba(255,92,92,.1)}
+.btn.danger.armed{background:#FF5C5C;color:#fff;border-color:#FF5C5C}
 .role-fixed{display:inline-block;padding:8px 12px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:10px;font-size:13px;color:var(--text);white-space:nowrap}
 .em-grid{margin:14px 0 4px}
 .st-tag{font-size:13px;font-weight:800;color:var(--dim)}.st-tag.on{color:var(--text)}
@@ -1044,6 +1050,7 @@ const I = {
   upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
   dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'
 };
+const TRASH_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
 const svg = (k,s) => `<svg viewBox="0 0 24 24" fill="none" stroke-width="${s||1.8}" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 
 /* ---------- clip art ---------- */
@@ -1337,6 +1344,17 @@ function poTable(list,cols){
 
 /* ---------- Current batch (accepted scans until copied to Google Sheets) ---------- */
 let homeTab='all', CURRENT=[]; try{ CURRENT=JSON.parse(localStorage.getItem('acv_current')||'[]'); }catch(e){}
+let curArm=null;
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-curdel]');
+  if(d){ e.preventDefault(); e.stopPropagation(); const cert=d.dataset.curdel;
+    if(curArm!==cert){ curArm=cert; document.querySelectorAll('.cl-del.armed').forEach(x=>x.classList.remove('armed')); d.classList.add('armed'); { const sp=d.querySelector('span'); if(sp) sp.textContent='Tap again to delete'; } toast('Tap the trash again to remove this card'); setTimeout(()=>{ if(curArm===cert){ curArm=null; d.classList.remove('armed'); } },3500); return; }
+    curArm=null; const i=CURRENT.findIndex(c=>String(c.cert)===cert); if(i<0) return; const [g]=CURRENT.splice(i,1); saveCurrent();
+    scanBatch=scanBatch.filter(x=>x.cert!==cert); afterCardDelete(null); render(); toast(`${g.name||'Card'} removed · ${CURRENT.length} left`); return; }
+  const c=e.target.closest('[data-curclear]');
+  if(c){ e.preventDefault(); e.stopPropagation(); if(curArm!=='*'){ curArm='*'; c.classList.add('armed'); c.lastChild.textContent='Tap again to clear'; setTimeout(()=>{ if(curArm==='*'){ curArm=null; render(); } },3500); return; }
+    curArm=null; const certs=new Set(CURRENT.map(x=>x.cert)); CURRENT.length=0; saveCurrent(); scanBatch=scanBatch.filter(x=>!certs.has(x.cert)); render(); toast('Current batch cleared'); }
+},true);
 function saveCurrent(){ try{ localStorage.setItem('acv_current',JSON.stringify(CURRENT)); }catch(e){} }
 // Sheet format: placeholder until the final column order is provided. One tab-separated row per card, no header.
 // Google Sheet format: Grading Company | Cert Number | Description | Comp (no header row)
@@ -1412,8 +1430,8 @@ function bindCopySheet(){
 }
 function current(){
   return `<button class="back" data-go="home">${svg('back',2)}Home</button>`+hero('collection','Current batch',`${CURRENT.length} card${CURRENT.length===1?'':'s'} accepted · ${money2(sum(CURRENT,c=>c.value))}`)+
-  `<div class="toolbar"><button class="btn" id="copySheet" ${CURRENT.length?'':'disabled'}>${svg('dl',2)}Copy to Sheet</button></div>
-  ${CURRENT.length?`<div class="cgrid">${CURRENT.map(c=>`<button class="tile" data-cm="${esc(c.cert)}"><div class="slab">${c.img?`<img src="${c.img}" alt="">`:slabArt({co:c.co,grade:c.grade,name:c.name})}</div><div><b>${esc(c.name)}</b><small>${esc(clDesc(c))}</small></div><div class="row"><span class="gchip sm">${c.co} ${c.grade}</span><em>${money2(c.value)}</em></div></button>`).join('')}</div>`:'<div class="box"><div class="empty">Accept cards on Scan and they collect here.</div></div>'}`;
+  `<div class="toolbar"><button class="btn" id="copySheet" ${CURRENT.length?'':'disabled'}>${svg('dl',2)}Copy to Sheet</button>${CURRENT.length?`<button class="btn ghost cur-clr" data-curclear>${TRASH_SVG}Clear all</button>`:''}</div>
+  ${CURRENT.length?`<div class="cgrid">${CURRENT.map(c=>`<button class="tile" data-cm="${esc(c.cert)}"><div class="slab">${c.img?`<img src="${c.img}" alt="">`:slabArt({co:c.co,grade:c.grade,name:c.name})}</div><div><b>${esc(c.name)}</b><small>${esc(clDesc(c))}</small></div><div class="row"><span class="gchip sm">${c.co} ${c.grade}</span><em>${money2(c.value)}</em></div><span class="cl-del tile-del" data-curdel="${esc(c.cert)}" role="button" aria-label="Remove ${esc(c.name)}" title="Remove card">${TRASH_SVG}</span></button>`).join('')}</div>`:'<div class="box"><div class="empty">Accept cards on Scan and they collect here.</div></div>'}`;
 }
 function poRow(p){
   return `<button class="col-row po-row" data-go="po" data-p="${p.id}"><span class="cr-main"><b>${esc(collLabel(p))}</b><small>${isAdmin()?vco(p)+' · ':''}${p.created} · ${nCards(p)}</small>${pkgs(p).length?`<span class="row-trk">${pkgs(p).map(k=>carPill(k.carrier)+`<code>${esc(k.tracking)}</code>`).join('')}</span>`:''}</span>${pill(p.status)}<svg class="cr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>${normSt(p.status)!=='draft'?cycleBar(p.status):''}</button>`; }
@@ -1514,8 +1532,8 @@ function home(){
     <button class="stat hot link-stat" data-go="current"><span>Current CL value</span><b>${money2(sum(CURRENT,c=>c.value))}</b><small>Card Ladder value</small></button>
   </div>
   <div class="box cur-box"><div class="box-h"><h3>Current batch</h3><div class="sp"></div><button class="btn sm" id="copySheet" ${CURRENT.length?'':'disabled'}>${svg('dl',2)}Copy to Sheet</button></div>
-    ${CURRENT.length?CURRENT.map(c=>`<div class="cur-row click" data-cm="${esc(c.cert)}" role="button" tabindex="0"><span class="cur-th">${c.img?`<img src="${c.img}" alt="">`:slabArt({co:c.co,grade:c.grade,name:c.name})}</span><div><p>${esc(c.name)}</p><small>${esc(clDesc(c))}</small></div><span class="gchip sm">${c.co} ${c.grade}</span><b>${money2(c.value)}</b></div>`).join(''):'<div class="empty">Accept cards on Scan and they collect here.</div>'}
-    <div class="cur-acts"><button class="btn ghost" data-go="scan">${svg('plus',2.4)}Add more cards</button>${CURRENT.length?`<button class="btn" id="curNC">Save Collection</button>`:''}</div>
+    ${CURRENT.length?CURRENT.map(c=>`<div class="cur-row click" data-cm="${esc(c.cert)}" role="button" tabindex="0"><span class="cur-th">${c.img?`<img src="${c.img}" alt="">`:slabArt({co:c.co,grade:c.grade,name:c.name})}</span><div><p>${esc(c.name)}</p><small>${esc(clDesc(c))}</small></div><span class="gchip sm">${c.co} ${c.grade}</span><b>${money2(c.value)}</b><button class="cl-del" data-curdel="${esc(c.cert)}" aria-label="Remove ${esc(c.name)}" title="Remove card">${TRASH_SVG}</button></div>`).join(''):'<div class="empty">Accept cards on Scan and they collect here.</div>'}
+    <div class="cur-acts"><button class="btn ghost" data-go="scan">${svg('plus',2.4)}Add more cards</button>${CURRENT.length?`<button class="btn ghost cur-clr" data-curclear>${TRASH_SVG}Clear all</button><button class="btn" id="curNC">Save Collection</button>`:''}</div>
     ${CURRENT.length?`<p class="hint cur-hint">Copy to Sheet puts these ${CURRENT.length} rows on your clipboard for Google Sheets. The cards stay here.</p>`:''}
   </div>`}
   ${homeTab==='all'?`<div class="box nc2"><div class="nc2-top"><div class="nc-art">${CLIP.scan}</div><div><h3>Start a New Collection</h3><p>Scan slabs, review each card against the buying rules, then save.</p></div></div>
@@ -1562,7 +1580,7 @@ function po(){
   ${sheetBox(p)}
   ${valStats(p.cards)}
   <div class="cards-h"><b>Cards</b>${cardViewTog()}</div>
-  ${cardsHTML(p.cards,p.id)}`;
+  ${cardsHTML(p.cards,p.id)}${dangerRow(p)}`;
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-submit]'); if(!b) return;
   const p=POS.find(x=>x.id===b.dataset.submit); if(!p) return;
@@ -1974,7 +1992,7 @@ function scan(){
       <div class="cam-off-b"><label class="btn">Take photo<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label>${IS_LIVE?'':'<button class="btn ghost" id="demoBtn">Run demo scan</button>'}<button class="btn ghost" id="retryCam">Try camera again</button></div></div></div>
     <div class="cam-top">
       <div style="display:flex;gap:8px"><button class="glass" id="toManual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></svg>Manual Entry</button>${IS_LIVE?'':'<button class="glass" id="demoTop">Demo</button>'}</div>
-      <label class="glass tog">Auto Scan<input type="checkbox" id="autoT" ${autoScan?'checked':''}><span class="sw"></span></label>
+      <label class="glass" id="photoTop" title="Take a sharp photo of the label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Photo<input type="file" accept="image/*" capture="environment" id="photoIn2" hidden></label>
     </div>
     <div class="frame" id="frame"><i></i><i></i><i></i><i></i><span class="lock-msg" id="lockMsg">Locked</span>
     <div class="tap-hint" id="tapHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg><span id="hintTxt">${autoScan?'Hold the slab inside the frame':'Tap anywhere to scan'}</span></div></div>
@@ -2048,7 +2066,12 @@ const slimPO=p=>{ const o=JSON.parse(JSON.stringify(p)); o.cards=(o.cards||[]).m
   o._sheet=PO_SHEETS[p.id]||''; o._name=PO_NAMES[p.id]||p.name||''; return o; };
 const docId=id=>String(id).replace(/[^A-Za-z0-9_-]/g,'_');
 let syncQ=Promise.resolve();
-function syncPO(p){ if(API_MODE&&p&&p.id){ const o=slimPO(p); const js=JSON.stringify(o); if(dbLast['out:'+p.id]===js) return; dbLast['out:'+p.id]=js; apiSave({kind:'po',po:o}); return; } if(!DB||!p||!p.id) return; const body={po:slimPO(p),at:Date.now()}; const js=JSON.stringify(body.po); if(dbLast[p.id]===js) return; dbLast[p.id]=js;
+// Live site: card photos are uploaded on their own (/api/img), so a PO stays small no matter how many cards it has.
+const IMG_UP={};
+async function liftImgs(p){ for(const c of (p.cards||[])){ if(!c.img||!/^data:image\//.test(c.img)||c.img.length<3000) continue; const key=c.img.length+':'+c.img.slice(-48);
+    let u=IMG_UP[key]; if(!u){ try{ u=(await api('/api/img',{body:{data:c.img}})).url; IMG_UP[key]=u; }catch(e){ continue; } } c.img=u; } }
+function syncPO(p){ if(API_MODE&&p&&p.id&&(p.cards||[]).some(c=>c.img&&/^data:image\//.test(c.img)&&c.img.length>=3000)){ apiPending++; liftImgs(p).finally(()=>{ apiPending--; syncPO2(p); }); return; } syncPO2(p); }
+function syncPO2(p){ if(API_MODE&&p&&p.id){ const o=slimPO(p); const js=JSON.stringify(o); if(dbLast['out:'+p.id]===js) return; dbLast['out:'+p.id]=js; apiSave({kind:'po',po:o}); return; } if(!DB||!p||!p.id) return; const body={po:slimPO(p),at:Date.now()}; const js=JSON.stringify(body.po); if(dbLast[p.id]===js) return; dbLast[p.id]=js;
   syncQ=syncQ.then(()=>DB.collection('pos').doc(docId(p.id)).set(body)).catch(e=>{ console.warn('sync',e); toast(e&&e.code==='not_granted'?'You can view but not save shared changes':'Could not save to shared data'); }); }
 function syncShared(k,body){ if(API_MODE){ if(k==='budgets') apiSave({kind:'budgets',map:body.map}); else if(k==='recv') apiSave({kind:'recv',rows:body.rows}); else if(k==='rules') apiSave({kind:'rules',list:body.list}); else if(k==='pwreq') return; else if(k==='users') apiSave({kind:'users',list:body.list.map(u=>({id:u.id,email:u.email,name:u.name,company:u.company,admin:u.admin,role:u.role,active:u.active,deleted:u.deleted,pw:u._new?u.pw:undefined}))}).then(()=>USERS.forEach(u=>{ delete u._new; delete u.pw; })); return; } if(!DB) return; syncQ=syncQ.then(()=>DB.collection('shared').doc(k).set(body)).catch(e=>console.warn('sync',e)); }
 async function dbReset(){ try{ const q=await DB.collection('pos').get(); for(const d of q.docs) await DB.collection('pos').doc(d.id).delete(); await DB.collection('shared').doc('budgets').delete(); await DB.collection('shared').doc('recv').delete(); }catch(e){ console.warn(e); } }
@@ -2477,7 +2500,8 @@ function bindScan(){
     return;
   }
   $('#toManual').onclick=e=>{e.stopPropagation(); stopCam(); scanMode='manual'; render();};
-  $('#autoT').onchange=e=>{autoScan=e.target.checked; $('#hintTxt').textContent=autoScan?'Hold the slab inside the frame':'Tap anywhere to scan'; autoScan?startAuto():stopAuto();};
+  autoScan=false; stopAuto();
+  { const pi=$('#photoIn2'); if(pi){ pi.onclick=e=>e.stopPropagation(); $('#photoTop').onclick=e=>e.stopPropagation(); pi.onchange=e=>{ const f=e.target.files[0]; if(!f) return; const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); lockIn(c,true); URL.revokeObjectURL(im.src); }; im.src=URL.createObjectURL(f); e.target.value=''; }; } }
   $('#sessRen').onclick=e=>{ e.stopPropagation(); const box=$('#sessName');
     box.innerHTML=`<input class="inp sess-in" id="sessIn" maxlength="60" value="${esc(pendingName)}" aria-label="Collection name">`;
     $('#sessRen').style.display='none'; const i=$('#sessIn'); i.focus(); i.select();
@@ -2499,7 +2523,7 @@ async function startCam(){
   stopCam();
   try{
     camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false});
-    const v=$('#camV'); if(!v){stopCam();return;} v.srcObject=camStream; await v.play(); fitVideo(); v.onloadedmetadata=fitVideo; v.onresize=fitVideo; addZoom(); if(IS_LIVE&&!isRecv()) setTimeout(()=>ocrReady().catch(()=>{}),1500);
+    const v=$('#camV'); if(!v){stopCam();return;} v.srcObject=camStream; await v.play(); fitVideo(); v.onloadedmetadata=fitVideo; v.onresize=fitVideo; addZoom(); try{ const tr=camStream.getVideoTracks()[0], cp=tr.getCapabilities?tr.getCapabilities():{}; if(cp.focusMode&&cp.focusMode.includes('continuous')) tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{}); }catch(e){} if(IS_LIVE&&!isRecv()) setTimeout(()=>ocrReady().catch(()=>{}),1500);
     $('#camOff').classList.add('hidden');
     if(autoScan) startAuto();
   }catch(e){ camStream=null; const o=$('#camOff'); if(o) o.classList.remove('hidden'); }
@@ -2546,7 +2570,10 @@ async function lockIn(c,fromPhoto,known){
   if(fm){ fm.classList.add('locked'); lm.textContent='Reading label…'; }
   const crop=fromPhoto?null:frameCrop(c), lab=labelCrop(crop);
   let code=known||(lab&&await decode(lab,true))||await decode(c)||(crop&&await decode(crop));
-  if(!code&&!isRecv()){ if(lm) lm.textContent='Reading cert number…'; const n=(lab&&await ocrCert(lab))||await ocrCert(crop||c); if(n){ code=n; toast('Cert '+n+' read from the label · check it matches'); } }
+  for(let t=0;!code&&!fromPhoto&&t<3&&camStream;t++){ // the camera may still be focusing: try a few more frames
+    if(lm) lm.textContent='Focusing…'; await new Promise(z=>setTimeout(z,220)); const c2=grab(); if(!c2) break; const l2=labelCrop(frameCrop(c2));
+    code=(l2&&await decode(l2,true))||await decode(c2,true); }
+  if(!code&&!isRecv()){ if(lm) lm.textContent='Reading cert number…'; const n=(lab&&await ocrCert(lab))||await ocrCert(shrinkTo(crop||c,1800)); if(n){ code=n; toast('Cert '+n+' read from the label · check it matches'); } }
   if(lm) lm.textContent=code?'Locked':'No barcode found';
   if(fm) fm.classList.toggle('miss',!code);
   if(isRecv()) recvCode(code||''); else addScan({cert:code||'',img:slabShot(crop||c)});
@@ -2581,6 +2608,7 @@ async function ocrCert(cv){ if(!cv) return null; try{ const w=await ocrReady(); 
     for(const src of [cv,bw(cv)]){ const r=await w.recognize(src); const runs=(r.data.text||'').replace(/[^0-9\n ]/g,' ').split(/\s+/).filter(x=>/^\d{7,10}$/.test(x)); for(const x of runs) if(!best||x.length>best.length) best=x; if(best&&best.length>=8) break; }
     return best; }catch(e){ console.warn('ocr',e); return null; } }
 // Card photo like the demo: the slab inside the scan frame, cropped to slab shape (310:522), 520px wide.
+function shrinkTo(c,max){ const k=Math.min(1,max/Math.max(c.width,c.height)); if(k===1) return c; const t=document.createElement('canvas'); t.width=Math.round(c.width*k); t.height=Math.round(c.height*k); t.getContext('2d').drawImage(c,0,0,t.width,t.height); return t; }
 function slabShot(c){ const A=310/522; let w=c.width,h=c.height,x=0,y=0; if(w/h>A){ const nw=h*A; x=(w-nw)/2; w=nw; } else { const nh=w/A; y=(h-nh)/2; h=nh; }
   const t=document.createElement('canvas'); t.width=520; t.height=Math.round(520/A); t.getContext('2d').drawImage(c,x,y,w,h,0,0,t.width,t.height); return t.toDataURL('image/jpeg',.82); }
 function thumb(c){ const w=200,h=Math.round(c.height*w/c.width); const t=document.createElement('canvas'); t.width=w; t.height=h; t.getContext('2d').drawImage(c,0,0,w,h); return t.toDataURL('image/jpeg',.7); }
@@ -2638,8 +2666,11 @@ function card(cert,modal){
       ${row('Cert',cp(c.cert,'cert'))}
       ${row('Language',esc(c.language||'English'))}
     </div>
-  </div></div>`;
+  </div></div>${cardDelBtn(c)}`;
 }
+function cardDelBtn(c){ if(c._cur) return `<div class="danger-row"><button class="btn ghost danger" data-curdel="${esc(c.cert)}">${TRASH_SVG}<span>Delete card</span></button></div>`;
+  const p=c.po&&POS.find(x=>x.id===c.po); if(p&&(isAdmin()||normSt(p.status)==='draft')) return `<div class="danger-row"><button class="btn ghost danger" data-cdel="${esc(c.cert)}" data-cdpo="${esc(p.id)}">${TRASH_SVG}<span>Delete card</span></button></div>`; return ''; }
+function afterCardDelete(pid){ if($('#review').classList.contains('open')) closeReview(); if(route==='card') go(pid?'coll':'current',pid||undefined); }
 function openCardModal(cert){
   const el=$('#review');
   el.innerHTML=`<div class="rv-card cm-card" role="dialog" aria-modal="true" aria-label="Card details"><div class="rv-head"><h3>Card details</h3><button class="rv-close" id="cmClose" aria-label="Close">${svg('x',2.2)}</button></div><div class="rv-body cm-body">${card(cert,true)}</div></div>`;
@@ -2725,8 +2756,10 @@ function coll(){
   <div id="bkCopy">${bkCopyHTML(p)}</div>
   <div class="toolbar"><label class="search">${svg('search',2)}<input id="cq" placeholder="Search cards in this collection" value="${esc(cq)}"></label>
    <select class="inp sort-sel" id="cSort" aria-label="Sort cards"><option value="value" ${cSort==='value'?'selected':''}>Value: high to low</option><option value="value-asc" ${cSort==='value-asc'?'selected':''}>Value: low to high</option><option value="name" ${cSort==='name'?'selected':''}>Name A–Z</option></select>${cardViewTog()}</div>
-  <div id="cWrap">${cGrid()}</div>`;
+  <div id="cWrap">${cGrid()}</div>${dangerRow(p)}`;
 }
+function dangerRow(p){ const ed=isAdmin()||normSt(p.status)==='draft', delPO=isAdmin()||(normSt(p.status)==='draft'&&(!p.owner||!me||p.owner===me.id));
+  if(!ed&&!delPO) return ''; return `<div class="danger-row">${ed&&p.cards.length?`<button class="btn ghost danger" data-delall="${esc(p.id)}">${TRASH_SVG}<span>Delete all ${p.cards.length} cards</span></button>`:''}${delPO?`<button class="btn ghost danger" data-podel="${esc(p.id)}">${TRASH_SVG}<span>Delete collection</span></button>`:''}</div>`; }
 function bkCards(p){ const bk=(BUCKETS.find(b=>b[0]===cBucket)||BUCKETS[0])[2]; return p.cards.filter(c=>bk(cardVal(c))); }
 function bkCopyHTML(p){ const B=BUCKETS.find(b=>b[0]===cBucket)||BUCKETS[0], list=bkCards(p);
   return `<div class="bk-copy"><span>${B[0]==='all'?'All cards':B[1]+' cards'} · <b>${list.length}</b> · ${money(sum(list,c=>+(c.cl??c.ev??0)))}</span><button class="btn sm" data-copyb="${p.id}" ${list.length?'':'disabled'}>${svg('dl',2)}Copy ${B[0]==='all'?'all':esc(B[1])} to Sheet</button>${SHEET_START[B[0]]?`<small class="bk-col">${API_MODE&&PO_SHEETS[p.id]?'writes to':'pastes at'} column ${SHEET_START[B[0]]}</small>`:''}</div>`; }
@@ -2758,15 +2791,23 @@ const cardViewTog=()=>`<div class="vt" role="group" aria-label="Card view"><butt
 // Cards · CL value · Comp value (comp total counts only cards that have a comp)
 function valStats(cards){ const comped=cards.filter(c=>c.comp!=null&&c.comp!==''), cv=sum(comped,c=>+c.comp||0);
   return `<div class="stats three val-st" style="margin-bottom:16px"><div class="stat"><span>Cards</span><b>${cards.length}</b></div><div class="stat hot"><span>CL value</span><b>${money(sum(cards,c=>+(c.cl??c.ev??0)))}</b></div><div class="stat comp-st"><span>Comp value</span><b>${comped.length?money(cv):'—'}</b><small>${comped.length?`${comped.length} of ${cards.length} comped`:'No comps yet'}</small></div></div>`; }
-const TRASH_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
 // Remove a card from a collection: tap the trash, then tap again to confirm.
-let cdelArm=null;
+let cdelArm=null, bigArm=null;
+document.addEventListener('click',e=>{ const a=e.target.closest('[data-delall],[data-podel]'); if(!a) return; e.preventDefault(); e.stopPropagation();
+  const all=!!a.dataset.delall, id=a.dataset.delall||a.dataset.podel, p=POS.find(x=>x.id===id); if(!p) return; const key=(all?'all:':'po:')+id;
+  if(bigArm!==key){ bigArm=key; a.classList.add('armed'); a.querySelector('span').textContent=all?`Tap again to delete ${p.cards.length} cards`:'Tap again to delete this collection'; setTimeout(()=>{ if(bigArm===key){ bigArm=null; render(); } },4000); return; }
+  bigArm=null;
+  if(all){ const n=p.cards.length; p.cards.length=0; p.updated='Dec 02'; persist(false,p); render(); toast(`${n} card${n===1?'':'s'} deleted`); return; }
+  const name=collLabel(p); POS.splice(POS.indexOf(p),1);
+  try{ const ids=JSON.parse(localStorage.getItem('acv_new_ids')||'[]').filter(x=>x!==id); localStorage.setItem('acv_new_ids',JSON.stringify(ids)); localStorage.setItem('acv_new_pos',JSON.stringify(POS.filter(x=>ids.includes(x.id)))); }catch(e){}
+  if(API_MODE) apiSave({kind:'podelete',id}); else if(DB){ try{ DB.collection('pos').doc(docId(id)).delete(); }catch(e){} }
+  go('collection'); toast(name+' deleted'); },true);
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-cdel]'); if(!b) return; e.preventDefault(); e.stopPropagation();
   const p=POS.find(x=>x.id===b.dataset.cdpo); if(!p) return; if(!(isAdmin()||normSt(p.status)==='draft')){ toast('Cards can only be removed while the PO is a draft'); return; }
   const key=p.id+':'+b.dataset.cdel;
-  if(cdelArm!==key){ cdelArm=key; document.querySelectorAll('.cl-del.armed').forEach(x=>x.classList.remove('armed')); b.classList.add('armed'); b.title='Tap again to remove'; toast('Tap the trash again to remove this card'); setTimeout(()=>{ if(cdelArm===key){ cdelArm=null; b.classList.remove('armed'); } },3500); return; }
+  if(cdelArm!==key){ cdelArm=key; document.querySelectorAll('.cl-del.armed').forEach(x=>x.classList.remove('armed')); b.classList.add('armed'); b.title='Tap again to remove'; { const sp=b.querySelector('span'); if(sp) sp.textContent='Tap again to delete'; } toast('Tap the trash again to remove this card'); setTimeout(()=>{ if(cdelArm===key){ cdelArm=null; b.classList.remove('armed'); } },3500); return; }
   cdelArm=null; const i=p.cards.findIndex(c=>String(c.cert)===b.dataset.cdel); if(i<0) return; const [gone]=p.cards.splice(i,1);
-  p.updated='Dec 02'; persist(false,p); render(); toast(`${gone.name||'Card'} removed · ${p.cards.length} card${p.cards.length===1?'':'s'} left`); },true);
+  p.updated='Dec 02'; persist(false,p); afterCardDelete(p.id); render(); toast(`${gone.name||'Card'} removed · ${p.cards.length} card${p.cards.length===1?'':'s'} left`); },true);
 function cardsHTML(list,poId){
   const v=c=>+(c.cl??c.ev??0);
   if(cardView==='list'){

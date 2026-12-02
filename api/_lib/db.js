@@ -16,6 +16,7 @@ async function init() {
       pw_hash text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`;
     await sql`ALTER TABLE acv_users ADD COLUMN IF NOT EXISTS last_login timestamptz`;
     await sql`ALTER TABLE acv_users ADD COLUMN IF NOT EXISTS phone text NOT NULL DEFAULT ''`;
+    await sql`CREATE TABLE IF NOT EXISTS acv_imgs (id text PRIMARY KEY, owner_id text, data text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`;
     await sql`ALTER TABLE acv_users ADD COLUMN IF NOT EXISTS photo text NOT NULL DEFAULT ''`;
     await sql`CREATE TABLE IF NOT EXISTS acv_sessions (
       token text PRIMARY KEY, user_id text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL)`;

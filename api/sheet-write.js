@@ -20,7 +20,7 @@ module.exports = async (req, res) => {
     const sheetId = (url.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/) || [])[1];
     if (!sheetId) throw err(400, 'This PO has no Google Sheet link');
     const gid = (url.match(/[#?&]gid=(\d+)/) || [])[1] || '';
-    const cards = (Array.isArray(b.cards) ? b.cards : []).slice(0, 1000).map(c => ({
+    const cards = (Array.isArray(b.cards) ? b.cards : []).slice(0, 50000).map(c => ({
       cert: String(c.cert || '').replace(/\D/g, ''), grader: String(c.grader || '').slice(0, 10), desc: String(c.desc || '').slice(0, 300),
       lastSale: String(c.lastSale || '').slice(0, 20), confidence: c.confidence ?? '', clEv: c.clEv ?? '', comp: c.comp ?? '',
     })).filter(c => c.cert);

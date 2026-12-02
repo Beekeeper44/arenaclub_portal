@@ -36,7 +36,7 @@ async function loadState(me) {
 async function savePO(me, po) {
   if (!po || typeof po !== 'object' || !po.id) throw err(400, 'Missing PO');
   const id = String(po.id).slice(0, 60);
-  if (JSON.stringify(po).length > 900000) throw err(413, 'PO is too large');
+  if (JSON.stringify(po).length > 4000000) throw err(413, 'PO is too large to save in one go');
   const [cur] = await sql`SELECT data, owner_id FROM acv_pos WHERE id = ${id}`;
   const from = cur ? norm(cur.data.status) : 'new', to = norm(po.status);
   const staff = isStaff(me);
@@ -122,6 +122,14 @@ module.exports = async (req, res) => {
     else if (b.kind === 'dismiss') {
       const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).slice(-500);
       await sql`INSERT INTO acv_kv (key,data) VALUES (${'dismiss:' + me.id}, ${JSON.stringify({ ids })}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+    }
+    else if (b.kind === 'podelete') {
+      const id = String(b.id || '').slice(0, 60);
+      const [cur] = await sql`SELECT data, owner_id FROM acv_pos WHERE id = ${id}`;
+      if (cur) {
+        if (!isStaff(me) && (cur.owner_id !== me.id || norm(cur.data.status) !== 'draft')) throw err(403, 'Only a draft collection you own can be deleted');
+        await sql`DELETE FROM acv_pos WHERE id = ${id}`;
+      }
     }
     else if (b.kind === 'profile') {
       const name = String(b.name || '').trim().slice(0, 80) || me.name, phone = String(b.phone || '').trim().slice(0, 40);
