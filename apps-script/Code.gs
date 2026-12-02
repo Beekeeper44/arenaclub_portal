@@ -17,7 +17,8 @@ function doPost(e) {
     if (String(body.secret || '').trim() !== secret) return out_({ error: 'Not allowed: secret does not match' });
     var ss = SpreadsheetApp.openById(body.sheetId);
     var sh = ss.getSheets().filter(function (s) { return String(s.getSheetId()) === String(body.gid); })[0] || ss.getSheets()[0];
-    var lock = LockService.getDocumentLock(); lock.waitLock(20000);
+    if (body.action === 'values') return out_({ values: values_(sh), tab: sh.getName() });
+    var lock = LockService.getScriptLock(); lock.waitLock(20000);
     try { return out_(write_(sh, body.cards || [], !!body.includeComp, String(body.bucket || ''))); } finally { lock.releaseLock(); }
   } catch (err) { return out_({ error: String(err && err.message || err) }); }
 }
@@ -66,6 +67,15 @@ function write_(sh, cards, includeComp, bucket) {
   });
   SpreadsheetApp.flush();
   return { ok: true, updated: updated, added: added, skipped: skipped, tab: sh.getName() };
+}
+
+// The tab's shown values: the first 60 rows (headers, totals) plus every row that has a cert-like number.
+function values_(sh) {
+  var v = sh.getDataRange().getDisplayValues(), out = [];
+  for (var r = 0; r < v.length; r++) {
+    if (r < 60 || v[r].some(function (c) { return /^\s*\d{6,}\s*$/.test(c); })) out.push(v[r]);
+  }
+  return out;
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

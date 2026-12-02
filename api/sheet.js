@@ -1,6 +1,7 @@
 // GET /api/sheet?url=<Google Sheet link>  -> comps per cert from the PO buying sheet (TCG Template layout)
 // Reads the tab in the link (gid) as CSV. The sheet must be shared "Anyone with the link can view".
 const { init, currentUser, send, fail, err } = require('./_lib/db');
+const { callScript } = require('./_lib/script');
 
 function parseCSV(t) {
   const rows = []; let row = [], cell = '', q = false;
@@ -24,10 +25,25 @@ module.exports = async (req, res) => {
     const id = (url.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/) || [])[1];
     if (!id) throw err(400, 'Paste a docs.google.com spreadsheet link');
     const gid = (url.match(/[#?&]gid=(\d+)/) || [])[1] || '0';
-    const r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`, { redirect: 'follow' });
-    const text = await r.text();
-    if (!r.ok || /^\s*<(!doctype|html)/i.test(text)) throw err(403, 'Can’t read the sheet. In Google Sheets: Share → General access → Anyone with the link can view.');
-    const rows = parseCSV(text);
+    let rows = null;
+    // 1) Through the Apps Script (runs as you, so the sheet does not need link sharing)
+    const target = String(process.env.SHEETS_WRITE_URL || '').trim(), secret = String(process.env.SHEETS_WRITE_SECRET || '').trim().replace(/^["']|["']$/g, '');
+    let scriptErr = null;
+    if (target && secret) {
+      try { const j = await callScript(target, JSON.stringify({ secret, sheetId: id, gid, action: 'values' }));
+        if (j && Array.isArray(j.values)) rows = j.values.map(r => r.map(c => String(c ?? ''))); else if (j && j.error) scriptErr = j.error; }
+      catch (e) { scriptErr = e.message; }
+    }
+    // 2) Public CSV export (sheet shared "Anyone with the link can view")
+    if (!rows) {
+      const r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`, { redirect: 'follow' });
+      const text = await r.text();
+      if (!r.ok || /^\s*<(!doctype|html)/i.test(text)) {
+        if (scriptErr && /values|unknown action/i.test(scriptErr)) throw err(502, 'Update the Apps Script: paste the latest Code.gs, then Deploy → Manage deployments → Edit → New version → Deploy.');
+        throw err(403, scriptErr ? 'Can’t read the sheet: ' + scriptErr : 'Can’t read the sheet. Set up the Apps Script (SHEETS_WRITE_URL / SHEETS_WRITE_SECRET), or in Google Sheets: Share → General access → Anyone with the link can view.');
+      }
+      rows = parseCSV(text);
+    }
     const isCert = c => /^cert number/i.test(String(c).trim());
     let hi = rows.findIndex(rw => rw.some(isCert) && rw.some(c => /^comp$/i.test(String(c).trim())));
     if (hi < 0) hi = rows.findIndex(rw => rw.some(isCert));
