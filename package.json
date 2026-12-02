@@ -1,0 +1,9 @@
+{
+  "name": "arena-club-vendors",
+  "private": true,
+  "description": "Arena Club Vendors portal: static index.html + Vercel API routes on Neon",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@neondatabase/serverless": "0.10.4"
+  }
+}

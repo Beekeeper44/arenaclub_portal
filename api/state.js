@@ -1,0 +1,141 @@
+// GET /api/state -> everything this user may see.  POST /api/state {kind, ...} -> save one thing.
+const { sql, init, hashPw, isStaff, publicUser, currentUser, readBody, send, fail, err } = require('./_lib/db');
+
+// Who may move a PO from one status to another. Super Admin may also jump any step (demo).
+const VENDOR_STEPS = { 'new>draft': 1, 'draft>draft': 1, 'draft>review': 1, 'finalize>approved': 1, 'approved>transit': 1, 'transit>transit': 1 };
+const STAFF_STEPS = { 'review>inprogress': 1, 'review>draft': 1, 'inprogress>finalize': 1, 'transit>arrived': 1, 'transit>transit': 1,
+  'arrived>processing': 1, 'processing>released': 1, 'released>paid': 1 };
+const LEGACY = { submitted: 'review', reviewed: 'finalize', finalized: 'approved', qa: 'processing', grading: 'processing' };
+const norm = s => LEGACY[s] || s || 'draft';
+
+async function loadState(me) {
+  const staff = isStaff(me);
+  const pos = staff ? await sql`SELECT data, owner_id FROM acv_pos ORDER BY updated_at DESC`
+                    : await sql`SELECT data, owner_id FROM acv_pos WHERE owner_id = ${me.id} ORDER BY updated_at DESC`;
+  let users;
+  if (me.role === 'super') users = await sql`SELECT * FROM acv_users WHERE NOT deleted ORDER BY created_at`;
+  else if (me.role === 'admin') users = await sql`SELECT * FROM acv_users WHERE NOT deleted ORDER BY created_at`;
+  else users = [me];
+  const kv = await sql`SELECT key, data FROM acv_kv WHERE key IN ('budgets','recv','rules',${'dismiss:' + me.id})`;
+  const get = k => (kv.find(r => r.key === k) || {}).data;
+  let budgets = (get('budgets') || {}).map || {};
+  if (!staff) budgets = budgets[me.email] ? { [me.email]: budgets[me.email] } : {};
+  const owners = Object.fromEntries(users.map(u => [u.id, u.company]));
+  return {
+    me: publicUser(me),
+    users: users.map(publicUser),
+    pos: pos.map(r => ({ ...r.data, owner: r.owner_id, vendor: r.data.vendor || owners[r.owner_id] || '' })),
+    budgets,
+    rules: (get('rules') || {}).list || [],
+    recv: staff ? ((get('recv') || {}).rows || []) : [],
+    dismissed: (get('dismiss:' + me.id) || {}).ids || [],
+  };
+}
+
+async function savePO(me, po) {
+  if (!po || typeof po !== 'object' || !po.id) throw err(400, 'Missing PO');
+  const id = String(po.id).slice(0, 60);
+  if (JSON.stringify(po).length > 900000) throw err(413, 'PO is too large');
+  const [cur] = await sql`SELECT data, owner_id FROM acv_pos WHERE id = ${id}`;
+  const from = cur ? norm(cur.data.status) : 'new', to = norm(po.status);
+  const staff = isStaff(me);
+  if (!staff) {
+    if (cur && cur.owner_id !== me.id) throw err(403, 'Not your PO');
+    if (!VENDOR_STEPS[`${from}>${to}`] && from !== to) throw err(403, `A vendor can't move a PO from ${from} to ${to}`);
+    if (cur && from !== 'draft' && from === to) {
+      // after submitting, a vendor may only change the name or sheet link, not the cards
+      po = { ...cur.data, name: po.name, _name: po._name, _sheet: po._sheet };
+    }
+  } else if (from !== to && from !== 'new' && me.role !== 'super' && !STAFF_STEPS[`${from}>${to}`]) {
+    throw err(403, `Your role can't move a PO from ${from} to ${to}`);
+  }
+  const owner = cur ? cur.owner_id : (staff ? (po.owner || null) : me.id);
+  const data = { ...po, id, owner: undefined };
+  await sql`INSERT INTO acv_pos (id, owner_id, data, updated_at) VALUES (${id}, ${owner}, ${JSON.stringify(data)}::jsonb, now())
+    ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+}
+
+async function saveUsers(me, list) {
+  if (!Array.isArray(list)) throw err(400, 'Missing users');
+  if (!['super', 'admin'].includes(me.role)) throw err(403, 'Your role can’t change accounts');
+  for (const u of list.slice(0, 500)) {
+    if (!u || !u.email) continue;
+    const email = String(u.email).trim().toLowerCase();
+    let [cur] = await sql`SELECT * FROM acv_users WHERE id = ${String(u.id || '')} LIMIT 1`;
+    if (!cur) [cur] = await sql`SELECT * FROM acv_users WHERE email = ${email} AND NOT deleted LIMIT 1`;
+    const role = u.admin ? (['super', 'admin', 'member'].includes(u.role) ? u.role : 'admin') : 'vendor';
+    if (!cur) {
+      if (!u.pw) continue;
+      if (me.role !== 'super' && role === 'super') continue; // only a Super Admin can add a Super Admin
+      await sql`DELETE FROM acv_users WHERE email = ${email} AND deleted`;
+      await sql`INSERT INTO acv_users (id,email,name,company,role,active,pw_hash)
+        VALUES (${String(u.id || 'u' + Date.now())},${email},${String(u.name || '').slice(0, 80)},${String(u.company || '').slice(0, 80)},${role},${u.active !== false},${hashPw(u.pw)})`;
+      continue;
+    }
+    if (me.role === 'admin' && cur.role === 'super' && cur.id !== me.id) continue; // Admins can't edit Super Admins
+    // name / email / company edits
+    const name = String(u.name || cur.name || '').slice(0, 80), company = String(u.company ?? cur.company ?? '').slice(0, 80);
+    let newEmail = cur.email;
+    if (email !== cur.email) {
+      const [dup] = await sql`SELECT id, deleted FROM acv_users WHERE email = ${email} AND id <> ${cur.id} LIMIT 1`;
+      if (dup && dup.deleted) await sql`DELETE FROM acv_users WHERE id = ${dup.id}`;
+      if (!dup || dup.deleted) newEmail = email;
+    }
+    if (name !== cur.name || company !== (cur.company || '') || newEmail !== cur.email)
+      await sql`UPDATE acv_users SET name = ${name}, company = ${company}, email = ${newEmail} WHERE id = ${cur.id}`;
+    if (cur.id === me.id) continue; // nobody changes their own role, on/off or removal
+    const deleted = !!u.deleted && (me.role === 'super' || cur.role !== 'super');
+    let newRole = cur.role;
+    if (cur.role !== 'vendor' && role !== 'vendor') { // team roles only; vendors stay vendors
+      if (me.role === 'super') newRole = role; else if (role !== 'super') newRole = role;
+    }
+    const active = u.active !== false && !deleted;
+    if (cur.role === newRole && cur.active === active && cur.deleted === deleted) continue;
+    await sql`UPDATE acv_users SET role = ${newRole}, active = ${active}, deleted = ${deleted} WHERE id = ${cur.id}`;
+    if (!active || deleted) await sql`DELETE FROM acv_sessions WHERE user_id = ${cur.id}`;
+  }
+}
+
+module.exports = async (req, res) => {
+  try {
+    await init();
+    const me = await currentUser(req);
+    if (!me) throw err(401, 'Not signed in');
+    if (req.method === 'GET') return send(res, 200, await loadState(me));
+    if (req.method !== 'POST') throw err(405, 'Use GET or POST');
+    const b = await readBody(req);
+    if (b.kind === 'po') await savePO(me, b.po);
+    else if (b.kind === 'rules') {
+      if (!['super', 'admin'].includes(me.role)) throw err(403, 'Your role can’t edit rules');
+      const list = (Array.isArray(b.list) ? b.list : []).slice(0, 500).map(r => ({ id: String(r.id || '').slice(0, 40), cat: r.cat === 'sports' ? 'sports' : 'tcg', bk: String(r.bk || '').slice(0, 20),
+        name: String(r.name || '').slice(0, 120), pct: r.pct == null ? null : Math.max(0, Math.min(500, Math.round(+r.pct) || 0)), note: String(r.note || '').slice(0, 200), by: String(r.by || '').slice(0, 80), on: String(r.on || '').slice(0, 10) })).filter(r => r.id && r.name);
+      await sql`INSERT INTO acv_kv (key,data) VALUES ('rules', ${JSON.stringify({ list })}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+    }
+    else if (b.kind === 'budgets') {
+      if (!['super', 'admin'].includes(me.role)) throw err(403, 'Your role can’t send budgets');
+      await sql`INSERT INTO acv_kv (key,data) VALUES ('budgets', ${JSON.stringify({ map: b.map || {} })}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+    } else if (b.kind === 'recv') {
+      if (!isStaff(me)) throw err(403, 'Staff only');
+      await sql`INSERT INTO acv_kv (key,data) VALUES ('recv', ${JSON.stringify({ rows: (b.rows || []).slice(0, 100) })}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+    } else if (b.kind === 'users') await saveUsers(me, b.list);
+    else if (b.kind === 'dismiss') {
+      const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).slice(-500);
+      await sql`INSERT INTO acv_kv (key,data) VALUES (${'dismiss:' + me.id}, ${JSON.stringify({ ids })}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+    }
+    else if (b.kind === 'resetpw') {
+      if (!['super', 'admin'].includes(me.role)) throw err(403, 'Your role can’t reset passwords');
+      const [u] = await sql`SELECT * FROM acv_users WHERE id = ${String(b.id || '')} AND NOT deleted`;
+      if (!u) throw err(404, 'Account not found');
+      if (me.role === 'admin' && u.role !== 'vendor') throw err(403, 'Admins can reset vendor passwords only');
+      const temp = (String(u.name || 'user').split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g, '') || 'user') + Math.floor(100 + Math.random() * 900);
+      await sql`UPDATE acv_users SET pw_hash = ${hashPw(temp)} WHERE id = ${u.id}`;
+      await sql`DELETE FROM acv_sessions WHERE user_id = ${u.id}`;
+      return send(res, 200, { ok: true, temp });
+    }
+    else if (b.kind === 'reset') {
+      if (me.role !== 'super') throw err(403, 'Super Admin only');
+      await sql`DELETE FROM acv_pos`; await sql`DELETE FROM acv_kv`;
+    } else throw err(400, 'Unknown kind');
+    return send(res, 200, { ok: true });
+  } catch (e) { return fail(res, e); }
+};
