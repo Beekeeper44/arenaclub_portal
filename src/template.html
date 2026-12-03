@@ -690,11 +690,12 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 html,body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 @media (max-width:900px){
   html,body{height:100dvh;overflow:hidden}
+  :root{padding-top:0!important;padding-bottom:0!important} /* the top bar and tab bar add the safe areas themselves */
   .app{height:100dvh}
   button,.btn,.chip,.tabbar,.nav,.col-row,.cl-row,.cur-row,.tile,.glass,.seg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #view{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:28px}
   .top{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-  .tabbar{padding:8px 2px calc(8px + env(safe-area-inset-bottom,0px))!important}
+  .tabbar{padding:8px 2px max(12px,calc(6px + env(safe-area-inset-bottom,0px)))!important}
   .tabbar button{position:relative}
   .tabbar [aria-current="page"]::before{content:"";position:absolute;top:-8px;left:50%;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--accent);transform:translateX(-50%)}
   .tabbar button:active .clip{transform:scale(.9)}
@@ -1196,7 +1197,7 @@ const ACT={
  draft:{who:'vendor',btn:'Submit for Review',to:'review'},
  review:{who:'buying',btn:'Start Review',to:'inprogress',alt:{btn:'Send back',to:'draft'}},
  inprogress:{who:'buying',btn:'Send to Finalize',to:'finalize',alt:{btn:'Send back to vendor',to:'draft'}},
- finalize:{who:'vendor',btn:'Approve Sheet',to:'approved',alt:{btn:'Request another review',to:'review'}},
+ finalize:{who:'vendor',btn:'Approve Sheet',to:'approved',alt:{btn:'Request another review',to:'inprogress'}},
  approved:{who:'vendor',btn:'Add Shipping',ship:1},
  transit:{who:'receiving',btn:'Mark Arrived',to:'arrived'},
  arrived:{who:'receiving',btn:'Start Processing',to:'processing'},
@@ -1380,7 +1381,7 @@ const PIN={};
 let PO_NAMES={}; try{ PO_NAMES=JSON.parse(localStorage.getItem('acv_names')||'{}'); }catch(e){}
 const poName=p=>PO_NAMES[p.id]||p.name||'';
 let PO_SHEETS={}; try{ PO_SHEETS=JSON.parse(localStorage.getItem('acv_sheets')||'{}'); }catch(e){}
-function setSheet(p,url){ (PIN[p.id]=PIN[p.id]||{}).sheet=url||''; PIN[p.id].at=Date.now(); p._metaAt=Date.now(); if(url) PO_SHEETS[p.id]=url; else delete PO_SHEETS[p.id]; try{ localStorage.setItem('acv_sheets',JSON.stringify(PO_SHEETS)); }catch(e){} syncPO(p); }
+function setSheet(p,url){ (PIN[p.id]=PIN[p.id]||{}).sheet=url||''; PIN[p.id].at=Date.now(); p._metaAt=Date.now(); if(url) PO_SHEETS[p.id]=url; else delete PO_SHEETS[p.id]; try{ localStorage.setItem('acv_sheets',JSON.stringify(PO_SHEETS)); }catch(e){} syncPO(p); if(url&&isAdmin()) setTimeout(()=>opsLink(p),300); }
 const GS_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#1f8a12"/><path d="M14 2v6h6" fill="#39FF14"/><path d="M7.5 11h9v7h-9zM7.5 13.3h9M7.5 15.7h9M11 11v7" fill="none" stroke="#e6ffe0" stroke-width="1.2"/></svg>';
 function sheetBox(p,editing){
   const u=PO_SHEETS[p.id];
@@ -1650,12 +1651,12 @@ function nextHint(st){ const a=ACT[normSt(st)]; return a?`Next: ${WHO[a.who]} ·
 // Buying review times: starts when the PO moves to "Review In Progress", ends when it moves on to "Finalize Sheet" (or any later step).
 const fmtAt=t=>{ const d=new Date(t); return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); };
 const dur=ms=>{ const m=Math.max(0,Math.round(ms/60000)); return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':''); };
-function reviewTimes(p){ const L=(p.log||[]).filter(x=>x&&x.at); let s=null,e=null;
-  L.forEach(x=>{ if(x.st==='inprogress'){ s=x; e=null; } else if(s&&!e&&!['inprogress','review','draft'].includes(x.st)) e=x; else if(x.st==='draft'||x.st==='review'){ if(s&&!e){ s=null; } } });
-  return {s,e}; }
+function reviewRounds(p){ const L=(p.log||[]).filter(x=>x&&x.at), R=[]; let cur=null;
+  L.forEach(x=>{ if(x.st==='inprogress'){ if(!cur){ cur={s:x,e:null}; R.push(cur); } } else if(cur){ cur.e=x; cur=null; } });
+  return R; }
 function timeline(p){ const L=(p.log||[]).filter(x=>x&&x.at); if(!L.length) return '';
-  const {s,e}=reviewTimes(p);
-  const rv=s?`<div class="tl-rev ${e?'done':'live'}"><span class="tl-dot"></span><div><b>Buying review</b><small>Started ${fmtAt(s.at)}${s.by?' · '+esc(s.by):''}</small><small>${e?`Ended ${fmtAt(e.at)}${e.by?' · '+esc(e.by):''}`:'In progress'}</small></div><span class="tl-dur">${e?dur(e.at-s.at):dur(Date.now()-s.at)+' so far'}</span></div>`:'';
+  const R=reviewRounds(p);
+  const rv=R.map((r,i)=>`<div class="tl-rev ${r.e?'done':'live'}"><span class="tl-dot"></span><div><b>Buying review${R.length>1?` · round ${i+1}`:''}</b><small>Started ${fmtAt(r.s.at)}${r.s.by?' · '+esc(r.s.by):''}${i>0&&L[L.indexOf(r.s)-1]&&normSt(L[L.indexOf(r.s)-1].st)==='finalize'?' · reopened by vendor':''}</small><small>${r.e?`Ended ${fmtAt(r.e.at)}${r.e.by?' · '+esc(r.e.by):''} · ${esc((STATUS[normSt(r.e.st)]||{}).l||r.e.st)}`:'In progress'}</small></div><span class="tl-dur">${r.e?dur(r.e.at-r.s.at):dur(Date.now()-r.s.at)+' so far'}</span></div>`).join('');
   const rows=L.slice().reverse().map(x=>{ const S=STATUS[normSt(x.st)]||{}; return `<li><span class="tl-c" style="background:${S.c||'#8B949E'}"></span><b>${esc(S.l||x.st)}</b><span>${fmtAt(x.at)}${x.by?' · '+esc(x.by):''}</span></li>`; }).join('');
   return `<div class="box tl-box">${rv}<details class="tl-det"${rv?'':' open'}><summary>Step history <span class="cnt">${L.length}</span></summary><ul class="tl-list">${rows}</ul></details></div>`; }
 function cycleBar(st){ const k=cycleIdx(st), S=STATUS[normSt(st)]||STATUS.draft;
@@ -2189,7 +2190,7 @@ const FLOW_HELP={
  draft:'Submit this sheet to Arena Club Buying for review.',
  review:'Submitted by '+'Slab Source'+'. Start the review to let the vendor know.',
  inprogress:'Check the sheet, then send it back to the vendor to finalize.',
- finalize:'Arena Club finished reviewing. Check the sheet and approve it.',
+ finalize:'Arena Club finished reviewing. Check the sheet and approve it, or request another review to reopen the review step.',
  approved:'Sheet approved. Add carrier and tracking for each package.',
  transit:'Scan each package barcode in Receiving, or mark it arrived.',
  arrived:'All packages scanned. Start processing the order.',
@@ -2212,7 +2213,12 @@ const opsNo=p=>{ if(!p) return ''; if(p.opsNo) return String(p.opsNo); const m=S
 function opsBox(p){ if(!isAdmin()) return ''; const n=opsNo(p);
   return `<div class="ops-box" id="opsBox"><span class="gs">${GS_ICON}</span><div class="sb-main"><b>Order List PO #</b><small>${n?`Date Rcv'd and Date Proc go on row ${esc(n)}${p.opsNo?'':' (from the name)'}`:'Add the PO number to fill Date Rcv’d / Date Proc'}</small></div><input class="inp ops-in" id="opsIn" inputmode="numeric" autocomplete="off" data-lpignore="true" placeholder="4732" value="${esc(p.opsNo||n)}" aria-label="Order List PO number"><button class="btn sm" data-fast id="opsSave" data-ops="${p.id}">Save</button></div>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest('#opsSave'); if(!b) return; const p=POS.find(x=>x.id===b.dataset.ops); if(!p) return;
-  const v=($('#opsIn').value||'').replace(/\D/g,''); p.opsNo=v; persist(false,p); $('#opsBox').outerHTML=opsBox(p); toast(v?`Order List PO # ${v} saved`:'Order List PO # cleared'); });
+  const v=($('#opsIn').value||'').replace(/\D/g,''); p.opsNo=v; persist(false,p); $('#opsBox').outerHTML=opsBox(p); toast(v?`Order List PO # ${v} saved`:'Order List PO # cleared'); if(v) setTimeout(()=>opsLink(p),300); });
+// Order List column H: the PO's own Google Sheet as a link named after the file (like the existing rows).
+function opsLink(p,quiet){ const n=opsNo(p), link=PO_SHEETS[p.id]; if(!API_MODE||!n||!link) return;
+  const ok=j=>{ if(quiet) return; if(j&&j.skipped) toast(`Order List PO ${n}: Sheet column already has “${j.value}” — left it`); else toast(`Order List PO ${n}: sheet linked · ${j&&j.value||''}`); };
+  sheetDirect(OPS_SHEET,{action:'opslink',po:n,url:link,title:collLabel(p)}).then(ok).catch(e=>{ if(e.script&&!/not allowed|unknown action/i.test(e.message)){ if(!quiet) toast('Order List: '+e.message,9000,'err'); return; }
+    return api('/api/sheet-write',{body:{url:OPS_SHEET,action:'opslink',po:n,link,title:collLabel(p)}}).then(ok).catch(x=>{ if(!quiet) toast('Order List: '+x.message,9000,'err'); }); }); }
 function opsDate(p,field){ const n=opsNo(p); if(!API_MODE) return; if(!n){ toast(`Add the Order List PO # on ${collLabel(p)} to fill ${field==='proc'?'Date Proc':'Date Rcv’d'}`,7000,'err'); return; }
   const d=new Date(), body={action:'opsdate',po:n,field,date:{y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate()}}, lbl=field==='proc'?'Date Proc':'Date Rcv’d';
   const ok=j=>{ if(j&&j.skipped) toast(`Order List PO ${n}: ${lbl} already ${j.value}`); else toast(`Order List PO ${n}: ${lbl} ${j&&j.value||''}`); };
@@ -2255,7 +2261,16 @@ const LOCAL_AT={}; let REFRESH_T0=0;
 async function apiRefresh(quiet){ if(!API_MODE||!TOKEN||apiPending) return; try{ const t0=Date.now(); const st=await api('/api/state'); if(apiPending) return; REFRESH_T0=t0; applyServer(st); if(signed) syncRefresh(); }
   catch(e){ if(e.status===401){ setToken(''); if(signed){ signOut(); toast('Signed out · please sign in again'); } } else if(!quiet) toast('Can’t reach the server · '+e.message); } }
 function apiSave(body){ apiPending++; return api('/api/state',{body}).catch(e=>{ toast(e.status===403?e.message:'Not saved · '+e.message); }).finally(()=>{ apiPending--; if(!apiPending) apiRefresh(true); }); }
-if(API_MODE){ apiTimer=setInterval(()=>{ if(document.visibilityState==='visible') apiRefresh(true); },6000); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') apiRefresh(true); }); }
+// Near-real-time sync between the phone app and the web: every 2 s ask the server for a tiny change stamp,
+// and pull everything only when it changed (plus a full pull every 30 s and whenever the app comes back to the front).
+let SYNC_V='', SYNC_FULL=0, SYNC_BUSY=false;
+async function syncTick(force){ if(!API_MODE||!TOKEN||SYNC_BUSY||apiPending||document.visibilityState!=='visible') return; SYNC_BUSY=true;
+  try{ const j=await api('/api/state?v=1'); const changed=j&&j.v&&j.v!==SYNC_V;
+    if(changed||force||Date.now()-SYNC_FULL>30000){ SYNC_FULL=Date.now(); await apiRefresh(true); SYNC_V=j.v; } }
+  catch(e){} finally{ SYNC_BUSY=false; } }
+if(API_MODE){ apiTimer=setInterval(()=>syncTick(false),2000);
+  const wake=()=>{ if(document.visibilityState==='visible') syncTick(true); };
+  document.addEventListener('visibilitychange',wake); window.addEventListener('focus',wake); window.addEventListener('pageshow',wake); window.addEventListener('online',wake); }
 const slimPO=p=>{ const o=JSON.parse(JSON.stringify(p)); o.cards=(o.cards||[]).map(c=>{ if(c.img&&c.img.length>30000&&DEMO_CATALOG.some(d=>d.cert===c.cert||d.img===c.img)) delete c.img; return c; });
   o._sheet=PO_SHEETS[p.id]||''; o._name=PO_NAMES[p.id]||p.name||''; return o; };
 const docId=id=>String(id).replace(/[^A-Za-z0-9_-]/g,'_');

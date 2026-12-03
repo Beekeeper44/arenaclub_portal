@@ -2,8 +2,8 @@
 const { sql, init, hashPw, isStaff, publicUser, currentUser, readBody, send, fail, err } = require('./_lib/db');
 
 // Who may move a PO from one status to another. Super Admin may also jump any step (demo).
-const VENDOR_STEPS = { 'new>draft': 1, 'draft>draft': 1, 'draft>review': 1, 'finalize>approved': 1, 'approved>transit': 1, 'transit>transit': 1 };
-const STAFF_STEPS = { 'review>inprogress': 1, 'review>draft': 1, 'inprogress>finalize': 1, 'transit>arrived': 1, 'transit>transit': 1,
+const VENDOR_STEPS = { 'new>draft': 1, 'draft>draft': 1, 'draft>review': 1, 'finalize>approved': 1, 'finalize>inprogress': 1, 'finalize>review': 1, 'approved>transit': 1, 'transit>transit': 1 };
+const STAFF_STEPS = { 'review>inprogress': 1, 'review>draft': 1, 'inprogress>finalize': 1, 'inprogress>draft': 1, 'finalize>inprogress': 1, 'transit>arrived': 1, 'transit>transit': 1,
   'arrived>processing': 1, 'processing>released': 1, 'released>paid': 1 };
 const LEGACY = { submitted: 'review', reviewed: 'finalize', finalized: 'approved', qa: 'processing', grading: 'processing' };
 const norm = s => LEGACY[s] || s || 'draft';
@@ -108,6 +108,15 @@ module.exports = async (req, res) => {
     await init();
     const me = await currentUser(req);
     if (!me) throw err(401, 'Not signed in');
+    if (req.method === 'GET' && req.query && req.query.v) { // tiny "has anything changed?" check the app runs every 2 s
+      const staff = me.role !== 'vendor';
+      const [p] = staff ? await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(updated_at)),0) t FROM acv_pos`
+                        : await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(updated_at)),0) t FROM acv_pos WHERE owner_id = ${me.id}`;
+      const [k] = await sql`SELECT coalesce(extract(epoch from max(updated_at)),0) t FROM acv_kv WHERE key IN ('budgets','recv','rules','pwreq',${'dismiss:' + me.id},${'cur:' + me.id})`;
+      const [u] = staff ? await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(last_login)),0) t FROM acv_users` : [{ n: 0, t: '' }];
+      res.setHeader('Cache-Control', 'no-store');
+      return send(res, 200, { v: [p.n, p.t, k.t, u.n, u.t].join('|') });
+    }
     if (req.method === 'GET') return send(res, 200, await loadState(me));
     if (req.method !== 'POST') throw err(405, 'Use GET or POST');
     const b = await readBody(req);

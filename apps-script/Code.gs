@@ -9,6 +9,7 @@
  * CL Confidence, CL EV, Comp). Formula columns are never touched.
  * bucket ('500' | '100' | '1') sends new rows to that block: $500+ → E/F, $100–$499 → AA/AB, $1–$99 → AW/AX.
  * Every write ADDS new rows right after the last filled row of that block (fast: 1–2 narrow reads, one write per column group).
+ * action 'opslink' puts the PO's sheet link (named after the file) in the Order List's Sheet column (H).
  * action 'opsdate' writes Date Rcv'd (L) / Date Proc (M) on the Operations Order List row whose column B is the PO number.
  * action 'log' adds a row (time, PO, event, who) to an "ACV Log" tab — step changes and packages received.
  * The browser can call this directly with a 30-minute signed pass from the site (sig/exp), so the secret never leaves Vercel.
@@ -23,6 +24,7 @@ function doPost(e) {
     var sh = ss.getSheets().filter(function (s) { return String(s.getSheetId()) === String(body.gid); })[0] || ss.getSheets()[0];
     if (body.action === 'values') return out_({ values: values_(sh), tab: sh.getName() });
     if (body.action === 'log') return out_(log_(ss, body.row || {}));
+    if (body.action === 'opslink') { var lk2 = LockService.getScriptLock(); lk2.waitLock(20000); try { return out_(opslink_(sh, body)); } finally { lk2.releaseLock(); } }
     if (body.action === 'opsdate') { var lk = LockService.getScriptLock(); lk.waitLock(20000); try { return out_(opsdate_(sh, body)); } finally { lk.releaseLock(); } }
     // the same write id is only applied once (safe to retry)
     var cache = CacheService.getScriptCache(), wid = body.wid ? 'w:' + String(body.wid).slice(0, 80) : '';
@@ -112,6 +114,27 @@ function opsdate_(sh, b) {
   if (cell.getDisplayValue() !== '' && !b.overwrite) return { ok: true, skipped: true, row: row, col: col, value: cell.getDisplayValue(), tab: sh.getName() };
   var d = b.date || {}; cell.setValue(new Date(Number(d.y), Number(d.m) - 1, Number(d.d))).setNumberFormat('m/d/yy');
   return { ok: true, row: row, col: col, value: cell.getDisplayValue(), tab: sh.getName() };
+}
+
+// Operations Order List: put the PO's own Google Sheet in the "Sheet" column (H) as a link named after that file.
+function opslink_(sh, b) {
+  var po = String(b.po || '').replace(/\D/g, ''), url = String(b.url || '');
+  var id = (url.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/) || [])[1];
+  if (!po || !id) return { error: 'Need a PO number and a Google Sheet link' };
+  var lastRow = sh.getLastRow(), lastCol = Math.min(sh.getLastColumn(), 80);
+  var head = sh.getRange(1, 1, Math.min(5, lastRow), lastCol).getDisplayValues(), col = -1;
+  for (var r = 0; r < head.length && col < 0; r++) for (var c = 0; c < head[r].length; c++) if (/^sheet$/i.test(String(head[r][c]).trim())) { col = c + 1; break; }
+  if (col < 0) col = 8;                                          // H
+  var nums = sh.getRange(1, Number(b.poCol) || 2, lastRow, 1).getValues(), row = -1;
+  for (var i = 0; i < nums.length; i++) if (String(nums[i][0]).trim() === po) { row = i + 1; break; }
+  if (row < 0) return { error: 'PO ' + po + ' is not in column B of ' + sh.getName() };
+  var cell = sh.getRange(row, col), now = cell.getRichTextValue(), had = now && now.getLinkUrl() || '';
+  if (cell.getDisplayValue() !== '' && !b.overwrite && had.indexOf(id) < 0) return { ok: true, skipped: true, value: cell.getDisplayValue(), tab: sh.getName() };
+  var title = String(b.title || '');
+  try { title = SpreadsheetApp.openById(id).getName(); } catch (e) {}
+  if (!title) title = 'PO ' + po;
+  cell.setRichTextValue(SpreadsheetApp.newRichTextValue().setText(title).setLinkUrl(url).build());
+  return { ok: true, row: row, col: col, value: title, tab: sh.getName() };
 }
 
 // One row per event (step changes, packages received) on an "ACV Log" tab, created on first use.
