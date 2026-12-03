@@ -59,8 +59,11 @@ async function savePO(me, po) {
   if (cur && cur.data.compsLocked && (po.compsLocked !== false || me.role === 'vendor') && Array.isArray(cur.data.cards) && Array.isArray(po.cards)) {
     // comps are locked after Buying completes the PO: keep the locked comp on every card
     const lockC = Object.fromEntries(cur.data.cards.map(c => [String(c.cert), c.comp]));
-    po = { ...po, compsLocked: true, lockedAt: cur.data.lockedAt, lockedBy: cur.data.lockedBy, cards: po.cards.map(c => (String(c.cert) in lockC ? { ...c, comp: lockC[String(c.cert)] } : c)) };
+    const lc = cur.data.lockedCost != null ? cur.data.lockedCost : (cur.data.sheetCost != null ? cur.data.sheetCost : po.lockedCost);
+    po = { ...po, compsLocked: true, lockedAt: cur.data.lockedAt, lockedBy: cur.data.lockedBy, lockedCost: lc, sheetCost: lc != null ? lc : po.sheetCost, cards: po.cards.map(c => (String(c.cert) in lockC ? { ...c, comp: lockC[String(c.cert)] } : c)) };
   }
+  // a copy that never read the sheet must not blank the purchase cost
+  if (cur && po.sheetCost == null && cur.data.sheetCost != null) po = { ...po, sheetCost: cur.data.sheetCost };
   if (cur && (Number(cur.data._metaAt) || 0) > (Number(po._metaAt) || 0)) {
     po = { ...po, name: cur.data.name, _name: cur.data._name, _sheet: cur.data._sheet, _metaAt: cur.data._metaAt };
   }

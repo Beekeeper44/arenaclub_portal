@@ -10,6 +10,7 @@
  * bucket ('500' | '100' | '1') sends new rows to that block: $500+ → E/F, $100–$499 → AA/AB, $1–$99 → AW/AX.
  * Every write ADDS new rows right after the last filled row of that block (fast: 1–2 narrow reads, one write per column group).
  * action 'opscost' fills the Order List's Cost column (E) with the PO's purchase cost.
+ * action 'opsaccept' does opslink + opscost in one call (used when Buying accepts).
  * action 'opslink' puts the PO's sheet link (named after the file) in the Order List's Sheet column (H).
  * action 'opsdate' writes Date Rcv'd (L) / Date Proc (M) on the Operations Order List row whose column B is the PO number.
  * action 'log' adds a row (time, PO, event, who) to an "ACV Log" tab — step changes and packages received.
@@ -26,8 +27,10 @@ function doPost(e) {
     if (body.action === 'values') return out_({ values: values_(sh), tab: sh.getName() });
     if (body.action === 'log') return out_(log_(ss, body.row || {}));
     if (body.action === 'opslink') { var lk2 = LockService.getScriptLock(); lk2.waitLock(20000); try { return out_(opslink_(sh, body)); } finally { lk2.releaseLock(); } }
+    if (body.action === 'opsaccept') { var lk4 = LockService.getScriptLock(); lk4.waitLock(20000); try { return out_(opsaccept_(sh, body)); } finally { lk4.releaseLock(); } }
     if (body.action === 'opscost') { var lk3 = LockService.getScriptLock(); lk3.waitLock(20000); try { return out_(opscost_(sh, body)); } finally { lk3.releaseLock(); } }
     if (body.action === 'opsdate') { var lk = LockService.getScriptLock(); lk.waitLock(20000); try { return out_(opsdate_(sh, body)); } finally { lk.releaseLock(); } }
+    if (body.action) return out_({ error: 'unknown action ' + body.action });
     // the same write id is only applied once (safe to retry)
     var cache = CacheService.getScriptCache(), wid = body.wid ? 'w:' + String(body.wid).slice(0, 80) : '';
     if (wid) { var seen = cache.get(wid); if (seen) return out_(JSON.parse(seen)); }
@@ -130,18 +133,35 @@ function opslink_(sh, b) {
   var head = sh.getRange(1, 1, Math.min(5, lastRow), lastCol).getDisplayValues(), col = -1;
   for (var r = 0; r < head.length && col < 0; r++) for (var c = 0; c < head[r].length; c++) if (/^sheet$/i.test(String(head[r][c]).trim())) { col = c + 1; break; }
   if (col < 0) col = 8;                                          // H
-  var nums = sh.getRange(1, Number(b.poCol) || 2, lastRow, 1).getValues(), row = -1;
-  for (var i = 0; i < nums.length; i++) if (String(nums[i][0]).trim() === po) { row = i + 1; break; }
+  var row = b._row || poRow_(sh, po, b.poCol, lastRow);
   if (row < 0) return { error: 'PO ' + po + ' is not in column B of ' + sh.getName() };
   var cell = sh.getRange(row, col), now = cell.getRichTextValue(), had = now && now.getLinkUrl() || '';
   if (cell.getDisplayValue() !== '' && !b.overwrite && had.indexOf(id) < 0) return { ok: true, skipped: true, value: cell.getDisplayValue(), tab: sh.getName() };
   var title = String(b.title || '');
+  // A file smart chip (green Sheets icon + file name), like the rows typed by hand. Falls back to a plain link.
+  // (The chip shows the file name itself, so the PO sheet is only opened for its name when the chip can't be made.)
+  if (chip_(sh, row, col, url)) return { ok: true, chip: true, row: row, col: col, value: title || ('PO ' + po), tab: sh.getName() };
   try { title = SpreadsheetApp.openById(id).getName(); } catch (e) {}
   if (!title) title = 'PO ' + po;
-  // A file smart chip (green Sheets icon + file name), like the rows typed by hand. Falls back to a plain link.
-  if (chip_(sh, row, col, url)) return { ok: true, chip: true, row: row, col: col, value: title, tab: sh.getName() };
   cell.setRichTextValue(SpreadsheetApp.newRichTextValue().setText(title).setLinkUrl(url).build());
   return { ok: true, chip: false, row: row, col: col, value: title, tab: sh.getName() };
+}
+
+function poRow_(sh, po, poCol, lastRow) {
+  var nums = sh.getRange(1, Number(poCol) || 2, lastRow || sh.getLastRow(), 1).getValues();
+  for (var i = 0; i < nums.length; i++) if (String(nums[i][0]).trim() === po) return i + 1;
+  return -1;
+}
+
+// Buying accepted: the sheet link (H) and the purchase cost (E) in one call, one lookup of the PO row.
+function opsaccept_(sh, b) {
+  var po = String(b.po || '').replace(/\D/g, '');
+  if (!po) return { error: 'Need a PO number' };
+  var row = poRow_(sh, po, b.poCol);
+  if (row < 0) return { error: 'PO ' + po + ' is not in column B of ' + sh.getName() };
+  var o = { _row: row }; for (var k in b) o[k] = b[k]; o._row = row;
+  var link = b.url ? opslink_(sh, o) : null, cost = (b.cost != null && Number(b.cost) > 0) ? opscost_(sh, o) : null;
+  return { ok: true, row: row, link: link, cost: cost, tab: sh.getName() };
 }
 
 // Writes a Drive file chip into one cell through the Sheets API (chipRuns + richLinkProperties).
@@ -168,8 +188,7 @@ function opscost_(sh, b) {
   var head = sh.getRange(1, 1, Math.min(5, lastRow), lastCol).getDisplayValues(), col = -1;
   for (var r = 0; r < head.length && col < 0; r++) for (var c = 0; c < head[r].length; c++) if (/^cost$/i.test(String(head[r][c]).trim())) { col = c + 1; break; }
   if (col < 0) col = 5;                                          // E
-  var nums = sh.getRange(1, Number(b.poCol) || 2, lastRow, 1).getValues(), row = -1;
-  for (var i = 0; i < nums.length; i++) if (String(nums[i][0]).trim() === po) { row = i + 1; break; }
+  var row = b._row || poRow_(sh, po, b.poCol, lastRow);
   if (row < 0) return { error: 'PO ' + po + ' is not in column B of ' + sh.getName() };
   var cell = sh.getRange(row, col), mine = /AC Vendors/.test(cell.getNote() || '');
   if (cell.getDisplayValue() !== '' && !mine && !b.overwrite) return { ok: true, skipped: true, value: cell.getDisplayValue(), tab: sh.getName() };

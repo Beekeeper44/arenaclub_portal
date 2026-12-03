@@ -6,6 +6,7 @@
 <title>Arena Club Vendors</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#050b07">
+<script>try{var t=localStorage.getItem("acv_theme")==="light"?"light":"dark";document.documentElement.setAttribute("data-theme",t);if(t==="light")document.querySelector('meta[name="theme-color"]').content="#f3f6f4";}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1025,6 +1026,40 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.flash.go,.shim-bar{animation:none}}
 
+
+/* ---------- light mode (Arena Club green on white) ---------- */
+:root[data-theme="light"]{
+  --bg:#f3f6f4; --panel:#ffffff; --panel-2:#eef3ef; --hover:#e5ece7; --line:#d5dfd8;
+  --text:#0d1a11; --muted:#25352b; --dim:#45574b;
+  --accent:#1c9e06; --accent-ink:#ffffff; --accent-soft:rgba(28,158,6,.11);
+  --warn:#b86e00; --warn-soft:rgba(255,176,32,.16); --bad:#d93036; --bad-soft:rgba(217,48,54,.1);
+  --info:#0b7fc2; --info-soft:rgba(11,127,194,.1); color-scheme:light }
+:root[data-theme="light"] .nav li button[aria-current="page"]{background:#e2efe4;color:#0d1a11}
+:root[data-theme="light"] .sc-empty{background:#eef3ef}
+:root[data-theme="light"] .gchip{background:#e5ece7}
+:root[data-theme="light"] .cmeter .segs i{background:#d5dfd8}
+:root[data-theme="light"] .nt-x,:root[data-theme="light"] .comp-in,:root[data-theme="light"] .vm-in{background:#fff}
+:root[data-theme="light"] .rc-pop{background:#fff;color:#0d1a11;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+:root[data-theme="light"] .demo-side,:root[data-theme="light"] .ds-card,:root[data-theme="light"] .ds-open{background:#fff}
+:root[data-theme="light"] .chip[aria-pressed="true"] .chip-n{background:#e2f5dd}
+:root[data-theme="light"] .avatar,:root[data-theme="light"] .vendor-card button.avatar{background:linear-gradient(135deg,#39FF14,#1c9e06);color:#062000}
+:root[data-theme="light"] .phone-wrap.is-desk,:root[data-theme="light"] .is-desk .device,:root[data-theme="light"] .device iframe{background:#f3f6f4}
+:root[data-theme="light"] .scrim,:root[data-theme="light"] .acct-scrim,:root[data-theme="light"] .ship-m,:root[data-theme="light"] .review,:root[data-theme="light"] .rc-pop-m,:root[data-theme="light"] .ds-sheet{background:rgba(10,20,14,.35)}
+.theme-btn svg{width:20px;height:20px}
+:root[data-theme="light"] .top-logo,:root[data-theme="light"] .brand>img,:root[data-theme="light"] .login-card>img,:root[data-theme="light"] .clv-logo{filter:invert(1) hue-rotate(180deg) saturate(1.4)}
+@media (max-width:900px){
+  :root[data-theme="light"] .top{background:rgba(255,255,255,.84);border-bottom-color:rgba(0,0,0,.07)}
+  :root[data-theme="light"] .top .t-acts .icon-btn svg{stroke:#1b2a20}
+  :root[data-theme="light"] .tabbar .tb-pill{background:rgba(255,255,255,.92);border-color:rgba(0,0,0,.08);box-shadow:0 10px 28px rgba(20,40,25,.16)}
+  :root[data-theme="light"] .tabbar .tb-pill button{color:#45574b}
+  :root[data-theme="light"] .tabbar .tb-pill [aria-current="page"]{background:rgba(28,158,6,.12);color:#148000}
+  :root[data-theme="light"] .ptr{background:#fff;border-color:rgba(0,0,0,.1)}
+  .top #themeBtn{grid-column:1;grid-row:1;justify-self:start;margin-left:46px;width:38px;height:38px;border-radius:12px;background:transparent;border:0}
+  .top #themeBtn svg{width:21px;height:21px;stroke:#e8f2ea}
+  :root[data-theme="light"] .top #themeBtn svg{stroke:#1b2a20}
+  body.vendor-ui .top #themeBtn{display:none}
+}
+.tabbar .tb-pill .th-ico{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* ---- phone app chrome: glass top bar (avatar · logo · actions) and a floating pill tab bar, dark mode ---- */
 @media (max-width:900px){
   .top{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:rgba(8,12,9,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px;position:relative;z-index:96}
@@ -1119,6 +1154,7 @@ body.clv-mode .camwrap .sheet{display:none}
       <div class="view-tog phone-btn" id="phoneBtn" role="group" aria-label="View"><button data-view="desktop" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Desktop</span></button><button data-view="mobile" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span>Mobile</span></button></div>
       <div class="t-acts"><button class="icon-btn" aria-label="Notifications" id="bell"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span></button><button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
       <button class="avatar" id="topAv" aria-label="My account">NW</button>
+      <button class="icon-btn theme-btn" id="themeBtn" aria-label="Switch to light mode" title="Light / dark mode"></button>
     </header>
     <main id="view"></main>
     <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
@@ -1350,12 +1386,21 @@ function drawNav(){
    `<li><button data-go="${n.k}" title="${n.l}" ${route===n.k||(route==='po'&&n.k==='history')||((route==='coll'||route==='card')&&n.k==='collection')?'aria-current="page"':''}>${CLIP[n.k]}<span>${n.l}</span>${n.k==='notifications'&&unread?`<span class="count">${unread}</span>`:''}</button></li>`).join('');
 }
 let signed=false;
-function drawTabs(){
+// Light / dark mode, per device. Vendors switch it from the tab bar (bottom right); Arena Club from the top bar, next to the avatar.
+let THEME='dark'; try{ THEME=localStorage.getItem('acv_theme')==='light'?'light':'dark'; }catch(e){}
+const themeIco=c=>THEME==='dark'?`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>`:`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>`;
+function applyTheme(){ document.documentElement.setAttribute('data-theme',THEME); const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=THEME==='light'?'#f3f6f4':'#050b07';
+  const b=document.getElementById('themeBtn'); if(b){ b.innerHTML=themeIco(''); b.setAttribute('aria-label',THEME==='dark'?'Switch to light mode':'Switch to dark mode'); }
+  document.body.classList.toggle('vendor-ui',!!(signed&&me&&!isAdmin())); const tb=document.getElementById('themeBtn'); if(tb) tb.style.display=signed?'':'none'; }
+function toggleTheme(){ THEME=THEME==='dark'?'light':'dark'; try{ localStorage.setItem('acv_theme',THEME); }catch(e){} applyTheme(); drawTabs(); }
+function drawTabs(){ try{ applyTheme(); }catch(e){}
   const T=[['home','Home'],['scan','Scan'],['collection','Collections'],['history','History']];
   const CLV_TAB=signed&&isAdmin();
   $('#tabbar').innerHTML='<div class="tb-pill">'+T.map(([k,l])=>`<button data-go="${k}" ${signed&&(route===k||(route==='po'&&k==='history'))?'aria-current="page"':''}>${CLIP[k]}<span>${l}</span></button>`).join('')+
     (CLV_TAB?`<button data-go="clvalue" ${route==='clvalue'?'aria-current="page"':''}>${CLIP.clvalue}<span>CLV</span></button></div>`:
-    `<button id="authTab" ${signed?'':'aria-current="page"'}>${signed?CLIP.logout:CLIP.login}<span>${signed?'Log Out':'Log In'}</span></button></div>`);
+    signed?`<button id="themeTab" aria-label="${THEME==='dark'?'Switch to light mode':'Switch to dark mode'}">${themeIco('th-ico')}<span>${THEME==='dark'?'Light':'Dark'}</span></button></div>`:
+    `<button id="authTab" aria-current="page">${CLIP.login}<span>Log In</span></button></div>`);
+  { const tt=$('#themeTab'); if(tt) tt.onclick=toggleTheme; }
   { const at=$('#authTab'); if(at) at.onclick=()=>{ if(signed) signOut(); else $('#em').focus(); }; }
 }
 let NAV_BACK=false, NAV_LASTP=null;
@@ -1391,7 +1436,7 @@ try{ const pref=localStorage.getItem('acv_nav'); if(pref==='closed'||(!pref&&inn
 function syncToggle(){ const c=appEl.classList.contains('collapsed'), t=$('#navToggle'); t.setAttribute('aria-expanded',String(!c)); t.setAttribute('aria-label',c?'Expand sidebar':'Collapse sidebar'); t.title=c?'Expand':'Collapse'; }
 $('#navToggle').onclick=()=>{ appEl.classList.toggle('collapsed'); try{localStorage.setItem('acv_nav',appEl.classList.contains('collapsed')?'closed':'open');}catch(e){} syncToggle(); };
 syncToggle();
-$('#bell').onclick=()=>go('notifications');
+$('#bell').onclick=()=>go('notifications'); $('#themeBtn').onclick=toggleTheme;
 
 function toast(m,ms,kind){const t=$('#toast');t.textContent=m;t.classList.toggle('err',kind==='err');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms||2400);}
 
@@ -1448,12 +1493,14 @@ const DEMO_SHEET_ROWS=[
  {cert:'147883595',grader:'psa',desc:'2024 Pokemon SV Indonesian Pikachu’s Indonesia Journey #101 Pikachu Wearing a Batik Shirt psa 10',lastSale:'11/30/2026',confidence:5,clEv:140,comp:150},
  {cert:'172225143',grader:'psa',desc:'2007 Pokemon D&P Mysterious Treasures Burger King Collection #94 Pikachu Reverse Foil psa 6',lastSale:'11/14/2026',confidence:4,clEv:265,comp:255}];
 const DEMO_SHEET_COST=1305, SHEET_COST={}, costAsked={};
-function poPurchase(p){ const v=SHEET_COST[p.id]??p.sheetCost; if(v!=null) return v; if(p.id===DEMO_ID) return DEMO_SHEET_COST; return cost(p); }
-function costChip(p){ if(!PO_SHEETS[p.id]) return ''; let v=SHEET_COST[p.id]??p.sheetCost; if(v==null&&!API_MODE&&p.id===DEMO_ID) v=DEMO_SHEET_COST;
+// Once Buying accepts and locks the comps, the purchase cost is frozen at that number: later sheet reads, edits or another device can't zero it.
+const lockedCost=p=>p&&p.compsLocked&&p.lockedCost!=null&&+p.lockedCost>0?+p.lockedCost:null;
+function poPurchase(p){ const v=lockedCost(p)??SHEET_COST[p.id]??p.sheetCost; if(v!=null) return v; if(p.id===DEMO_ID) return DEMO_SHEET_COST; return cost(p); }
+function costChip(p){ if(!PO_SHEETS[p.id]&&lockedCost(p)==null) return ''; let v=lockedCost(p)??SHEET_COST[p.id]??p.sheetCost; if(v==null&&!API_MODE&&p.id===DEMO_ID) v=DEMO_SHEET_COST;
   if(v==null&&API_MODE&&!costAsked[p.id]){ costAsked[p.id]=1; api('/api/sheet?url='+encodeURIComponent(PO_SHEETS[p.id])).then(j=>{ if(j.purchaseCost!=null){ SHEET_COST[p.id]=j.purchaseCost; const el=document.querySelector('[data-pcost="'+p.id+'"] b'); if(el) el.textContent=money(j.purchaseCost); } }).catch(()=>{}); }
-  return `<span class="pc-chip" data-pcost="${p.id}" title="Purchase cost from the sheet (CC18)">Purchase cost <b>${v!=null?money(v):'…'}</b></span>`; }
+  return `<span class="pc-chip" data-pcost="${p.id}" title="${lockedCost(p)!=null?'Locked when Buying accepted':'Purchase cost from the sheet (CC18)'}">${lockedCost(p)!=null?'🔒 ':''}Purchase cost <b>${v!=null?money(v):'…'}</b></span>`; }
 function applySheetRows(p,rows){ let n=0; const by=Object.fromEntries(rows.map(r=>[String(r.cert).replace(/\D/g,''),r]));
-  p.cards.forEach(c=>{ const r=by[String(c.cert).replace(/\D/g,'')]; if(!r) return; const v=r.comp??r.acComp; if(v!=null){ c.comp=v; n++; } if(r.clEv!=null) c.cl=r.clEv; if(r.confidence!=null) c.conf=r.confidence;
+  p.cards.forEach(c=>{ const r=by[String(c.cert).replace(/\D/g,'')]; if(!r) return; const v=r.comp??r.acComp; if(v!=null&&!p.compsLocked){ c.comp=v; n++; } if(r.clEv!=null) c.cl=r.clEv; if(r.confidence!=null) c.conf=r.confidence;
     if(r.lastSale){ const m=String(r.lastSale).match(/(\d+)\/(\d+)\/(\d{4})/); if(m){ const d=`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`; c.lastSale={date:d,days:Math.max(0,Math.round((Date.parse('2026-12-02')-Date.parse(d))/864e5))}; } } });
   return n; }
 // Pull comps (and purchase cost) for one PO from its Google Sheet into the app.
@@ -1461,7 +1508,7 @@ function pullSheet(p,btn,auto){ const u=PO_SHEETS[p.id];
   if(!API_MODE){ const n=applySheetRows(p,DEMO_SHEET_ROWS); if(p.id===DEMO_ID||n) SHEET_COST[p.id]=p.sheetCost=DEMO_SHEET_COST; persist(false,p); render(); toast((auto?'Finalize · ':'')+(n?`Pulled ${n} comp${n===1?'':'s'} from the sheet · purchase cost ${money(DEMO_SHEET_COST)}`:'No matching certs on the demo sheet')); return Promise.resolve(n); }
   if(!u){ if(!auto) toast('Link a Google Sheet to this PO first'); return Promise.resolve(0); }
   if(btn) btn.disabled=true; toast(auto?'Finalize · pulling comps from the sheet…':'Reading the sheet…',20000);
-  return api('/api/sheet?url='+encodeURIComponent(u)).then(j=>{ const q=POS.find(x=>x.id===p.id)||p; const n=applySheetRows(q,j.rows||[]); if(j.purchaseCost!=null) SHEET_COST[q.id]=q.sheetCost=j.purchaseCost;
+  return api('/api/sheet?url='+encodeURIComponent(u)).then(j=>{ const q=POS.find(x=>x.id===p.id)||p; const n=applySheetRows(q,j.rows||[]); if(lockedCost(q)!=null) SHEET_COST[q.id]=q.sheetCost=lockedCost(q); else if(j.purchaseCost!=null) SHEET_COST[q.id]=q.sheetCost=j.purchaseCost;
     persist(false,q); render(); toast((auto?'Finalize · ':'')+(n?`Pulled ${n} comp${n===1?'':'s'} from the sheet`:`No comps filled in on the sheet yet (${j.count} cert${j.count===1?'':'s'} found)`)); return n; })
     .catch(x=>{ toast((auto?'Sent to Finalize, but comps were not pulled: ':'')+x.message,9000,'err'); return 0; }).finally(()=>{ if(btn) btn.disabled=false; }); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-pullsheet]'); if(!b) return; e.preventDefault(); const p=POS.find(x=>x.id===b.dataset.pullsheet); if(p) pullSheet(p,b); });
@@ -1477,7 +1524,7 @@ function poTable(list,cols){
   if(!list.length) return '<div class="empty">No purchase orders match this view.</div>';
   if(!cols) return `<div class="col-list">${list.map(poRow).join('')}</div>`;
   return `<div class="tbl-wrap"><table><thead><tr><th>PO</th><th>Type</th><th class="num">Cards</th><th class="num">Purchase cost</th><th class="num">CL value</th><th>Status</th><th>Updated</th></tr></thead><tbody>${
-   list.map(p=>`<tr class="click" data-go="po" data-p="${p.id}"><td><span class="po-id">${esc(poName(p)||p.id)}</span><span class="sub">${p.created}</span></td><td>${p.type}</td><td class="num">${p.cards.length}</td><td class="num">${money(cost(p))}</td><td class="num">${ev(p)?money(ev(p)):'<span style="color:var(--dim)">Pending</span>'}</td><td>${pill(p.status)}</td><td>${p.updated}</td></tr>`).join('')
+   list.map(p=>`<tr class="click" data-go="po" data-p="${p.id}"><td><span class="po-id">${esc(poName(p)||p.id)}</span><span class="sub">${p.created}</span></td><td>${p.type}</td><td class="num">${p.cards.length}</td><td class="num">${money(poPurchase(p))}</td><td class="num">${ev(p)?money(ev(p)):'<span style="color:var(--dim)">Pending</span>'}</td><td>${pill(p.status)}</td><td>${p.updated}</td></tr>`).join('')
   }</tbody></table></div>`;
 }
 
@@ -1774,7 +1821,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest('[data-approve]'
   if(a) p.status='reviewed'; else if(b){ p.status='draft'; p.sentBack=(p.sentBack||0)+1; } else p.status='arrived';
   p.updated='Dec 01'; persist(false,p); render(); toast(`${collLabel(p)} ${a?'marked Reviewed · vendor notified to finalize':b?'sent back · vendor notified':'received · vendor notified'}`); },true);
 function bindPO(){
-  const p=POS.find(x=>x.id===param); if(!p) return; warmSheet(p);
+  const p=POS.find(x=>x.id===param); if(!p) return; warmSheet(p); if(normSt(p.status)==='signoff') warmOps();
   $('#renBtn').onclick=()=>{
     const row=$('#poTitle').parentElement, cur=poName(p);
     row.innerHTML=`<input class="inp ren-in" id="renIn" value="${esc(cur)}" placeholder="Collection name" maxlength="60" aria-label="Collection name"><button class="btn sm" id="renSave" data-fast>Save</button>`;
@@ -1799,6 +1846,8 @@ function copyCollection(p,cards,label,bucket){ cards=cards||p.cards; copyBucket=
 const SHEET_TOK={};
 function sheetPass(u){ const t=SHEET_TOK[u]; if(t&&t.exp-Date.now()>120000) return Promise.resolve(t);
   return api('/api/sheet-write?token=1&url='+encodeURIComponent(u)).then(j=>(SHEET_TOK[u]=j)); }
+// Wake the Order List's Apps Script while a PO waits on Accept, so the write after the click doesn't pay the cold start.
+let opsWarmAt=0; function warmOps(){ if(!API_MODE||!isAdmin()||Date.now()-opsWarmAt<240000) return; opsWarmAt=Date.now(); sheetPass(OPS_SHEET).then(t=>fetch(t.exec,{method:'GET',cache:'no-store'}).catch(()=>{})).catch(()=>{}); }
 function warmSheet(p){ const u=p&&PO_SHEETS[p.id]; if(API_MODE&&u) sheetPass(u).then(t=>fetch(t.exec,{method:'GET',cache:'no-store'}).catch(()=>{})).catch(()=>{}); }
 async function sheetDirect(u,body){ const t=await sheetPass(u); const r=await fetch(t.exec,{method:'POST',body:JSON.stringify({...body,sheetId:t.sheetId,gid:t.gid,exp:t.exp,sig:t.sig})}); const j=await r.json(); if(j.error) throw Object.assign(new Error(j.error),{script:true}); return j; }
 function writeSheet(p,cards,n,bucket){ const u=PO_SHEETS[p.id]; if(!u){ toast('Link a Google Sheet to this PO first'); return Promise.resolve(); }
@@ -2182,7 +2231,7 @@ function notifications(){
   `<div class="box"><div class="box-h"><h3>${un?un+' unread':'All caught up'}</h3><div class="sp"></div>${un?'<button class="link" id="markAll">Mark all as read</button>':''}${list.some(n=>readSet.has(n.id)&&!mustAct(n))?'<button class="link nt-clear" id="clearRead">Clear read</button>':''}</div>
   ${list.length?`<div class="nt-list">${list.map(noteHTML).join('')}</div>`:'<div class="empty">No notifications yet.</div>'}</div>`;
 }
-function bindNotifications(){
+function bindNotifications(){ if(POS.some(x=>normSt(x.status)==='signoff')) warmOps();
   const m=$('#markAll'); if(m) m.onclick=()=>{ notes().forEach(n=>readSet.add(n.id)); saveRead(); render(); };
   const cr=$('#clearRead'); if(cr) cr.onclick=()=>{ let k=0; notes().forEach(n=>{ if(readSet.has(n.id)&&!mustAct(n)){ DISMISSED.add(n.id); k++; } }); saveDismissed(); render(); toast(`Cleared ${k} notification${k===1?'':'s'}`); };
   document.querySelectorAll('[data-ndel]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const el=b.closest('.nt'); el.classList.add('gone'); setTimeout(()=>{ dismissNote(b.dataset.ndel); render(); },180); });
@@ -2293,9 +2342,19 @@ function opsLink(p,quiet){ const n=opsNo(p), link=PO_SHEETS[p.id]; if(!API_MODE|
   const ok=j=>{ if(quiet) return; if(j&&j.skipped) toast(`Order List PO ${n}: Sheet column already has “${j.value}” — left it`); else toast(`Order List PO ${n}: ${j&&j.chip?'sheet chip added':'sheet linked (plain link)'} · ${j&&j.value||''}`); };
   sheetDirect(OPS_SHEET,{action:'opslink',po:n,url:link,title:collLabel(p)}).then(ok).catch(e=>{ if(e.script&&!/not allowed|unknown action/i.test(e.message)){ if(!quiet) toast('Order List: '+e.message,9000,'err'); return; }
     return api('/api/sheet-write',{body:{url:OPS_SHEET,action:'opslink',po:n,link,title:collLabel(p)}}).then(ok).catch(x=>{ if(!quiet) toast('Order List: '+x.message,9000,'err'); }); }); }
+// Accept: sheet link (H) + cost (E) in one Apps Script call. An older script without 'opsaccept' gets the two separate calls, side by side.
+function opsAccept(p,v){ const n=opsNo(p), link=PO_SHEETS[p.id]; if(!API_MODE||!n) return Promise.resolve();
+  v=v??lockedCost(p)??SHEET_COST[p.id]??p.sheetCost; const body={action:'opsaccept',po:n,url:link||'',title:collLabel(p),cost:v!=null&&+v>0?+v:null};
+  const old=()=>{ if(link) opsLink(p); if(body.cost!=null) opsCost(p); };
+  const ok=j=>{ if(!j||!('link' in j||'cost' in j)) return old(); const L=j.link||{}, C=j.cost||{}, bits=[];
+    if(L.error||C.error) toast('Order List: '+(L.error||C.error),9000,'err');
+    if(L.ok) bits.push(L.skipped?`Sheet already “${L.value}”`:L.chip?'sheet chip added':'sheet linked'); if(C.ok) bits.push(C.skipped?`Cost already ${C.value} — left it`:`Cost ${C.value||money(body.cost)}`);
+    if(bits.length) toast(`Order List PO ${n}: ${bits.join(' · ')}`); };
+  return sheetDirect(OPS_SHEET,body).then(ok).catch(e=>{ if(e.script) return old();
+    return api('/api/sheet-write',{body:{url:OPS_SHEET,action:'opsaccept',po:n,link:body.url,title:body.title,cost:body.cost}}).then(ok).catch(x=>{ if(/unknown action|400/i.test(x.message)) return old(); toast('Order List: '+x.message,9000,'err'); }); }); }
 // Order List column E: the PO's purchase cost (from its own sheet's "SUM of Purchase Cost").
-function opsCost(p,quiet){ const n=opsNo(p), v=SHEET_COST[p.id]??p.sheetCost; if(!API_MODE||!n) return;
-  if(v==null){ if(!quiet) toast('No purchase cost yet · pull comps from the PO sheet first',7000,'err'); return; }
+function opsCost(p,quiet){ const n=opsNo(p), v=lockedCost(p)??SHEET_COST[p.id]??p.sheetCost; if(!API_MODE||!n) return;
+  if(v==null||!(+v>0)){ if(!quiet) toast('No purchase cost yet · pull comps from the PO sheet first',7000,'err'); return; }
   const ok=j=>{ if(quiet&&!(j&&j.skipped)) return; toast(j&&j.skipped?`Order List PO ${n}: Cost already ${j.value} — left it`:`Order List PO ${n}: Cost ${j&&j.value||money(v)}`); };
   const body={action:'opscost',po:n,cost:+v};
   sheetDirect(OPS_SHEET,body).then(ok).catch(e=>{ if(e.script&&!/not allowed|unknown action/i.test(e.message)){ toast('Order List: '+e.message,9000,'err'); return; } return api('/api/sheet-write',{body:{url:OPS_SHEET,...body}}).then(ok).catch(x=>toast('Order List: '+x.message,9000,'err')); }); }
@@ -2320,9 +2379,13 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-flow]'); 
   toast(`${collLabel(p)} · ${STATUS[to].l} · ${isAdmin()?vco(p):'Arena Club'} notified`);
   if(to==='finalize'&&isAdmin()) setTimeout(()=>pullSheet(p,null,true),400);
   if(to==='approved'&&isAdmin()){ // Accept: final comps from the sheet, then lock them
-    const lock=()=>{ const q=POS.find(x=>x.id===p.id)||p; q.compsLocked=true; q.lockedAt=Date.now(); q.lockedBy=me?(me.name||me.email):''; persist(false,q); render(); toast(`${collLabel(q)} · accepted · comps locked · ${vco(q)} asked for shipping`); setTimeout(()=>opsLink(q),2500); setTimeout(()=>opsCost(q),4500); };
-    setTimeout(()=>{ const r=pullSheet(p,null,true); (r&&r.then?r:Promise.resolve()).then(lock,lock); },300); }
-  if(to==='inprogress'&&p.compsLocked){ p.compsLocked=false; persist(false,p); } },true);
+    // Write the Order List right away when the cost is already known from Finalize (no waiting on the sheet read);
+    // otherwise as soon as the read comes back. Only a changed cost gets a second write.
+    try{ if(API_MODE) sheetPass(OPS_SHEET).catch(()=>{}); }catch(e){}
+    const v0=SHEET_COST[p.id]??p.sheetCost, early=API_MODE&&opsNo(p)&&v0!=null&&+v0>0; if(early) opsAccept(p,+v0);
+    const lock=()=>{ const q=POS.find(x=>x.id===p.id)||p; q.compsLocked=true; q.lockedAt=Date.now(); { const lc=SHEET_COST[q.id]??q.sheetCost??(cost(q)||null); if(lc!=null&&+lc>0){ q.lockedCost=+lc; SHEET_COST[q.id]=q.sheetCost=+lc; } } q.lockedBy=me?(me.name||me.email):''; persist(false,q); render(); toast(`${collLabel(q)} · accepted · comps locked · ${vco(q)} asked for shipping`); if(!early) opsAccept(q); else if(lockedCost(q)!=null&&lockedCost(q)!==+v0) opsCost(q,true); };
+    const r=pullSheet(p,null,true); (r&&r.then?r:Promise.resolve()).then(lock,lock); }
+  if(to==='inprogress'&&p.compsLocked){ p.compsLocked=false; delete p.lockedCost; persist(false,p); } },true);
 /* ---------- shared data: vendor and admin see the same collections (artifact db) ---------- */
 let DB=null, dbIds=new Set(), dbLast={};
 /* ---------- Vercel + Neon backend (used automatically on your Vercel site) ---------- */
@@ -3165,7 +3228,7 @@ function collection(){
 }
 const poCL=(cards)=>sum(cards,c=>+(c.cl??c.ev??0));
 const poCompV=(cards)=>{ const k=cards.filter(c=>c.comp!=null&&c.comp!==''); return k.length?sum(k,c=>+c.comp):null; };
-function poCostKnown(p){ const v=SHEET_COST[p.id]??p.sheetCost; if(v!=null) return v; if(!IS_LIVE&&p.id===DEMO_ID) return DEMO_SHEET_COST; const c=cost(p); return c>0?c:null; }
+function poCostKnown(p){ const v=lockedCost(p)??SHEET_COST[p.id]??p.sheetCost; if(v!=null) return v; if(!IS_LIVE&&p.id===DEMO_ID) return DEMO_SHEET_COST; const c=cost(p); return c>0?c:null; }
 let colVendor='all';
 function colList(){
   const s=colq.toLowerCase(), order=POS.map(p=>p.id);

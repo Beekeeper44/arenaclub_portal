@@ -38,6 +38,10 @@ module.exports = async (req, res) => {
       const j = await callScript(target, JSON.stringify({ secret, sheetId, gid, action: 'opscost', po: String(b.po || '').replace(/\D/g, '').slice(0, 12), cost: Number(b.cost) || 0, overwrite: !!b.overwrite }));
       if (j.error) throw err(400, 'Sheet: ' + j.error); return send(res, 200, j);
     }
+    if (b.action === 'opsaccept') { // Buying accepted: sheet link (H) + purchase cost (E) in one call
+      const j = await callScript(target, JSON.stringify({ secret, sheetId, gid, action: 'opsaccept', po: String(b.po || '').replace(/\D/g, '').slice(0, 12), url: String(b.link || '').slice(0, 500), title: String(b.title || '').slice(0, 200), cost: b.cost == null ? null : Number(b.cost) || 0 }));
+      if (j.error) throw err(400, j.error); return send(res, 200, j);
+    }
     if (b.action === 'opslink') { // Operations Order List: link the PO's own sheet in column H
       const j = await callScript(target, JSON.stringify({ secret, sheetId, gid, action: 'opslink', po: String(b.po || '').replace(/\D/g, '').slice(0, 12), url: String(b.link || '').slice(0, 500), title: String(b.title || '').slice(0, 200), overwrite: !!b.overwrite }));
       if (j.error) throw err(400, 'Sheet: ' + j.error); return send(res, 200, j);
