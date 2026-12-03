@@ -1027,6 +1027,8 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 /* ---- phone app chrome: glass top bar (avatar · logo · actions) and a floating pill tab bar, dark mode ---- */
 @media (max-width:900px){
   .top{display:grid!important;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;background:rgba(8,12,9,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px;position:relative;z-index:96}
+  .top{padding-top:calc(10px + env(safe-area-inset-top,0px))!important;padding-left:max(16px,env(safe-area-inset-left,0px))!important;padding-right:max(16px,env(safe-area-inset-right,0px))!important} /* clear the notch / status bar on the home-screen app */
+  .in-phone .top{padding-top:52px!important}
   .top>.sp,.top>.phone-btn{display:none!important}
   .top #topAv{grid-column:1;grid-row:1;width:38px;height:38px;font-size:13px;box-shadow:0 0 0 2px rgba(57,255,20,.35)}
   .top .top-logo{grid-column:2;grid-row:1;justify-self:center;height:30px}
@@ -1048,6 +1050,13 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
   .ptr.go{background:#39FF14}.ptr.go span{border-color:#05140a;border-right-color:transparent}
   button,a,[data-go],.cl-row,.col-row,.tile{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 }
+
+body.clv-mode .camwrap .sheet{display:none}
+.clv-logo{object-fit:contain;opacity:.7}.tabbar [aria-current="page"] .clv-logo{opacity:1;filter:brightness(0) saturate(100%) invert(72%) sepia(91%) saturate(1500%) hue-rotate(58deg) brightness(110%)}
+.rc-pop.clv{border-color:#39FF14}.rc-pop.clv.dupe{border-color:#FFB020}
+.clv-img{width:86px;height:144px;margin:0 auto 12px;border-radius:10px;overflow:hidden;background:#000;display:grid;place-items:center}.clv-img:empty{display:none}.clv-img img{width:100%;height:100%;object-fit:contain}
+.clv-v{font-size:38px;font-weight:800;color:#39FF14;margin:6px 0 2px;letter-spacing:-.5px}.rc-pop.clv.dupe .clv-v{color:#FFB020;font-size:24px}
+.clv-chip{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;z-index:6;font-size:11.5px;font-weight:800;white-space:nowrap;padding:6px 12px;border-radius:999px;color:#39FF14}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>(function(){ var live=/\.vercel\.app$/.test(location.hostname)||/[?&]cl=1\b/.test(location.search); var base=window.__ZXW_BASE||(live?"/vendor/":"https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/"); var s=document.createElement("script"); s.src=live||window.__ZXW_BASE?base+"zxing-reader.js":base+"iife/reader/index.js"; s.async=true; s.onload=function(){ try{ ZXingWASM.prepareZXingModule({overrides:{locateFile:function(p,pre){ return p.endsWith(".wasm")?(live||window.__ZXW_BASE?base+p:base+"reader/"+p):pre+p; }},fireImmediately:true}); }catch(e){} }; document.head.appendChild(s); })();</script>
@@ -1152,6 +1161,7 @@ const svg = (k,s) => `<svg viewBox="0 0 24 24" fill="none" stroke-width="${s||1.
 
 /* ---------- clip art ---------- */
 const CLIP={
+clvalue:`<img class="clip clv-logo" src="data:image/png;base64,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" alt="">`,
 home:`<svg class="clip" viewBox="0 0 48 48" aria-hidden="true"><polygon points="11,8.5 16.5,8.5 16.5,13.4 11,17.9" fill="#39FF14"/><path d="M5 23.5 24 7.5l19 16" fill="none" stroke="#39FF14" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.5 25.2 24 13.8l13.5 11.4V41a1.6 1.6 0 0 1-1.6 1.6H28.3V33h-8.6v9.6h-7.6a1.6 1.6 0 0 1-1.6-1.6z" fill="#39FF14"/></svg>`,
 scan:`<svg class="clip" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#39FF14" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15v-4.5A4.5 4.5 0 0 1 10.5 6H16"/><path d="M32 6h5.5A4.5 4.5 0 0 1 42 10.5V15"/><path d="M6 33v4.5A4.5 4.5 0 0 0 10.5 42H16"/><path d="M42 33v4.5a4.5 4.5 0 0 1-4.5 4.5H32"/></g><rect x="7" y="12.5" width="34" height="11" rx="5.5" fill="#39FF14" opacity=".08"/><rect x="7" y="15.5" width="34" height="5" rx="2.5" fill="#39FF14" opacity=".18"/><rect x="8" y="17" width="32" height="2.2" rx="1.1" fill="#39FF14"/><rect x="11" y="17.6" width="26" height="1" rx=".5" fill="#eaffe3"/></svg>`,
 collection:`<svg class="clip" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#39FF14" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 25.1 24 30.5l15.5-5.4"/><path d="M8.5 28.2 24 33.6l15.5-5.4"/><path d="M8.5 31.3 24 36.7l15.5-5.4"/><path d="M8.5 34.4 24 39.8l15.5-5.4"/><path d="M8.5 37.5 24 42.9l15.5-5.4"/><path d="M8.5 40.6 24 46.0l15.5-5.4"/></g><path d="M24 16.4 39.5 22 24 27.4 8.5 22z" fill="#39FF14" stroke="#39FF14" stroke-width="1.6" stroke-linejoin="round"/><rect x="14" y="2.5" width="16" height="22" rx="2.4" transform="rotate(-13 22 13.5)" fill="#39FF14" stroke="#050b07" stroke-width="1.8"/></svg>`,
@@ -1336,13 +1346,15 @@ function drawNav(){
 let signed=false;
 function drawTabs(){
   const T=[['home','Home'],['scan','Scan'],['collection','Collections'],['history','History']];
+  const CLV_TAB=signed&&isAdmin();
   $('#tabbar').innerHTML='<div class="tb-pill">'+T.map(([k,l])=>`<button data-go="${k}" ${signed&&(route===k||(route==='po'&&k==='history'))?'aria-current="page"':''}>${CLIP[k]}<span>${l}</span></button>`).join('')+
-    `<button id="authTab" ${signed?'':'aria-current="page"'}>${signed?CLIP.logout:CLIP.login}<span>${signed?'Log Out':'Log In'}</span></button></div>`;
-  $('#authTab').onclick=()=>{ if(signed) signOut(); else $('#em').focus(); };
+    (CLV_TAB?`<button data-go="clvalue" ${route==='clvalue'?'aria-current="page"':''}>${CLIP.clvalue}<span>CLV</span></button></div>`:
+    `<button id="authTab" ${signed?'':'aria-current="page"'}>${signed?CLIP.logout:CLIP.login}<span>${signed?'Log Out':'Log In'}</span></button></div>`);
+  { const at=$('#authTab'); if(at) at.onclick=()=>{ if(signed) signOut(); else $('#em').focus(); }; }
 }
 let NAV_BACK=false, NAV_LASTP=null;
 function pushModal(){ try{ if(signed) window.history.pushState({acv:1,r:route,p:param,modal:1},'',location.href); }catch(e){} }
-function go(r,p){ if(r==='coll'&&p!==param) cBucket='all'; if(reviewing||$('#review').classList.contains('open')) closeReview(); stopCam(); if(ALIAS[r]){hTab=ALIAS[r][1]; r='history';} if(r==='submit'){scanMode='form'; r='scan';} else if(r==='scan'&&route!=='scan') scanMode='camera'; const prev=route; route=r; param=p??null; closeNav(); render(); $('#view').scrollTop=0;
+function go(r,p){ if(r==='coll'&&p!==param) cBucket='all'; if(reviewing||$('#review').classList.contains('open')) closeReview(); stopCam(); if(ALIAS[r]){hTab=ALIAS[r][1]; r='history';} if(r==='submit'){scanMode='form'; r='scan';} else if((r==='scan'||r==='clvalue')&&route!==r) scanMode='camera'; const prev=route; route=r; param=p??null; closeNav(); render(); $('#view').scrollTop=0;
   { const w=$('#view .wrap'); if(w){ w.classList.add(NAV_BACK?'view-back':'view-in'); } }
   if(!NAV_BACK&&signed&&(prev!==r||param!==NAV_LASTP)) try{ window.history.pushState({acv:1,r,p:param},'',r==='home'?location.pathname:'#'+r); }catch(e){}
   NAV_LASTP=param; NAV_BACK=false; }
@@ -1378,16 +1390,16 @@ $('#bell').onclick=()=>go('notifications');
 function toast(m,ms,kind){const t=$('#toast');t.textContent=m;t.classList.toggle('err',kind==='err');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms||2400);}
 
 /* ---------- views ---------- */
-const TITLES={rules:'Rules',users:'Users',vendors:'Vendors',coll:'Collection',card:'Card',current:'Current batch',home:'Home',scan:'Scan',collection:'PO Collections',history:'History',notifications:'Notifications',po:'Purchase order',settings:'Settings'};
+const TITLES={clvalue:'CL Value',rules:'Rules',users:'Users',vendors:'Vendors',coll:'Collection',card:'Card',current:'Current batch',home:'Home',scan:'Scan',collection:'PO Collections',history:'History',notifications:'Notifications',po:'Purchase order',settings:'Settings'};
 function render(){
   if((route==='vendors'&&!canVendors())||(route==='users'&&!canVendors())) route='home';
-  drawNav(); $('#title').textContent=TITLES[route]||'';
+  drawNav(); $('#title').textContent=TITLES[route]||''; document.body.classList.toggle('clv-mode',route==='clvalue');
   const v=$('#view');
-  const full=route==='scan'&&scanMode==='camera'; v.classList.toggle('full',full);
+  const full=(route==='scan'||route==='clvalue')&&scanMode==='camera'; v.classList.toggle('full',full);
   if((route==='vendors'&&!canVendors())||(route==='users'&&!canVendors())) route='home';
-  const html=(({home,scan,collection,coll,history,notifications,vendors,users,rules,card:()=>card(),current,po,settings})[route]||home)();
+  const html=(({home,scan,clvalue:()=>scan(),collection,coll,history,notifications,vendors,users,rules,card:()=>card(),current,po,settings})[route]||home)();
   v.innerHTML=full?html:'<div class="wrap">'+html+'</div>';
-  if(route==='scan') bindScan();
+  if(route==='scan'||route==='clvalue') bindScan();
   if(route==='collection') bindCollection();
   if(route==='history') bindHistory();
   if(route==='notifications') bindNotifications();
@@ -2187,7 +2199,7 @@ function scan(){
     <p class="hint" style="margin:12px 0 0">Have a full list? <button class="link" id="toForm">Enter a card list</button></p>
   </div></div>
   <div class="box"><div class="box-h"><h3>Recent scans</h3><div class="sp"></div><b id="scTotal" style="color:var(--accent)"></b></div><div id="scList"></div><div id="scFoot"></div></div>`;
-  return `<div class="camwrap" id="camwrap">
+  return `<div class="camwrap" id="camwrap">${isCLV()?'<div class="clv-chip glass">CL Value · nothing is saved</div>':''}
     <video id="camV" playsinline muted autoplay></video>
     <img id="freeze" class="freeze" alt="">
     <div class="flash" id="flash"></div>
@@ -2325,7 +2337,7 @@ function syncPO2(p){ if(API_MODE&&p&&p.id){ const o=slimPO(p); const js=JSON.str
   syncQ=syncQ.then(()=>DB.collection('pos').doc(docId(p.id)).set(body)).catch(e=>{ console.warn('sync',e); toast(e&&e.code==='not_granted'?'You can view but not save shared changes':'Could not save to shared data'); }); }
 function syncShared(k,body){ if(API_MODE){ if(k==='budgets') apiSave({kind:'budgets',map:body.map}); else if(k==='recv') apiSave({kind:'recv',rows:body.rows}); else if(k==='rules') apiSave({kind:'rules',list:body.list}); else if(k==='pwreq') return; else if(k==='users') apiSave({kind:'users',list:body.list.map(u=>({id:u.id,email:u.email,name:u.name,company:u.company,admin:u.admin,role:u.role,active:u.active,deleted:u.deleted,pw:u._new?u.pw:undefined}))}).then(()=>USERS.forEach(u=>{ delete u._new; delete u.pw; })); return; } if(!DB) return; syncQ=syncQ.then(()=>DB.collection('shared').doc(k).set(body)).catch(e=>console.warn('sync',e)); }
 async function dbReset(){ try{ const q=await DB.collection('pos').get(); for(const d of q.docs) await DB.collection('pos').doc(d.id).delete(); await DB.collection('shared').doc('budgets').delete(); await DB.collection('shared').doc('recv').delete(); }catch(e){ console.warn(e); } }
-const busyUI=()=>{ const a=document.activeElement; return route==='scan'||!!shipFor||(typeof reviewing!=='undefined'&&reviewing)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(!IN_PHONE&&document.body.classList.contains('phone-on')); };
+const busyUI=()=>{ const a=document.activeElement; return route==='scan'||route==='clvalue'||!!shipFor||(typeof reviewing!=='undefined'&&reviewing)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(!IN_PHONE&&document.body.classList.contains('phone-on')); };
 let syncDirty=false;
 function syncRefresh(){ if(!signed) return; if(busyUI()||pressing()){ syncDirty=true; try{ if(!pressing()) drawNav(); }catch(e){} if(pressing()) setTimeout(()=>{ if(syncDirty&&!busyUI()&&!pressing()) syncRefresh(); },400); return; } syncDirty=false; render(); }
 // Never redraw the page while a finger or mouse is pressing a button: a redraw between press and release swallows the click (felt as "tap twice").
@@ -2399,7 +2411,8 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-finalize]
   p.status='finalized'; p.updated='Dec 01'; persist(false,p); render(); toast(`${collLabel(p)} finalized · add shipping to submit`); });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-ship]'); if(!b) return; const p=POS.find(x=>x.id===b.dataset.ship); if(p) shipModal(p); });
 /* ---------- admin receiving: scan carrier barcodes ---------- */
-const isRecv=()=>isAdmin()&&adminMode==='receiving';
+const isRecv=()=>isAdmin()&&adminMode==='receiving'&&route!=='clvalue';
+const isCLV=()=>route==='clvalue'&&isAdmin();
 const pkgs=p=>p.packages&&p.packages.length?p.packages:(p.tracking?[{carrier:p.carrier||'',tracking:p.tracking}]:[]);
 let RECV=[]; try{ RECV=JSON.parse(localStorage.getItem('acv_recv')||'[]')||[]; }catch(e){}
 const saveRecv=()=>{ try{ localStorage.setItem('acv_recv',JSON.stringify(RECV.slice(0,100))); }catch(e){} };
@@ -2552,7 +2565,7 @@ async function runDemo(){
   await new Promise(z=>setTimeout(z,650)); lm.textContent='Locked';
   scanBatch=scanBatch.filter(x=>x.cert!==dm.cert);
   addScan({cert:dm.cert,co:'PSA',img:dm.img});
-  setTimeout(()=>{ fr.classList.remove('on','demo'); fr.style.cssText=''; fm.classList.remove('locked'); busy=false; if(!camStream&&off&&route==='scan') off.classList.remove('hidden'); },1500);
+  setTimeout(()=>{ fr.classList.remove('on','demo'); fr.style.cssText=''; fm.classList.remove('locked'); busy=false; if(!camStream&&off&&(route==='scan'||route==='clvalue')) off.classList.remove('hidden'); },1500);
 }
 // Live site: Card Ladder only. No demo values; a card it doesn't know comes back blank for you to fill in.
 // Grader from the cert number when the scanner is on Auto: BGS = 10 digits starting 00 (e.g. 0001532819),
@@ -2562,13 +2575,24 @@ let SCAN_CO='auto'; try{ SCAN_CO=localStorage.getItem('acv_scanco')||'auto'; }ca
 function guessCo(cert){ const c=String(cert||'').replace(/\D/g,''); if(/^00\d{8}$/.test(c)) return 'BGS'; if(/^[34]\d{9}$/.test(c)) return 'CGC'; if(/^\d{7}$/.test(c)) return 'SGC'; return 'PSA'; }
 async function clFetch(cert,co){ const r=await fetch(`${CARD_LADDER.endpoint}?cert=${encodeURIComponent(cert)}&grader=${encodeURIComponent(String(co).toLowerCase())}`);
   if(!r.ok) return {status:r.status}; const d=normalizeCL(await r.json()); if(!d.co) d.co=String(co).toUpperCase(); return (d.value||d.desc)?{d}:{status:404}; }
+// Speed: the value shows as soon as Card Ladder answers; the warehouse count (Metabase) fills in a moment later.
+const CL_CACHE={};
+function invCountLater(d){ d.invCount=d.invCount??null; d.invPending=true;
+  const q=new URLSearchParams({desc:d.desc||'',name:d.name||'',number:d.number||'',grader:d.co||'',grade:String(d.grade||'')});
+  api('/api/duplicates?'+q).then(k=>{ d.invCount=k.count; }).catch(()=>{ d.invCount=null; }).finally(()=>{ d.invPending=false;
+    try{ refreshScan(); }catch(e){} if(typeof reviewing!=='undefined'&&reviewing&&reviewing.data===d) openReview(reviewing,true);
+    const cp=$('#clvInv'); if(cp&&cp.dataset.cert===String(d.cert||'')) cp.textContent=d.invCount!=null?d.invCount+' in inventory':''; }); }
+// Wake the Card Ladder and Metabase functions as soon as a scanner opens, so the first scan isn't a cold start.
+let WARM_AT=0;
+function warmLookups(){ if(!IS_LIVE||Date.now()-WARM_AT<4*60000) return; WARM_AT=Date.now();
+  fetch(CARD_LADDER.endpoint+'?warm=1').catch(()=>{}); if(TOKEN) api('/api/duplicates?warm=1').catch(()=>{}); }
 async function liveLookup(cert,co,locked){
   const match=allCards().find(c=>c.cert===cert)||null; let last=0;
+  { const hit=CL_CACHE[cert+'|'+(locked?co:'auto')]; if(hit) return {match,data:{...hit}}; }
   const order=locked?[co]:[co||guessCo(cert),...GRADERS_CL].filter((g,i,a)=>g&&a.indexOf(g)===i);
   try{ for(const g of order){ const tries=g==='BGS'&&/^0+\d/.test(cert)?[cert,cert.replace(/^0+/,'')]:[cert];
-      for(const c of tries){ const res=await clFetch(c,g); if(res.d){ const d=res.d; d.co=d.co||g;
-        try{ const q=new URLSearchParams({desc:d.desc||'',name:d.name||'',number:d.number||'',grader:d.co||'',grade:String(d.grade||'')}); const k=await api('/api/duplicates?'+q); d.invCount=k.count; }catch(e){ d.invCount=null; }
-        return {match,data:d}; } last=res.status; if(res.status&&res.status!==404) break; } if(last&&last!==404) break; }
+      for(const c of tries){ const res=await clFetch(c,g); if(res.d){ const d=res.d; d.co=d.co||g; d.cert=cert; CL_CACHE[cert+'|'+(locked?co:'auto')]=d;
+        invCountLater(d); return {match,data:d}; } last=res.status; if(res.status&&res.status!==404) break; } if(last&&last!==404) break; }
     toast(!last||last===404?`Card Ladder has no estimate for this cert${locked?' as '+co:' (tried '+order.join(', ')+')'}`:`Card Ladder lookup failed (${last})`);
   }catch(e){ toast('Card Ladder unreachable'); }
   if(match) return {match,data:{desc:match.desc,name:match.name,variant:match.par,number:match.no,set:match.set,co:match.co,grade:match.grade,value:match.cl??match.ev,confidence:match.conf??null,language:match.language,lastSale:match.lastSale||null}};
@@ -2653,9 +2677,31 @@ function dupWhere(cert,exceptId){ if(!cert) return null;
   const p=POS.find(p=>(p.cards||[]).some(c=>String(c.cert)===cert)); if(p) return 'already in '+collLabel(p);
   return null; }
 function dupError(cert,where){ toast('Duplicate cert '+cert+' · '+where,4200,'err'); const fm=$('#frame'), lm=$('#lockMsg'); if(fm&&lm){ lm.textContent='Duplicate cert'; fm.classList.add('locked','miss'); setTimeout(()=>fm.classList.remove('locked','miss'),1600); } try{ navigator.vibrate&&navigator.vibrate([80,60,80]); }catch(e){} }
+// CL Value tab (admins): scan → Card Ladder value + how many Arena Club already holds. Nothing is added to a batch, collection or PO.
+let CLV_RECENT=[];
+async function clvLookup(cert,co,img){
+  let m=$('#clvPop'); if(!m){ m=document.createElement('div'); m.id='clvPop'; m.className='rc-pop-m'; document.body.appendChild(m); }
+  const show=h=>{ m.innerHTML=h; m.classList.add('open'); const b=$('#clvNext'); if(b) b.onclick=()=>{ m.classList.remove('open'); RC_CLOSED_AT=Date.now(); }; m.onclick=e=>{ if(e.target===m){ m.classList.remove('open'); RC_CLOSED_AT=Date.now(); } }; };
+  if(!cert){ show(`<div class="rc-pop miss"><div class="rc-pop-ic"><b>?</b></div><div class="rc-pop-k">NO CERT FOUND</div><h2>Try again</h2><p class="rc-pop-why">Hold the label inside the frame, or use Manual entry.</p><div class="rc-pop-acts"><button class="btn" id="clvNext">OK · Scan next</button></div></div>`); return; }
+  const lockCo=co||(SCAN_CO!=='auto'?SCAN_CO:''), g=lockCo||guessCo(cert);
+  show(`<div class="rc-pop clv"><div class="clv-img">${img?`<img src="${img}" alt="">`:''}</div><div class="rc-pop-k">LOOKING UP</div><h2>Cert ${esc(cert)}</h2><p class="rc-pop-why">${g} · Card Ladder…</p></div>`);
+  const {data:d}=await lookupCert(cert,g,!!lockCo); const v=d&&d.value;
+  const ls=d&&d.lastSale, conf=d&&d.confidence;
+  CLV_RECENT.unshift({cert,co:d.co||g,name:d.name,value:v,t:Date.now()}); CLV_RECENT=CLV_RECENT.slice(0,20);
+  show(`<div class="rc-pop clv ${v?'ok':'dupe'}">
+    <div class="clv-img">${img?`<img src="${img}" alt="">`:''}</div>
+    <div class="rc-pop-k">CL VALUE · NOT SAVED</div>
+    <h2>${esc(d.name||('Cert '+cert))}</h2>
+    <p class="rc-pop-why">${esc(clDesc(d)||d.desc||'')}</p>
+    <div class="clv-v">${v?money(v):'No estimate'}</div>
+    <div class="rc-pop-trk"><b>${esc(d.co||g)} ${esc(String(d.grade||''))}</b><span>${esc(cert)}</span></div>
+    <div class="rc-pop-meta"><span>${conf!=null?'Confidence '+conf+'/5':''}${ls&&ls.price?` · last sale ${money(ls.price)}${ls.date?' '+esc(String(ls.date).slice(5)):''}`:''}</span><span id="clvInv" data-cert="${esc(cert)}">${d.invCount!=null?d.invCount+' in inventory':d.invPending?'checking inventory…':''}</span></div>
+    <div class="rc-pop-acts"><button class="btn" id="clvNext">Scan next</button></div></div>`);
+}
 function addScan({cert,co,img}){
   cert=(cert||'').replace(/\D/g,'');
   if(cert && cert.length<6) cert='';
+  if(isCLV()){ clvLookup(cert,co,img); return true; }
   { const w=dupWhere(cert); if(w){ dupError(cert,w); return false; } }
   const lockCo=co||(SCAN_CO!=='auto'?SCAN_CO:''); const x={id:++sid,cert,co:lockCo||guessCo(cert),coLocked:!!lockCo,img,match:null,data:null,state:cert?'loading':'unread'};
   scanBatch.unshift(x); sheetAll=false;
@@ -2732,7 +2778,7 @@ let reviewing=null;
 const ago=n=>n===0?'Today':n===1?'Yesterday':n+' days ago';
 const fmtDate=iso=>{const [y,m,d]=iso.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
 const CONF_TXT=['','Very low','Low','Medium','High','Very high'];
-function openReview(x){ pushModal();
+function openReview(x,again){ if(!again) pushModal();
   reviewing=x; const d=x.data;
   const tcg=isTCG(d);
   const res=(tcg?TCG_RULES:RULES).map(r=>{ const t=r.test(d,x); return {label:r.label,ok:t===null?null:!!t,val:r.show(d,x)}; });
@@ -2777,7 +2823,7 @@ function fixCert(id){
   const x=scanBatch.find(y=>y.id===id); if(!x) return;
   x.cert=v; x.co=co; x.coLocked=true; runLookup(x);
 }
-function bindScan(){
+function bindScan(){ warmLookups();
   { const cb=$('#coBtn'); if(cb) cb.onclick=e=>{ e.stopPropagation(); const L=['auto','PSA','BGS','CGC','SGC']; SCAN_CO=L[(L.indexOf(SCAN_CO)+1)%L.length]; try{ localStorage.setItem('acv_scanco',SCAN_CO); }catch(x){} cb.textContent=SCAN_CO==='auto'?'Auto':SCAN_CO; toast(SCAN_CO==='auto'?'Grader: Auto · read from the cert number (BGS 00…, SGC 7 digits, CGC 10 digits, else PSA)':'Grader locked to '+SCAN_CO); }; }
   if(isRecv()){ bindRecv(); return; }
   const tc=$('#toCam'); if(tc) tc.onclick=()=>{scanMode='camera';render();};
@@ -3523,19 +3569,19 @@ if(!IN_PHONE&&PREVIEW){
 
 /* ---------- phone gestures: swipe between tabs, swipe from the left edge to go back, pull down to refresh ---------- */
 (function(){
-  const TABS=['home','scan','collection','history'], phone=()=>window.matchMedia('(max-width:900px)').matches;
+  const TABS0=['home','scan','collection','history'], phone=()=>window.matchMedia('(max-width:900px)').matches;
   let sx=0, sy=0, st=0, edge=false, ok=false, pull=false, el=null, ind=null;
   const skip=t=>t.closest('input,textarea,select,[contenteditable],.cam-top,.sheet,.rc-pop-m,.modal,.ship-m,.acct-wrap,.nav,.rv,.seg,.chips,.f-chips,.ms-scroll,[data-noswipe]')||(()=>{ for(let n=t;n&&n!==document.body;n=n.parentElement){ if(n.scrollWidth>n.clientWidth+4){ const o=getComputedStyle(n).overflowX; if(o==='auto'||o==='scroll') return true; } } return false; })();
   document.addEventListener('touchstart',e=>{ if(!phone()||!signed||e.touches.length!==1) { ok=false; return; } const t=e.touches[0]; sx=t.clientX; sy=t.clientY; st=Date.now(); edge=sx<26; el=e.target; ok=edge||!skip(e.target);
-    const v=$('#view'); pull=ok&&!edge&&v&&v.scrollTop<=0&&route!=='scan'; },{passive:true});
+    const v=$('#view'); pull=ok&&!edge&&v&&v.scrollTop<=0&&route!=='scan'&&route!=='clvalue'; },{passive:true});
   document.addEventListener('touchmove',e=>{ if(!ok) return; const t=e.touches[0], dx=t.clientX-sx, dy=t.clientY-sy;
     if(pull&&dy>10&&Math.abs(dy)>Math.abs(dx)*1.5){ if(!ind){ ind=document.createElement('div'); ind.className='ptr'; ind.innerHTML='<span></span>'; document.body.appendChild(ind); } const p=Math.min(1,dy/110); ind.style.opacity=p; ind.style.transform=`translate(-50%,${Math.min(dy*.5,60)}px) rotate(${dy*3}deg)`; ind.classList.toggle('go',dy>110); }
-    else if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6){ const v=$('#view'); if(v&&(edge||TABS.includes(route))) v.style.transform=`translateX(${Math.max(-60,Math.min(60,dx*.25))}px)`; } },{passive:true});
+    else if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6){ const v=$('#view'); if(v&&(edge||[...TABS0,'clvalue'].includes(route))) v.style.transform=`translateX(${Math.max(-60,Math.min(60,dx*.25))}px)`; } },{passive:true});
   document.addEventListener('touchend',e=>{ if(!ok) return; ok=false; const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy, fast=Date.now()-st<600, v=$('#view'); if(v) v.style.transform='';
     if(ind){ const go=ind.classList.contains('go'); ind.remove(); ind=null; if(go&&pull){ if(navigator.vibrate) try{ navigator.vibrate(10); }catch(x){} if(API_MODE) syncTick(true); else render(); toast('Refreshed',1200); } return; }
     if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6||!fast&&Math.abs(dx)<120) return;
     if(edge&&dx>0){ window.history.back(); return; }
-    const i=TABS.indexOf(route==='po'?'history':route); if(i<0) return; const j=i+(dx<0?1:-1); if(j<0||j>=TABS.length) return;
+    const TABS=isAdmin()?[...TABS0,'clvalue']:TABS0; const i=TABS.indexOf(route==='po'?'history':route); if(i<0) return; const j=i+(dx<0?1:-1); if(j<0||j>=TABS.length) return;
     if(navigator.vibrate) try{ navigator.vibrate(6); }catch(x){} go(TABS[j]); },{passive:true});
 })();
 })();

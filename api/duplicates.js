@@ -26,6 +26,7 @@ module.exports = async (req, res) => {
     const me = await currentUser(req);
     if (!me) throw err(401, 'Not signed in');
     const { rows, cols } = await loadRows();
+    if (req.query.warm) return send(res, 200, { ok: true, rows: rows.length });
     if (req.query.columns) return send(res, 200, { question: QID, columns: cols, sample: isStaff(me) ? rows.slice(0, 3) : [] });
 
     const C = {
