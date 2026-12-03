@@ -98,6 +98,7 @@ button,a,label,[role="button"],input,select,.tile,.note,tr.click,.sc-item{touch-
 .icon-btn:hover{color:var(--text);background:var(--hover)}
 .icon-btn svg{width:22px;height:22px;stroke:currentColor}
 .dot{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}
+#bell .dot{top:1px;right:0;width:auto;min-width:17px;height:17px;padding:0 5px;border-radius:9px;box-sizing:border-box;font:800 10.5px/17px system-ui,-apple-system,sans-serif;color:#04140a;text-align:center;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
 .menu-btn{display:none}
 .top-logo{display:none;height:34px;width:auto}
 #topAv{cursor:pointer;border:0}
@@ -1344,7 +1345,7 @@ function drawNav(){
   const ps=$('#portalSub'); if(ps) ps.textContent=isAdmin()?'Admin Portal':'Partner Portal';
   const mp=$('#modePill'); if(mp){ mp.innerHTML=isAdmin()?[['buying','Buying'],['receiving','Receiving']].map(([k,l])=>`<button data-mode="${k}" aria-pressed="${adminMode===k}" title="${l}">${MODE_ART[k]}<span>${l}</span></button>`).join(''):'';
     mp.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ if(adminMode!==b.dataset.mode) setMode(b.dataset.mode); }); }
-  const unread=unreadCount(); const bd=$('#bell .dot'); if(bd) bd.style.display=unread?'':'none';
+  const unread=unreadCount(); const bd=$('#bell .dot'); if(bd){ bd.style.display=unread?'':'none'; bd.textContent=unread>99?'99+':String(unread); } const bl=$('#bell'); if(bl) bl.setAttribute('aria-label',unread?`Notifications, ${unread} unread`:'Notifications');
   $('#navList').innerHTML=navItems().map(n=>n.sep?'<li class="nav-sep" role="separator"></li>':
    `<li><button data-go="${n.k}" title="${n.l}" ${route===n.k||(route==='po'&&n.k==='history')||((route==='coll'||route==='card')&&n.k==='collection')?'aria-current="page"':''}>${CLIP[n.k]}<span>${n.l}</span>${n.k==='notifications'&&unread?`<span class="count">${unread}</span>`:''}</button></li>`).join('');
 }
@@ -1496,12 +1497,34 @@ document.addEventListener('click',e=>{
 function saveCurrent(){ try{ localStorage.setItem('acv_current',JSON.stringify(CURRENT)); }catch(e){} pushCurrent(); }
 // Live site: the current batch follows you to every device you are signed in on (phone ⇄ web).
 let curT=null, curSent='', curEdit=0;
-function pushCurrent(){ if(!API_MODE||!me) return; curEdit=Date.now(); clearTimeout(curT); curT=setTimeout(async()=>{ apiPending++;
+// What the server last confirmed for the current batch (cert → card json). Each push sends only the difference,
+// and the server merges it, so two people scanning into the same account at once both keep every card.
+let CUR_SIG=null;
+const sigOf=list=>Object.fromEntries(list.map(c=>[String(c.cert),JSON.stringify(c)]));
+// Lay this device's unsent changes (compared with `base`, what the server already had from us) over the server's list:
+// cards scanned here stay, cards removed here stay removed, and anything another device added or removed comes through.
+function reconcile(list,base){ const mine=sigOf(CURRENT), srv=new Set(list.map(c=>String(c.cert)));
+  const kept=list.filter(c=>{ const k=String(c.cert); return !(k in base&&!(k in mine)); }).map(c=>{ const k=String(c.cert); return k in mine&&mine[k]!==base[k]?CURRENT.find(x=>String(x.cert)===k):c; });
+  const fresh=CURRENT.filter(c=>{ const k=String(c.cert); return !srv.has(k)&&mine[k]!==base[k]; });
+  const was=JSON.stringify(CURRENT); CURRENT.splice(0,CURRENT.length,...fresh,...kept); CUR_SIG=sigOf(list);
+  try{ localStorage.setItem('acv_current',JSON.stringify(CURRENT)); }catch(e){}
+  if(CURRENT.some(c=>sigOf([c])[String(c.cert)]!==CUR_SIG[String(c.cert)])||Object.keys(CUR_SIG).some(k=>!CURRENT.some(c=>String(c.cert)===k))) pushCurrent();
+  return JSON.stringify(CURRENT)!==was; }
+function pushCurrent(){ if(!API_MODE||!me) return; curEdit=Date.now(); clearTimeout(curT); curT=setTimeout(async()=>{
+  if(CUR_SIG===null){ try{ await apiRefresh(true); }catch(e){} if(CUR_SIG===null) CUR_SIG={}; }
+  apiPending++;
   try{ await liftImgs({cards:CURRENT}); try{ localStorage.setItem('acv_current',JSON.stringify(CURRENT)); }catch(e){}
-    const body={list:CURRENT.map(c=>({...c})),name:pendingName}; const js=JSON.stringify(body); if(js!==curSent){ curSent=js; await api('/api/state',{body:{kind:'current',...body}}); } }
+    const now=sigOf(CURRENT), add=CURRENT.filter(c=>now[String(c.cert)]!==CUR_SIG[String(c.cert)]).map(c=>({...c})), del=Object.keys(CUR_SIG).filter(k=>!(k in now));
+    if(add.length||del.length||pendingName!==curSent){ curSent=pendingName; const r=await api('/api/state',{body:{kind:'current',add,del,name:pendingName,at:Date.now()}});
+      if(r&&Array.isArray(r.current)&&reconcile(r.current,now)&&route!=='scan'&&route!=='clvalue'&&!busyUI()) render(); } }
   catch(e){ console.warn('current sync',e); } finally{ apiPending--; } },500); }
-function pullCurrent(st){ if(!st||!Array.isArray(st.current)||Date.now()-curEdit<4000) return false; const js=JSON.stringify({list:st.current,name:st.currentName||pendingName});
-  if(js===curSent) return false; curSent=js; CURRENT.splice(0,CURRENT.length,...st.current); if(st.currentName) setPending(st.currentName); try{ localStorage.setItem('acv_current',JSON.stringify(CURRENT)); }catch(e){} return true; }
+function pullCurrent(st){ if(!st||!Array.isArray(st.current)) return false; const before=JSON.stringify(CURRENT);
+  if(st.currentLegacy){ if(CUR_SIG===null){ CUR_SIG={}; CURRENT.splice(0,CURRENT.length,...st.current); } if(CURRENT.length) pushCurrent(); }
+  // First sync on this device: the server's batch wins over whatever was cached here (unless a card was scanned seconds ago).
+  else reconcile(st.current, CUR_SIG!==null?CUR_SIG:(Date.now()-curEdit<3000?{}:sigOf(CURRENT)));
+  if(st.currentName&&st.currentName!==pendingName&&(curSent===''||pendingName===curSent)) setPending(st.currentName);
+  if(curSent==='') curSent=pendingName;
+  return JSON.stringify(CURRENT)!==before; }
 // Sheet format: placeholder until the final column order is provided. One tab-separated row per card, no header.
 // Google Sheet format: Grading Company | Cert Number | Description | Comp (no header row)
 const plain=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ · /g,' ').replace(/\s+/g,' ').trim();
@@ -2131,8 +2154,11 @@ function notes(){
     const fn=M[st]; if(!fn) return; const [t,sub]=fn(p);
     out.push({id:`${role[0]}-${st}-${p.id}-${p.subN||1}`,p:p.id,st,at:p.at||0,c:STATUS[st].col,title:t,sub,when:p.when||p.updated,sheet:['review','inprogress','finalize','signoff','approved'].includes(st)?(PO_SHEETS[p.id]||''):'',act:true});
   });
-  return out.filter(n=>!DISMISSED.has(n.id)).sort((a,b)=>(b.at||0)-(a.at||0));
+  // Newest first. Anything older than 7 days drops off on its own, unless it's still waiting on you to act.
+  const now=Date.now();
+  return out.filter(n=>!DISMISSED.has(n.id)&&(!n.at||now-n.at<NOTE_TTL||mustAct(n))).sort((a,b)=>(b.at||0)-(a.at||0));
 }
+const NOTE_TTL=7*864e5;
 // Dismissed notifications are per person. A PO's next status is a new notification, so it shows again.
 let DISMISSED=new Set(); const dKey=()=>'acv_dismiss_'+(me?me.id:'');
 function loadDismissed(){ try{ DISMISSED=new Set(JSON.parse(localStorage.getItem(dKey())||'[]')); }catch(e){ DISMISSED=new Set(); } }

@@ -17,6 +17,8 @@ async function loadState(me) {
   else if (me.role === 'admin') users = await sql`SELECT * FROM acv_users WHERE NOT deleted ORDER BY created_at`;
   else users = [me];
   const kv = await sql`SELECT key, data FROM acv_kv WHERE key IN ('budgets','recv','rules','pwreq',${'dismiss:' + me.id},${'cur:' + me.id})`;
+  const curRows = await sql`SELECT data FROM acv_cur WHERE user_id = ${me.id} AND NOT deleted ORDER BY pos DESC`;
+  const [curAny] = await sql`SELECT count(*)::int AS n FROM acv_cur WHERE user_id = ${me.id}`;
   const get = k => (kv.find(r => r.key === k) || {}).data;
   let budgets = (get('budgets') || {}).map || {};
   if (!staff) budgets = budgets[me.email] ? { [me.email]: budgets[me.email] } : {};
@@ -27,8 +29,9 @@ async function loadState(me) {
     pos: pos.map(r => ({ ...r.data, owner: r.owner_id, vendor: r.data.vendor || owners[r.owner_id] || '' })),
     budgets,
     rules: (get('rules') || {}).list || [],
-    current: get('cur:' + me.id) ? (get('cur:' + me.id).list || []) : undefined,
+    current: curAny.n ? curRows.map(r => r.data) : (get('cur:' + me.id) ? (get('cur:' + me.id).list || []) : undefined),
     currentName: (get('cur:' + me.id) || {}).name || undefined,
+    currentLegacy: !curAny.n,
     pwreqs: ['super', 'admin'].includes(me.role) ? ((get('pwreq') || {}).list || []) : ((get('pwreq') || {}).list || []).filter(r => r.uid === me.id),
     recv: staff ? ((get('recv') || {}).rows || []) : [],
     dismissed: (get('dismiss:' + me.id) || {}).ids || [],
@@ -117,10 +120,11 @@ module.exports = async (req, res) => {
       const staff = me.role !== 'vendor';
       const [p] = staff ? await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(updated_at)),0) t FROM acv_pos`
                         : await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(updated_at)),0) t FROM acv_pos WHERE owner_id = ${me.id}`;
+      const [cu] = await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(updated_at)),0) t FROM acv_cur WHERE user_id = ${me.id}`;
       const [k] = await sql`SELECT coalesce(extract(epoch from max(updated_at)),0) t FROM acv_kv WHERE key IN ('budgets','recv','rules','pwreq',${'dismiss:' + me.id},${'cur:' + me.id})`;
       const [u] = staff ? await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(last_login)),0) t FROM acv_users` : [{ n: 0, t: '' }];
       res.setHeader('Cache-Control', 'no-store');
-      return send(res, 200, { v: [p.n, p.t, k.t, u.n, u.t].join('|') });
+      return send(res, 200, { v: [p.n, p.t, k.t, u.n, u.t, cu.n, cu.t].join('|') });
     }
     if (req.method === 'GET') return send(res, 200, await loadState(me));
     if (req.method !== 'POST') throw err(405, 'Use GET or POST');
@@ -144,9 +148,24 @@ module.exports = async (req, res) => {
       await sql`INSERT INTO acv_kv (key,data) VALUES (${'dismiss:' + me.id}, ${JSON.stringify({ ids })}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
     }
     else if (b.kind === 'current') {
-      const data = JSON.stringify({ list: Array.isArray(b.list) ? b.list.slice(0, 20000) : [], name: String(b.name || '').slice(0, 80) });
-      if (data.length > 4000000) throw err(413, 'Current batch is too large to sync');
-      await sql`INSERT INTO acv_kv (key,data) VALUES (${'cur:' + me.id}, ${data}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+      // Merge, never replace: each device sends only the cards it added/changed and the certs it removed.
+      const clean = c => String(c || '').replace(/[^0-9A-Za-z-]/g, '').slice(0, 24);
+      let add = Array.isArray(b.add) ? b.add : null, del = Array.isArray(b.del) ? b.del.map(clean).filter(Boolean) : [];
+      if (!add && Array.isArray(b.list)) { // older app version: full list
+        add = b.list; const keep = new Set(b.list.map(c => clean(c.cert)));
+        const have = await sql`SELECT cert FROM acv_cur WHERE user_id = ${me.id} AND NOT deleted`; del = have.map(r => r.cert).filter(c => !keep.has(c));
+      }
+      let i = 0;
+      for (const c of (add || []).slice(0, 2000)) { const cert = clean(c && c.cert); if (!cert) continue; const js = JSON.stringify(c);
+        if (js.length > 400000) throw err(413, 'A card photo is too large to sync');
+        const pos = Number(b.at || Date.now()) - (i++) / 1000;
+        await sql`INSERT INTO acv_cur (user_id, cert, data, pos, deleted, updated_at) VALUES (${me.id}, ${cert}, ${js}::jsonb, ${pos}, false, now())
+          ON CONFLICT (user_id, cert) DO UPDATE SET data = EXCLUDED.data, deleted = false, updated_at = now(), pos = CASE WHEN acv_cur.deleted THEN EXCLUDED.pos ELSE acv_cur.pos END`; }
+      for (const cert of del.slice(0, 20000)) await sql`UPDATE acv_cur SET deleted = true, updated_at = now() WHERE user_id = ${me.id} AND cert = ${cert}`;
+      if (b.name != null) { const data = JSON.stringify({ list: [], name: String(b.name || '').slice(0, 80) });
+        await sql`INSERT INTO acv_kv (key,data) VALUES (${'cur:' + me.id}, ${data}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`; }
+      const rows = await sql`SELECT data FROM acv_cur WHERE user_id = ${me.id} AND NOT deleted ORDER BY pos DESC`;
+      return send(res, 200, { ok: true, current: rows.map(r => r.data) });
     }
     else if (b.kind === 'podelete') {
       const id = String(b.id || '').slice(0, 60);

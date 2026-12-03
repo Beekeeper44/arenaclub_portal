@@ -12,7 +12,7 @@ async function init() {
   ready = (async () => {
     // Fast path: everything already set up -> one quick query instead of ~10 (saves time on every cold start).
     try {
-      const [ok] = await sql`SELECT to_regclass('public.acv_imgs') IS NOT NULL AND to_regclass('public.acv_kv') IS NOT NULL AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'acv_users' AND column_name = 'photo') AND EXISTS (SELECT 1 FROM acv_users LIMIT 1) AS ready`;
+      const [ok] = await sql`SELECT to_regclass('public.acv_imgs') IS NOT NULL AND to_regclass('public.acv_kv') IS NOT NULL AND to_regclass('public.acv_cur') IS NOT NULL AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'acv_users' AND column_name = 'photo') AND EXISTS (SELECT 1 FROM acv_users LIMIT 1) AS ready`;
       if (ok && ok.ready) return;
     } catch (e) { /* first run: fall through and create everything */ }
     await sql`CREATE TABLE IF NOT EXISTS acv_users (
@@ -27,6 +27,10 @@ async function init() {
       token text PRIMARY KEY, user_id text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL)`;
     await sql`CREATE TABLE IF NOT EXISTS acv_pos (
       id text PRIMARY KEY, owner_id text, data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())`;
+    // Current batch, one row per card, so two people scanning on the same account never overwrite each other.
+    await sql`CREATE TABLE IF NOT EXISTS acv_cur (
+      user_id text NOT NULL, cert text NOT NULL, data jsonb NOT NULL, pos double precision NOT NULL DEFAULT 0, deleted boolean NOT NULL DEFAULT false,
+      updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (user_id, cert))`;
     await sql`CREATE TABLE IF NOT EXISTS acv_kv (
       key text PRIMARY KEY, data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())`;
     const [{ n }] = await sql`SELECT count(*)::int AS n FROM acv_users`;
