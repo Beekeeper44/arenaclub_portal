@@ -9,6 +9,7 @@
  * CL Confidence, CL EV, Comp). Formula columns are never touched.
  * bucket ('500' | '100' | '1') sends new rows to that block: $500+ → E/F, $100–$499 → AA/AB, $1–$99 → AW/AX.
  * Every write ADDS new rows right after the last filled row of that block (fast: 1–2 narrow reads, one write per column group).
+ * action 'opscost' fills the Order List's Cost column (E) with the PO's purchase cost.
  * action 'opslink' puts the PO's sheet link (named after the file) in the Order List's Sheet column (H).
  * action 'opsdate' writes Date Rcv'd (L) / Date Proc (M) on the Operations Order List row whose column B is the PO number.
  * action 'log' adds a row (time, PO, event, who) to an "ACV Log" tab — step changes and packages received.
@@ -25,6 +26,7 @@ function doPost(e) {
     if (body.action === 'values') return out_({ values: values_(sh), tab: sh.getName() });
     if (body.action === 'log') return out_(log_(ss, body.row || {}));
     if (body.action === 'opslink') { var lk2 = LockService.getScriptLock(); lk2.waitLock(20000); try { return out_(opslink_(sh, body)); } finally { lk2.releaseLock(); } }
+    if (body.action === 'opscost') { var lk3 = LockService.getScriptLock(); lk3.waitLock(20000); try { return out_(opscost_(sh, body)); } finally { lk3.releaseLock(); } }
     if (body.action === 'opsdate') { var lk = LockService.getScriptLock(); lk.waitLock(20000); try { return out_(opsdate_(sh, body)); } finally { lk.releaseLock(); } }
     // the same write id is only applied once (safe to retry)
     var cache = CacheService.getScriptCache(), wid = body.wid ? 'w:' + String(body.wid).slice(0, 80) : '';
@@ -133,8 +135,43 @@ function opslink_(sh, b) {
   var title = String(b.title || '');
   try { title = SpreadsheetApp.openById(id).getName(); } catch (e) {}
   if (!title) title = 'PO ' + po;
+  // A file smart chip (green Sheets icon + file name), like the rows typed by hand. Falls back to a plain link.
+  if (chip_(sh, row, col, url)) return { ok: true, chip: true, row: row, col: col, value: title, tab: sh.getName() };
   cell.setRichTextValue(SpreadsheetApp.newRichTextValue().setText(title).setLinkUrl(url).build());
-  return { ok: true, row: row, col: col, value: title, tab: sh.getName() };
+  return { ok: true, chip: false, row: row, col: col, value: title, tab: sh.getName() };
+}
+
+// Writes a Drive file chip into one cell through the Sheets API (chipRuns + richLinkProperties).
+function chip_(sh, row, col, url) {
+  try {
+    var ssId = sh.getParent().getId();
+    var req = { requests: [{ updateCells: {
+      range: { sheetId: sh.getSheetId(), startRowIndex: row - 1, endRowIndex: row, startColumnIndex: col - 1, endColumnIndex: col },
+      rows: [{ values: [{ userEnteredValue: { stringValue: '@' }, chipRuns: [{ startIndex: 0, chip: { richLinkProperties: { uri: url } } }] }] }],
+      fields: 'userEnteredValue,chipRuns' } }] };
+    var r = UrlFetchApp.fetch('https://sheets.googleapis.com/v4/spreadsheets/' + ssId + ':batchUpdate', {
+      method: 'post', contentType: 'application/json', payload: JSON.stringify(req), muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } });
+    return r.getResponseCode() === 200;
+  } catch (e) { return false; }
+}
+
+// Operations Order List: purchase cost in the "Cost" column (E). Fills an empty cell, or one this script filled before
+// (marked with a note); never replaces a cost someone typed in.
+function opscost_(sh, b) {
+  var po = String(b.po || '').replace(/\D/g, ''), cost = Number(b.cost);
+  if (!po || !(cost >= 0)) return { error: 'Need a PO number and a cost' };
+  var lastRow = sh.getLastRow(), lastCol = Math.min(sh.getLastColumn(), 80);
+  var head = sh.getRange(1, 1, Math.min(5, lastRow), lastCol).getDisplayValues(), col = -1;
+  for (var r = 0; r < head.length && col < 0; r++) for (var c = 0; c < head[r].length; c++) if (/^cost$/i.test(String(head[r][c]).trim())) { col = c + 1; break; }
+  if (col < 0) col = 5;                                          // E
+  var nums = sh.getRange(1, Number(b.poCol) || 2, lastRow, 1).getValues(), row = -1;
+  for (var i = 0; i < nums.length; i++) if (String(nums[i][0]).trim() === po) { row = i + 1; break; }
+  if (row < 0) return { error: 'PO ' + po + ' is not in column B of ' + sh.getName() };
+  var cell = sh.getRange(row, col), mine = /AC Vendors/.test(cell.getNote() || '');
+  if (cell.getDisplayValue() !== '' && !mine && !b.overwrite) return { ok: true, skipped: true, value: cell.getDisplayValue(), tab: sh.getName() };
+  cell.setValue(cost).setNumberFormat('$#,##0.00').setNote('Purchase cost set by AC Vendors · ' + new Date().toLocaleString());
+  return { ok: true, row: row, col: col, value: cell.getDisplayValue(), tab: sh.getName() };
 }
 
 // One row per event (step changes, packages received) on an "ACV Log" tab, created on first use.

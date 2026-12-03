@@ -708,7 +708,7 @@ html,body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 .inst{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:250;background:var(--panel);border:1px solid rgba(57,255,20,.45);border-radius:16px;padding:14px 14px 14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 16px 40px rgba(0,0,0,.6)}
 .inst img{width:42px;height:42px;border-radius:10px;flex:none}.inst b{display:block;font-size:13.5px}.inst small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .inst button{flex:none;background:none;border:0;color:var(--text);font-size:20px;line-height:1;padding:6px;cursor:pointer}
-.zoom-btn{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:4;min-width:52px;justify-content:center;font-weight:800}.zoom-btn.in-top{position:static;min-width:46px}.zgrp{display:flex;gap:8px;align-items:center}
+.zoom-btn{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:4;min-width:52px;justify-content:center;font-weight:800}.co-btn{min-width:58px;justify-content:center;font-weight:800}.zoom-btn.in-top{position:static;min-width:46px}.zgrp{display:flex;gap:8px;align-items:center}
 .label-zone{position:absolute;left:4%;right:4%;top:2.5%;height:22%;border:2px dashed rgba(57,255,20,.85);border-radius:8px;background:rgba(57,255,20,.06);display:flex;align-items:flex-end;justify-content:center}
 .label-zone span{transform:translateY(calc(100% + 6px));font-size:11px;font-weight:800;color:#39FF14;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
 .frame.locked .label-zone{border-color:#39FF14;background:rgba(57,255,20,.14)}.frame.miss .label-zone{border-color:var(--warn)}
@@ -2170,7 +2170,7 @@ function scan(){
     <div class="cam-off hidden" id="camOff"><div>${CLIP.scan}<h3>Camera is off</h3><p>Allow camera access, or take a photo of the slab label.</p>
       <div class="cam-off-b"><label class="btn">Take photo<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label>${IS_LIVE?'':'<button class="btn ghost" id="demoBtn">Run demo scan</button>'}<button class="btn ghost" id="retryCam">Try camera again</button></div></div></div>
     <div class="cam-top">
-      <div style="display:flex;gap:8px"><button class="glass" id="toManual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></svg>Manual Entry</button>${IS_LIVE?'':'<button class="glass" id="demoTop">Demo</button>'}</div>
+      <div style="display:flex;gap:8px"><button class="glass" id="toManual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></svg>Manual Entry</button>${IS_LIVE?'':'<button class="glass" id="demoTop">Demo</button>'}<button class="glass co-btn" id="coBtn" title="Grader for scans · Auto reads it from the cert number">${SCAN_CO==='auto'?'Auto':SCAN_CO}</button></div>
       <label class="glass" id="photoTop" title="Take a sharp photo of the label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Photo<input type="file" accept="image/*" capture="environment" id="photoIn2" hidden></label>
     </div>
     <div class="frame" id="frame"><i></i><i></i><i></i><i></i><span class="lock-msg" id="lockMsg">Locked</span>
@@ -2217,15 +2217,21 @@ const OPS_SHEET='https://docs.google.com/spreadsheets/d/1bg9BZufjr5cXDlKLuRkzOD0
 // The PO number on the Order List: set on the PO page, or read from the collection name (e.g. "PO 4732 Kevin Hallman").
 const opsNo=p=>{ if(!p) return ''; if(p.opsNo) return String(p.opsNo); const m=String(poName(p)||'').match(/\b(\d{3,6})\b/); return m?m[1]:''; };
 function opsBox(p){ if(!isAdmin()) return ''; const n=opsNo(p);
-  return `<div class="ops-box" id="opsBox"><span class="gs">${GS_ICON}</span><div class="sb-main"><b>Order List PO #</b><small>${n?`Date Rcv'd and Date Proc go on row ${esc(n)}${p.opsNo?'':' (from the name)'}`:'Add the PO number to fill Date Rcv’d / Date Proc'}</small></div><input class="inp ops-in" id="opsIn" inputmode="numeric" autocomplete="off" data-lpignore="true" placeholder="4732" value="${esc(p.opsNo||n)}" aria-label="Order List PO number"><button class="btn sm" data-fast id="opsSave" data-ops="${p.id}">Save</button>${n&&PO_SHEETS[p.id]?`<button class="btn ghost sm" data-fast id="opsLinkBtn" data-ops="${p.id}" title="Put this PO's sheet link in column H of the Order List">Link sheet</button>`:''}</div>`; }
-document.addEventListener('click',e=>{ const b=e.target.closest('#opsLinkBtn'); if(!b) return; const p=POS.find(x=>x.id===b.dataset.ops); if(!p) return; if(!API_MODE){ toast('Writes to the Order List on the live site'); return; } toast('Linking the sheet on the Order List…',15000); opsLink(p); });
+  return `<div class="ops-box" id="opsBox"><span class="gs">${GS_ICON}</span><div class="sb-main"><b>Order List PO #</b><small>${n?`Date Rcv'd and Date Proc go on row ${esc(n)}${p.opsNo?'':' (from the name)'}`:'Add the PO number to fill Date Rcv’d / Date Proc'}</small></div><input class="inp ops-in" id="opsIn" inputmode="numeric" autocomplete="off" data-lpignore="true" placeholder="4732" value="${esc(p.opsNo||n)}" aria-label="Order List PO number"><button class="btn sm" data-fast id="opsSave" data-ops="${p.id}">Save</button>${n&&PO_SHEETS[p.id]?`<button class="btn ghost sm" data-fast id="opsLinkBtn" data-ops="${p.id}" title="Put this PO's sheet link (H) and purchase cost (E) on the Order List">Link sheet + cost</button>`:''}</div>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest('#opsLinkBtn'); if(!b) return; const p=POS.find(x=>x.id===b.dataset.ops); if(!p) return; if(!API_MODE){ toast('Writes to the Order List on the live site'); return; } toast('Linking the sheet on the Order List…',15000); opsLink(p); const known=(SHEET_COST[p.id]??p.sheetCost)!=null; (known?Promise.resolve():pullSheet(p,null,true)).then(()=>setTimeout(()=>opsCost(p),1800)); });
 document.addEventListener('click',e=>{ const b=e.target.closest('#opsSave'); if(!b) return; const p=POS.find(x=>x.id===b.dataset.ops); if(!p) return;
   const v=($('#opsIn').value||'').replace(/\D/g,''); p.opsNo=v; persist(false,p); $('#opsBox').outerHTML=opsBox(p); toast(v?`Order List PO # ${v} saved`:'Order List PO # cleared'); if(v) setTimeout(()=>opsLink(p),300); });
 // Order List column H: the PO's own Google Sheet as a link named after the file (like the existing rows).
 function opsLink(p,quiet){ const n=opsNo(p), link=PO_SHEETS[p.id]; if(!API_MODE||!n||!link) return;
-  const ok=j=>{ if(quiet) return; if(j&&j.skipped) toast(`Order List PO ${n}: Sheet column already has “${j.value}” — left it`); else toast(`Order List PO ${n}: sheet linked · ${j&&j.value||''}`); };
+  const ok=j=>{ if(quiet) return; if(j&&j.skipped) toast(`Order List PO ${n}: Sheet column already has “${j.value}” — left it`); else toast(`Order List PO ${n}: ${j&&j.chip?'sheet chip added':'sheet linked (plain link)'} · ${j&&j.value||''}`); };
   sheetDirect(OPS_SHEET,{action:'opslink',po:n,url:link,title:collLabel(p)}).then(ok).catch(e=>{ if(e.script&&!/not allowed|unknown action/i.test(e.message)){ if(!quiet) toast('Order List: '+e.message,9000,'err'); return; }
     return api('/api/sheet-write',{body:{url:OPS_SHEET,action:'opslink',po:n,link,title:collLabel(p)}}).then(ok).catch(x=>{ if(!quiet) toast('Order List: '+x.message,9000,'err'); }); }); }
+// Order List column E: the PO's purchase cost (from its own sheet's "SUM of Purchase Cost").
+function opsCost(p,quiet){ const n=opsNo(p), v=SHEET_COST[p.id]??p.sheetCost; if(!API_MODE||!n) return;
+  if(v==null){ if(!quiet) toast('No purchase cost yet · pull comps from the PO sheet first',7000,'err'); return; }
+  const ok=j=>{ if(quiet&&!(j&&j.skipped)) return; toast(j&&j.skipped?`Order List PO ${n}: Cost already ${j.value} — left it`:`Order List PO ${n}: Cost ${j&&j.value||money(v)}`); };
+  const body={action:'opscost',po:n,cost:+v};
+  sheetDirect(OPS_SHEET,body).then(ok).catch(e=>{ if(e.script&&!/not allowed|unknown action/i.test(e.message)){ toast('Order List: '+e.message,9000,'err'); return; } return api('/api/sheet-write',{body:{url:OPS_SHEET,...body}}).then(ok).catch(x=>toast('Order List: '+x.message,9000,'err')); }); }
 function opsDate(p,field){ const n=opsNo(p); if(!API_MODE) return; if(!n){ toast(`Add the Order List PO # on ${collLabel(p)} to fill ${field==='proc'?'Date Proc':'Date Rcv’d'}`,7000,'err'); return; }
   const d=new Date(), body={action:'opsdate',po:n,field,date:{y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate()}}, lbl=field==='proc'?'Date Proc':'Date Rcv’d';
   const ok=j=>{ if(j&&j.skipped) toast(`Order List PO ${n}: ${lbl} already ${j.value}`); else toast(`Order List PO ${n}: ${lbl} ${j&&j.value||''}`); };
@@ -2247,7 +2253,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-flow]'); 
   toast(`${collLabel(p)} · ${STATUS[to].l} · ${isAdmin()?vco(p):'Arena Club'} notified`);
   if(to==='finalize'&&isAdmin()) setTimeout(()=>pullSheet(p,null,true),400);
   if(to==='approved'&&isAdmin()){ // Accept: final comps from the sheet, then lock them
-    const lock=()=>{ const q=POS.find(x=>x.id===p.id)||p; q.compsLocked=true; q.lockedAt=Date.now(); q.lockedBy=me?(me.name||me.email):''; persist(false,q); render(); toast(`${collLabel(q)} · accepted · comps locked · ${vco(q)} asked for shipping`); setTimeout(()=>opsLink(q),2500); };
+    const lock=()=>{ const q=POS.find(x=>x.id===p.id)||p; q.compsLocked=true; q.lockedAt=Date.now(); q.lockedBy=me?(me.name||me.email):''; persist(false,q); render(); toast(`${collLabel(q)} · accepted · comps locked · ${vco(q)} asked for shipping`); setTimeout(()=>opsLink(q),2500); setTimeout(()=>opsCost(q),4500); };
     setTimeout(()=>{ const r=pullSheet(p,null,true); (r&&r.then?r:Promise.resolve()).then(lock,lock); },300); }
   if(to==='inprogress'&&p.compsLocked){ p.compsLocked=false; persist(false,p); } },true);
 /* ---------- shared data: vendor and admin see the same collections (artifact db) ---------- */
@@ -2525,18 +2531,27 @@ async function runDemo(){
   setTimeout(()=>{ fr.classList.remove('on','demo'); fr.style.cssText=''; fm.classList.remove('locked'); busy=false; if(!camStream&&off&&route==='scan') off.classList.remove('hidden'); },1500);
 }
 // Live site: Card Ladder only. No demo values; a card it doesn't know comes back blank for you to fill in.
-async function liveLookup(cert,co){
-  const match=allCards().find(c=>c.cert===cert)||null;
-  try{ const r=await fetch(`${CARD_LADDER.endpoint}?cert=${encodeURIComponent(cert)}&grader=${encodeURIComponent(String(co||'psa').toLowerCase())}`);
-    if(r.ok){ const j=await r.json(); const d=normalizeCL(j); if(!d.co) d.co=String(co||'').toUpperCase();
-      if(d.value||d.desc){ try{ const q=new URLSearchParams({desc:d.desc||'',name:d.name||'',number:d.number||'',grader:d.co||'',grade:String(d.grade||'')}); const k=await api('/api/duplicates?'+q); d.invCount=k.count; }catch(e){ d.invCount=null; } return {match,data:d}; } }
-    toast(r.status===404?'Card Ladder has no estimate for this cert':`Card Ladder lookup failed (${r.status})`);
+// Grader from the cert number when the scanner is on Auto: BGS = 10 digits starting 00 (e.g. 0001532819),
+// CGC = 10 digits starting 3/4, otherwise PSA. If Card Ladder doesn't know it under that grader, the others are tried.
+const GRADERS_CL=['PSA','BGS','CGC','SGC'];
+let SCAN_CO='auto'; try{ SCAN_CO=localStorage.getItem('acv_scanco')||'auto'; }catch(e){}
+function guessCo(cert){ const c=String(cert||'').replace(/\D/g,''); if(/^00\d{8}$/.test(c)) return 'BGS'; if(/^[34]\d{9}$/.test(c)) return 'CGC'; if(/^\d{7}$/.test(c)) return 'SGC'; return 'PSA'; }
+async function clFetch(cert,co){ const r=await fetch(`${CARD_LADDER.endpoint}?cert=${encodeURIComponent(cert)}&grader=${encodeURIComponent(String(co).toLowerCase())}`);
+  if(!r.ok) return {status:r.status}; const d=normalizeCL(await r.json()); if(!d.co) d.co=String(co).toUpperCase(); return (d.value||d.desc)?{d}:{status:404}; }
+async function liveLookup(cert,co,locked){
+  const match=allCards().find(c=>c.cert===cert)||null; let last=0;
+  const order=locked?[co]:[co||guessCo(cert),...GRADERS_CL].filter((g,i,a)=>g&&a.indexOf(g)===i);
+  try{ for(const g of order){ const tries=g==='BGS'&&/^0+\d/.test(cert)?[cert,cert.replace(/^0+/,'')]:[cert];
+      for(const c of tries){ const res=await clFetch(c,g); if(res.d){ const d=res.d; d.co=d.co||g;
+        try{ const q=new URLSearchParams({desc:d.desc||'',name:d.name||'',number:d.number||'',grader:d.co||'',grade:String(d.grade||'')}); const k=await api('/api/duplicates?'+q); d.invCount=k.count; }catch(e){ d.invCount=null; }
+        return {match,data:d}; } last=res.status; if(res.status&&res.status!==404) break; } if(last&&last!==404) break; }
+    toast(!last||last===404?`Card Ladder has no estimate for this cert${locked?' as '+co:' (tried '+order.join(', ')+')'}`:`Card Ladder lookup failed (${last})`);
   }catch(e){ toast('Card Ladder unreachable'); }
   if(match) return {match,data:{desc:match.desc,name:match.name,variant:match.par,number:match.no,set:match.set,co:match.co,grade:match.grade,value:match.cl??match.ev,confidence:match.conf??null,language:match.language,lastSale:match.lastSale||null}};
-  return {match:null,data:{desc:'',name:'Cert '+cert,variant:'',number:'',set:'',co:String(co||'PSA').toUpperCase(),grade:'',value:null,confidence:null,language:'',lastSale:null}};
+  return {match:null,data:{desc:'',name:'Cert '+cert,variant:'',number:'',set:'',co:String(co||guessCo(cert)).toUpperCase(),grade:'',value:null,confidence:null,language:'',lastSale:null}};
 }
-async function lookupCert(cert,co){
-  if(IS_LIVE) return liveLookup(cert,co);
+async function lookupCert(cert,co,locked){
+  if(IS_LIVE) return liveLookup(cert,co,locked);
   if(DEMO_ALIAS[cert]){ // a repeat demo copy: same card data, new cert, not already sent
     await new Promise(z=>setTimeout(z,700)); const bc=DEMO_ALIAS[cert];
     if(bc===DEMO.cert) return {match:null,data:JSON.parse(JSON.stringify(DEMO.data))};
@@ -2602,7 +2617,7 @@ function refreshScan(){
 }
 async function runLookup(x){
   x.state='loading'; refreshScan();
-  const {match,data}=await lookupCert(x.cert,x.co);
+  const {match,data}=await lookupCert(x.cert,x.co,x.coLocked);
   if(!scanBatch.includes(x)) return;
   x.match=match; x.data=data; x.co=data.co||x.co; x.state='done'; refreshScan();
   openReview(x);
@@ -2618,7 +2633,7 @@ function addScan({cert,co,img}){
   cert=(cert||'').replace(/\D/g,'');
   if(cert && cert.length<6) cert='';
   { const w=dupWhere(cert); if(w){ dupError(cert,w); return false; } }
-  const x={id:++sid,cert,co:co||'PSA',img,match:null,data:null,state:cert?'loading':'unread'};
+  const lockCo=co||(SCAN_CO!=='auto'?SCAN_CO:''); const x={id:++sid,cert,co:lockCo||guessCo(cert),coLocked:!!lockCo,img,match:null,data:null,state:cert?'loading':'unread'};
   scanBatch.unshift(x); sheetAll=false;
   if(!cert){ clearTimeout(sheetT); sheetOpen=true; const sh=$('#sheet'); if(sh) sh.classList.remove('shut'); }
   if(cert) runLookup(x); else { refreshScan(); toast('Could not read the barcode. Type the cert.'); }
@@ -2736,9 +2751,10 @@ function fixCert(id){
   if(v.length<6){toast('Cert numbers are at least 6 digits');return;}
   { const w=dupWhere(v,id); if(w){ dupError(v,w); return; } }
   const x=scanBatch.find(y=>y.id===id); if(!x) return;
-  x.cert=v; x.co=co; runLookup(x);
+  x.cert=v; x.co=co; x.coLocked=true; runLookup(x);
 }
 function bindScan(){
+  { const cb=$('#coBtn'); if(cb) cb.onclick=e=>{ e.stopPropagation(); const L=['auto','PSA','BGS','CGC','SGC']; SCAN_CO=L[(L.indexOf(SCAN_CO)+1)%L.length]; try{ localStorage.setItem('acv_scanco',SCAN_CO); }catch(x){} cb.textContent=SCAN_CO==='auto'?'Auto':SCAN_CO; toast(SCAN_CO==='auto'?'Grader: Auto · read from the cert number (BGS 00…, SGC 7 digits, CGC 10 digits, else PSA)':'Grader locked to '+SCAN_CO); }; }
   if(isRecv()){ bindRecv(); return; }
   const tc=$('#toCam'); if(tc) tc.onclick=()=>{scanMode='camera';render();};
   if(scanMode==='form'){ bindSubmit(); return; }
@@ -2871,7 +2887,13 @@ function bw(cv){ const t=document.createElement('canvas'); t.width=cv.width; t.h
   let sum=0; for(let i=0;i<d.length;i+=4){ const v=d[i]*.3+d[i+1]*.59+d[i+2]*.11; d[i]=v; sum+=v; } const m=sum/(d.length/4);
   for(let i=0;i<d.length;i+=4){ const v=d[i]<m*.78?0:255; d[i]=d[i+1]=d[i+2]=v; } g.putImageData(im,0,0); return t; }
 async function ocrCert(cv){ if(!cv) return null; try{ const w=await ocrReady(); let best=null;
-    for(const src of [cv,bw(cv)]){ const r=await w.recognize(src); const runs=(r.data.text||'').replace(/[^0-9\n ]/g,' ').split(/\s+/).filter(x=>/^\d{7,10}$/.test(x)); for(const x of runs) if(!best||x.length>best.length) best=x; if(best&&best.length>=8) break; }
+    // small photos are upscaled first; digits split by a stray space on one line are joined (BGS 0009132280 often reads as "0009132 280")
+    const up=c=>{ const k=Math.max(1,Math.min(4,1600/c.width)); if(k===1) return c; const t=document.createElement('canvas'); t.width=Math.round(c.width*k); t.height=Math.round(c.height*k); const g=t.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(c,0,0,t.width,t.height); return t; };
+    const score=x=>/^00\d{8}$/.test(x)?100:/^\d{10}$/.test(x)?90:/^\d{8,9}$/.test(x)?80:/^\d{7}$/.test(x)?70:0;
+    const big=up(cv);
+    for(const src of [big,bw(big)]){ const r=await w.recognize(src); const lines=(r.data.text||'').split('\n').map(l=>l.replace(/[^0-9 ]/g,' ').trim()).filter(Boolean); const cand=[];
+      lines.forEach(l=>{ const parts=l.split(/\s+/); parts.forEach((x,i)=>{ cand.push(x); if(parts[i+1]) cand.push(x+parts[i+1]); if(parts[i+1]&&parts[i+2]) cand.push(x+parts[i+1]+parts[i+2]); }); });
+      for(const x of cand){ const sc=score(x); if(sc&&(!best||sc>score(best))) best=x; } if(best&&score(best)>=90) break; }
     return best; }catch(e){ console.warn('ocr',e); return null; } }
 // Card photo like the demo: the slab inside the scan frame, cropped to slab shape (310:522), 520px wide.
 function shrinkTo(c,max){ const k=Math.min(1,max/Math.max(c.width,c.height)); if(k===1) return c; const t=document.createElement('canvas'); t.width=Math.round(c.width*k); t.height=Math.round(c.height*k); t.getContext('2d').drawImage(c,0,0,t.width,t.height); return t; }

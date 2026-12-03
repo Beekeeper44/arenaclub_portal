@@ -34,6 +34,10 @@ module.exports = async (req, res) => {
       cert: String(c.cert || '').replace(/\D/g, ''), grader: String(c.grader || '').slice(0, 10), desc: String(c.desc || '').slice(0, 300),
       lastSale: String(c.lastSale || '').slice(0, 20), confidence: c.confidence ?? '', clEv: c.clEv ?? '', comp: c.comp ?? '',
     })).filter(c => c.cert);
+    if (b.action === 'opscost') { // Operations Order List: purchase cost in column E
+      const j = await callScript(target, JSON.stringify({ secret, sheetId, gid, action: 'opscost', po: String(b.po || '').replace(/\D/g, '').slice(0, 12), cost: Number(b.cost) || 0, overwrite: !!b.overwrite }));
+      if (j.error) throw err(400, 'Sheet: ' + j.error); return send(res, 200, j);
+    }
     if (b.action === 'opslink') { // Operations Order List: link the PO's own sheet in column H
       const j = await callScript(target, JSON.stringify({ secret, sheetId, gid, action: 'opslink', po: String(b.po || '').replace(/\D/g, '').slice(0, 12), url: String(b.link || '').slice(0, 500), title: String(b.title || '').slice(0, 200), overwrite: !!b.overwrite }));
       if (j.error) throw err(400, 'Sheet: ' + j.error); return send(res, 200, j);
