@@ -301,7 +301,7 @@ body:has(#view.full) .toast{bottom:auto;top:calc(150px + env(safe-area-inset-top
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
 .tog input:checked+.sw{background:var(--accent)}.tog input:checked+.sw::after{transform:translateX(22px)}
 .tog input:focus-visible+.sw{outline:2px solid var(--accent);outline-offset:2px}
-.frame{position:absolute;left:50%;top:94px;height:max(220px,min(calc(100% - 94px - 175px),calc(92vw * 522 / 310),720px));aspect-ratio:310/522;transform:translateX(-50%);pointer-events:none;z-index:2}
+.frame{position:absolute;left:50%;top:var(--ft,78px);height:max(240px,min(calc(100% - var(--ft,78px) - var(--fb,128px)),calc(var(--fw,94vw) * 537 / 325),var(--fmax,760px)));aspect-ratio:325/537;transition:height .2s,top .2s;transform:translateX(-50%);pointer-events:none;z-index:2}
 .frame i{position:absolute;width:30px;height:30px;border:3px solid rgba(255,255,255,.85);transition:border-color .15s}
 .frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
 .frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
@@ -540,6 +540,33 @@ body:has(#view.full) .toast{bottom:auto;top:calc(150px + env(safe-area-inset-top
 .dl-card .btn{width:100%;justify-content:center}.dl-card .btn svg{width:20px;height:20px}
 .recv .cam-off{padding:400px 24px 200px}.recv .cam-off svg{display:none}.recv .cam-off h3{font-size:14px;margin:0 0 4px}.recv .cam-off p{font-size:12px}
 .recv .frame{z-index:1}
+.recv .frame.wide{top:50%;transform:translate(-50%,-50%)}
+.recv .frame.wide i{border-color:#39FF14;border-width:4px;width:34px;height:34px}
+.recv .frame.wide::after{content:'';position:absolute;left:14px;right:14px;top:50%;height:2px;background:#39FF14;box-shadow:0 0 12px #39FF14;animation:rcLaser 1.6s ease-in-out infinite alternate}
+@keyframes rcLaser{from{transform:translateY(-46px)}to{transform:translateY(46px)}}
+.recv .frame.locked::after{animation:none;opacity:0}
+.recv .frame.wide .tap-hint{top:calc(100% + 16px)}
+.tap-sub{position:absolute;left:-80px;right:-80px;top:calc(100% + 42px);text-align:center;font-size:12px;color:rgba(255,255,255,.7);text-shadow:0 1px 4px rgba(0,0,0,.7);pointer-events:none}
+.rc-count{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap;z-index:3;font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:14px;pointer-events:none}
+.recv .cam-off{padding:24px}
+.rc-pop-m{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .18s}
+.rc-pop-m.open{opacity:1;pointer-events:auto}
+.rc-pop{width:min(100%,380px);background:#0c130e;border:1.5px solid #39FF14;border-radius:24px;padding:26px 22px 18px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.8),0 0 40px rgba(57,255,20,.15);transform:scale(.92);transition:transform .22s cubic-bezier(.2,1.4,.4,1)}
+.rc-pop-m.open .rc-pop{transform:scale(1)}
+.rc-pop-ic{width:64px;height:64px;border-radius:50%;background:#39FF14;color:#05140a;margin:0 auto 14px;display:grid;place-items:center}.rc-pop-ic svg{width:34px;height:34px}.rc-pop-ic b{font-size:34px;line-height:1}
+.rc-pop-k{font-size:11px;letter-spacing:.12em;color:#39FF14;font-weight:800}
+.rc-pop h2{font-size:26px;margin:8px 0 14px;word-break:break-word}
+.rc-pop-pk{display:inline-flex;gap:8px;align-items:center;background:rgba(57,255,20,.12);color:#39FF14;border-radius:999px;padding:8px 16px;font-weight:800;font-size:16px}
+.rc-dots{display:flex;gap:6px;justify-content:center;margin:12px 0 2px}.rc-dots span{width:28px;height:6px;border-radius:3px;background:#2a352c}.rc-dots span.on{background:#39FF14}
+.rc-pop-trk{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;font-size:14px;display:flex;justify-content:space-between;gap:10px}.rc-pop-trk span{overflow:hidden;text-overflow:ellipsis}
+.rc-pop-meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:10px;padding:0 4px}
+.rc-pop-why{font-size:13px;color:var(--muted);margin:0 0 4px}
+.rc-pop-acts{display:flex;gap:10px;margin-top:18px}.rc-pop-acts .btn{flex:1;justify-content:center;padding:13px}
+.rc-pop-auto{font-size:11px;color:var(--muted);margin-top:10px}
+.rc-pop-bar{height:3px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}.rc-pop-bar i{display:block;height:100%;background:#39FF14;animation:rcBar linear forwards}
+@keyframes rcBar{from{width:100%}to{width:0}}
+.rc-pop.dupe{border-color:#FFB020;box-shadow:0 30px 80px rgba(0,0,0,.8),0 0 40px rgba(255,176,32,.15)}.rc-pop.dupe .rc-pop-ic,.rc-pop.dupe .rc-pop-bar i{background:#FFB020}.rc-pop.dupe .rc-pop-k,.rc-pop.dupe .rc-pop-pk{color:#FFB020}.rc-pop.dupe .rc-pop-pk{background:rgba(255,176,32,.12)}
+.rc-pop.miss{border-color:#FF5A4E;box-shadow:0 30px 80px rgba(0,0,0,.8),0 0 40px rgba(255,90,78,.15)}.rc-pop.miss .rc-pop-ic,.rc-pop.miss .rc-pop-bar i{background:#FF5A4E}.rc-pop.miss .rc-pop-ic{color:#fff}.rc-pop.miss .rc-pop-k{color:#FF5A4E}
 .vm-cal{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
 .vm-cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.vm-cal-h b{display:flex;align-items:center;gap:8px;font-size:13px}.vm-cal-h b svg{width:16px;height:16px;stroke:var(--accent)}
 .vm-yr{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}.vm-yr .ship-x{width:30px;height:30px}
@@ -672,7 +699,7 @@ html,body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 .inst{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:250;background:var(--panel);border:1px solid rgba(57,255,20,.45);border-radius:16px;padding:14px 14px 14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 16px 40px rgba(0,0,0,.6)}
 .inst img{width:42px;height:42px;border-radius:10px;flex:none}.inst b{display:block;font-size:13.5px}.inst small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .inst button{flex:none;background:none;border:0;color:var(--text);font-size:20px;line-height:1;padding:6px;cursor:pointer}
-.zoom-btn{position:absolute;right:14px;top:calc(50% + 120px);z-index:4;min-width:52px;justify-content:center}
+.zoom-btn{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:4;min-width:52px;justify-content:center;font-weight:800}.zoom-btn.in-top{position:static;min-width:46px}.zgrp{display:flex;gap:8px;align-items:center}
 .label-zone{position:absolute;left:4%;right:4%;top:2.5%;height:22%;border:2px dashed rgba(57,255,20,.85);border-radius:8px;background:rgba(57,255,20,.06);display:flex;align-items:flex-end;justify-content:center}
 .label-zone span{transform:translateY(calc(100% + 6px));font-size:11px;font-weight:800;color:#39FF14;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
 .frame.locked .label-zone{border-color:#39FF14;background:rgba(57,255,20,.14)}.frame.miss .label-zone{border-color:var(--warn)}
@@ -685,13 +712,13 @@ html,body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 .cl-end{display:flex;align-items:center;justify-content:flex-end;gap:2px}
 .cl-del{background:none;border:1px solid transparent;border-radius:9px;width:34px;height:34px;display:grid;place-items:center;color:var(--text);cursor:pointer;opacity:.75}
 .cl-del svg{width:17px;height:17px}.cl-del:hover{opacity:1;color:#FF5C5C;border-color:rgba(255,92,92,.4)}
-.cl-del.armed{opacity:1;color:#fff;background:#FF5C5C;border-color:#FF5C5C}
+.cl-del.armed{opacity:1;color:#fff!important;background:#E5484D!important;border-color:#E5484D!important}.cl-del.armed svg{stroke:#fff}
 .cur-row .cl-del{margin-left:4px;flex:none}
 .tile{position:relative}.tile-del{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);opacity:1}
-.cur-clr svg{width:16px;height:16px}.cur-clr.armed{background:#FF5C5C;border-color:#FF5C5C;color:#fff}
+.cur-clr svg{width:16px;height:16px}.btn.ghost.cur-clr.armed,.cur-clr.armed{background:#E5484D!important;border-color:#E5484D!important;color:#fff!important;font-weight:800}.cur-clr.armed svg{stroke:#fff}.cur-clr{overflow:hidden;text-overflow:ellipsis}
 .danger-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin:14px 0 6px}
 .btn.danger{color:#FF7A6E;border-color:rgba(255,92,92,.45)}.btn.danger svg{width:16px;height:16px}.btn.danger:hover{background:rgba(255,92,92,.1)}
-.btn.danger.armed{background:#FF5C5C;color:#fff;border-color:#FF5C5C}
+.btn.danger.armed{background:#E5484D;color:#fff;border-color:#E5484D}
 .role-fixed{display:inline-block;padding:8px 12px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:10px;font-size:13px;color:var(--text);white-space:nowrap}
 .em-grid{margin:14px 0 4px}
 .st-tag{font-size:13px;font-weight:800;color:var(--dim)}.st-tag.on{color:var(--text)}
@@ -839,7 +866,8 @@ body.phone-on .app,body.phone-on .login,body.phone-on .toast,body.phone-on .revi
 .cur-th{width:34px;height:52px;flex:none;border-radius:4px;overflow:hidden;background:var(--panel-2);display:grid;place-items:center}
 .cur-th img{width:100%;height:100%;object-fit:contain}.cur-th svg{width:30px}
 
-.btn.armed{border-color:var(--bad)!important;color:var(--bad)!important}
+button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghost.armed,.btn.danger.armed{background:#E5484D!important;border-color:#E5484D!important;color:#fff!important;opacity:1!important}button.armed svg{stroke:#fff!important}button.armed span{color:#fff!important}
+.btn.armed{background:#E5484D!important;border-color:#E5484D!important;color:#fff!important;font-weight:800}.btn.armed svg{stroke:#fff!important}
 .reset-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px;color:var(--dim);font-size:11px}
 
 
@@ -1396,7 +1424,7 @@ document.addEventListener('click',e=>{
     curArm=null; const i=CURRENT.findIndex(c=>String(c.cert)===cert); if(i<0) return; const [g]=CURRENT.splice(i,1); saveCurrent();
     scanBatch=scanBatch.filter(x=>x.cert!==cert); afterCardDelete(null); render(); toast(`${g.name||'Card'} removed · ${CURRENT.length} left`); return; }
   const c=e.target.closest('[data-curclear]');
-  if(c){ e.preventDefault(); e.stopPropagation(); if(curArm!=='*'){ curArm='*'; c.classList.add('armed'); c.lastChild.textContent='Tap again to clear'; setTimeout(()=>{ if(curArm==='*'){ curArm=null; render(); } },3500); return; }
+  if(c){ e.preventDefault(); e.stopPropagation(); if(curArm!=='*'){ curArm='*'; c.classList.add('armed'); c.innerHTML=TRASH_SVG+'<span>Tap to confirm</span>'; c.style.cssText='background:#E5484D;border-color:#E5484D;color:#fff;font-weight:800'; setTimeout(()=>{ if(curArm==='*'){ curArm=null; render(); } },3500); return; }
     curArm=null; const certs=new Set(CURRENT.map(x=>x.cert)); CURRENT.length=0; saveCurrent(); scanBatch=scanBatch.filter(x=>!certs.has(x.cert)); render(); toast('Current batch cleared'); }
 },true);
 function saveCurrent(){ try{ localStorage.setItem('acv_current',JSON.stringify(CURRENT)); }catch(e){} pushCurrent(); }
@@ -2271,9 +2299,11 @@ function recvCode(raw){
   if(p&&pk&&p.status!=='arrived'){ p.rcvd=p.rcvd||[]; const key=normT(pk.tracking); if(!p.rcvd.includes(key)) p.rcvd.push(key); }
   const all=p?pkgs(p).every(k=>(p.rcvd||[]).includes(normT(k.tracking))):false;
   const row={num:t.num,carrier:t.carrier||(p&&p.carrier)||'',t:Date.now(),when:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),po:p?p.id:'',label:p?collLabel(p):'',cards:p?p.cards.length:0,dupe:!!(p&&p.status==='arrived')};
+  const prevSt=p&&p.status, prevRcvd=p?[...(p.rcvd||[])]:null; if(p&&pk&&!row.dupe) prevRcvd.splice(prevRcvd.indexOf(normT(pk.tracking)),1);
   if(p&&!row.dupe){ row.part=all?'':`${p.rcvd.length} of ${pkgs(p).length} packages`; if(all) setStatus(p,'arrived'); else { p.updated='Dec 01'; persist(false,p); } }
   RECV.unshift(row); saveRecv(); syncShared('recv',{rows:RECV.slice(0,60)}); drawRecv(); drawNav();
-  toast(p?(row.dupe?`${row.label} was already received`:row.part?`${row.label} · ${row.part} received`:`${row.label} received · ${row.cards} cards`):`${t.carrier} ${t.num} · no matching PO`);
+  const undo=p&&!row.dupe?()=>{ p.rcvd=prevRcvd; if(p.status!==prevSt){ p.status=prevSt; } p.updated='Dec 01'; persist(false,p); RECV=RECV.filter(r=>r!==row); saveRecv(); syncShared('recv',{rows:RECV.slice(0,60)}); drawRecv(); drawNav(); if(route!=='scan') render(); toast('Undone · '+row.label+' is back in transit'); }:null;
+  recvPop(row,p,undo);
 }
 const C128='212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
 // Real Code 128 (set B) barcode as SVG, so a phone scanner can read the demo label too.
@@ -2301,8 +2331,34 @@ function recvListHTML(){
   if(!RECV.length) return '<div class="empty" style="padding:18px 0">No packages scanned yet.</div>';
   return RECV.slice(0,30).map(r=>`<div class="rc-row" ${r.po?`data-go="po" data-p="${r.po}"`:''}><span class="rc-ic ${r.po?(r.dupe?'dupe':'ok'):'miss'}">${r.po?(r.dupe?'!':'✓'):'?'}</span><div class="rc-main"><b>${r.po?esc(r.label):'No matching PO'}</b><small>${esc(r.carrier)} · ${esc(r.num)}</small></div><span class="rc-r">${r.po?(r.dupe?'Already in':r.part||r.cards+' cards'):''}<small>${r.when}</small></span></div>`).join('');
 }
-function drawRecv(){ const L=$('#scList'); if(L) L.innerHTML=recvListHTML(); const n=$('#scTotal'); if(n) n.textContent=RECV.filter(r=>r.po&&!r.dupe).length+' received'; }
-function recvScanHTML(){
+const rcCountTxt=()=>{ const d=new Date().toDateString(), today=RECV.filter(r=>r.po&&!r.dupe&&new Date(r.t).toDateString()===d).length, tr=POS.filter(p=>normSt(p.status)==='transit').length; return `${today} received today · ${tr} in transit`; };
+let recvAuto=true, rcPopT=null;
+const rcPopOpen=()=>!!document.querySelector('#rcPop.open');
+function closeRcPop(){ clearTimeout(rcPopT); const m=$('#rcPop'); if(m) m.classList.remove('open'); }
+function recvPop(row,p,undo){
+  let m=$('#rcPop'); if(!m){ m=document.createElement('div'); m.id='rcPop'; m.className='rc-pop-m'; document.body.appendChild(m); }
+  const kind=!row.po?'miss':row.dupe?'dupe':'ok', n=p?pkgs(p).length:0, got=p?(p.rcvd||[]).length:0;
+  const icon=kind==='ok'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>':kind==='dupe'?'<b>!</b>':'<b>?</b>';
+  const ms=kind==='miss'?6000:kind==='dupe'?4500:3000;
+  m.innerHTML=`<div class="rc-pop ${kind}" role="alertdialog" aria-modal="true" aria-labelledby="rcpT">
+    <div class="rc-pop-ic">${icon}</div>
+    <div class="rc-pop-k">${kind==='ok'?(n>1&&got<n?'PACKAGE RECEIVED':'RECEIVED'):kind==='dupe'?'ALREADY RECEIVED':'NO MATCHING PO'}</div>
+    <h2 id="rcpT">${p?esc(row.label):'Unknown package'}</h2>
+    ${p?`<div class="rc-pop-pk">📦 Package ${kind==='dupe'?n:got} of ${n||1}</div>${n>1?`<div class="rc-dots">${pkgs(p).map(k=>`<span class="${(p.rcvd||[]).includes(normT(k.tracking))?'on':''}"></span>`).join('')}</div>`:''}`:'<p class="rc-pop-why">This tracking number isn’t on any PO in transit. Check the label or type it in.</p>'}
+    <div class="rc-pop-trk"><b>${esc(row.carrier||'Carrier')}</b><span>${esc(row.num)}</span></div>
+    ${p?`<div class="rc-pop-meta"><span>${esc(vco(p))} · ${row.cards} card${row.cards===1?'':'s'}</span><span>${esc(row.when)}</span></div>`:''}
+    <div class="rc-pop-acts">${undo?'<button class="btn ghost" id="rcUndo">Undo</button>':''}${p&&!undo?`<button class="btn ghost" data-go="po" data-p="${p.id}" id="rcOpen">Open PO</button>`:''}<button class="btn" id="rcNext">Scan next</button></div>
+    <div class="rc-pop-auto">Closes in <span id="rcSec">${Math.round(ms/1000)}</span>s</div><div class="rc-pop-bar"><i style="animation-duration:${ms}ms"></i></div></div>`;
+  clearTimeout(rcPopT); m.classList.remove('open'); void m.offsetWidth; m.classList.add('open');
+  if(navigator.vibrate) try{ navigator.vibrate(kind==='ok'?40:[60,60,60]); }catch(e){}
+  const t0=Date.now(); const tick=()=>{ const left=ms-(Date.now()-t0); if(left<=0){ closeRcPop(); return; } const sc=$('#rcSec'); if(sc) sc.textContent=Math.ceil(left/1000); rcPopT=setTimeout(tick,250); }; tick();
+  m.onclick=e=>{ if(e.target===m) closeRcPop(); };
+  $('#rcNext').onclick=closeRcPop;
+  const o=$('#rcOpen'); if(o) o.addEventListener('click',closeRcPop);
+  const u=$('#rcUndo'); if(u) u.onclick=()=>{ closeRcPop(); undo(); };
+}
+function drawRecv(){ const rc=$('#rcCount'); if(rc) rc.textContent=rcCountTxt(); const L=$('#scList'); if(L) L.innerHTML=recvListHTML(); const n=$('#scTotal'); if(n) n.textContent=RECV.filter(r=>r.po&&!r.dupe).length+' received'; }
+function recvScanHTML(){ autoScan=recvAuto;
   const waiting=POS.filter(p=>p.status==='transit');
   const wait=`<div class="rc-wait">${waiting.length?`<b>${waiting.length} expected</b> · `+waiting.slice(0,3).map(p=>esc(collLabel(p))).join(', '):'No packages expected right now'}</div>`;
   if(scanMode==='manual') return `<button class="back" id="toCam">${svg('back',2)}Back to camera</button>`+hero('scan','Receive a package','Type a tracking number or use a USB scanner, then press Enter.')+`
@@ -2320,27 +2376,21 @@ function recvScanHTML(){
       <label class="glass tog">Auto Scan<input type="checkbox" id="autoT" ${autoScan?'checked':''}><span class="sw"></span></label>
     </div>
     <div class="frame wide" id="frame"><i></i><i></i><i></i><i></i><span class="lock-msg" id="lockMsg">Locked</span>
-    <div class="tap-hint" id="tapHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg><span id="hintTxt">${autoScan?'Hold the shipping barcode in the frame':'Tap to scan the shipping barcode'}</span></div></div>
-    <section class="sheet ${sheetOpen?'':'shut'}" id="sheet" aria-label="Received packages">
-      <button class="handle" id="handle" aria-label="Show or hide received packages"><span></span></button>
-      <h3>Receiving: <span id="scTotal"></span></h3>
-      ${wait}
-      <div class="sheet-body"><div id="scList"></div></div>
-    </section>
+    <div class="tap-hint" id="tapHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg><span id="hintTxt">${autoScan?'Center the shipping barcode':'Tap to scan the shipping barcode'}</span></div><div class="tap-sub" id="hintSub">${autoScan?'Scans automatically · no tap needed':'Turn on Auto Scan to scan without tapping'}</div></div>
+    <div class="rc-count glass" id="rcCount">${rcCountTxt()}</div>
   </div>`;
 }
 function bindRecv(){
-  drawRecv(); drawDemoLabel();
+  autoScan=recvAuto; drawRecv(); drawDemoLabel();
   const tc=$('#toCam'); if(tc) tc.onclick=()=>{scanMode='camera';render();};
   if(scanMode==='manual'){ const i=$('#scIn'); i.focus(); i.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); recvCode(i.value); i.value=''; } }; return; }
   $('#toManual').onclick=e=>{e.stopPropagation(); stopCam(); scanMode='manual'; render();};
-  $('#autoT').onchange=e=>{autoScan=e.target.checked; $('#hintTxt').textContent=autoScan?'Hold the shipping barcode in the frame':'Tap to scan the shipping barcode'; autoScan?startAuto():stopAuto();};
-  $('#handle').onclick=()=>{clearTimeout(sheetT); sheetOpen=!sheetOpen; $('#sheet').classList.toggle('shut',!sheetOpen);};
+  $('#autoT').onchange=e=>{autoScan=recvAuto=e.target.checked; $('#hintTxt').textContent=autoScan?'Center the shipping barcode':'Tap to scan the shipping barcode'; $('#hintSub').textContent=autoScan?'Scans automatically · no tap needed':'Turn on Auto Scan to scan without tapping'; autoScan?startAuto():stopAuto();};
   $('#retryCam').onclick=e=>{e.stopPropagation(); startCam();};
   { const db=$('#demoBtn'); if(db) db.onclick=e=>{e.stopPropagation(); const d=$('#demoLabel'); if(d) d.classList.remove('hide'); }; }
   { const dt=$('#demoTop'); if(dt) dt.onclick=e=>{e.stopPropagation(); const d=$('#demoLabel'); if(d) d.classList.toggle('hide'); }; }
   $('#photoIn').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); lockIn(c,true); URL.revokeObjectURL(im.src); }; im.src=URL.createObjectURL(f); e.target.value=''; };
-  $('#camwrap').addEventListener('click',e=>{ if(!e.target.isConnected||e.target.closest('.sheet,.cam-top,.cam-off,.demo-label')) return; if(!camStream){toast('Turn on the camera or take a photo');return;} tapScan(); });
+  $('#camwrap').addEventListener('click',e=>{ if(!e.target.isConnected||e.target.closest('.sheet,.cam-top,.cam-off,.demo-label,.rc-count')||rcPopOpen()) return; if(!camStream){toast('Turn on the camera or take a photo');return;} tapScan(); });
   startCam();
 }
 /* Card Ladder lookup. Set enabled + endpoint once the Vercel proxy exists (e.g. /api/cardladder?cert=…&grader=…). */
@@ -2442,7 +2492,7 @@ function scanList(){
 }
 let pendingName='New Collection'; try{ pendingName=localStorage.getItem('acv_pname')||pendingName; }catch(e){}
 const setPending=v=>{ pendingName=v; try{ localStorage.setItem('acv_pname',v); }catch(e){} };
-const nextPO=()=>'PO-2026-'+(seqMax()+1);
+const nextPO=()=>{ let hw=0; try{ hw=+localStorage.getItem('acv_seq_hw')||0; }catch(e){} const n=Math.max(seqMax(),hw)+1; try{ localStorage.setItem('acv_seq_hw',n); }catch(e){} return 'PO-2026-'+n; };
 function refreshScan(){
   const L=$('#scList'); if(!L) return;
   L.innerHTML=scanList();
@@ -2480,7 +2530,7 @@ function addScan({cert,co,img}){
 }
 function createFromScans(){
   const sc=savedCerts(); const fresh=scanBatch.filter(x=>x.decision==='confirm'&&!sc.has(x.cert)); if(!fresh.length){toast('Accept at least one card');return;}
-  const n=seqMax()+1;
+  const n=+nextPO().split('-').pop();
   const p={id:'PO-2026-'+n,name:pendingName,type:'Pre-graded',status:'draft',created:'Dec 01, 2026',updated:'Dec 01',carrier:'',tracking:'',
     cards:fresh.map(x=>({desc:x.data.desc,img:x.img,name:x.data.name,set:x.data.set,no:x.data.number,par:x.data.variant||'Base',co:x.data.co,grade:x.data.grade,cert:x.cert,cost:null,ev:x.data.value,cl:x.data.value,conf:x.data.confidence,lastSale:x.data.lastSale||null,language:x.data.language||'English',flag:null}))};
   POS.unshift(p); persist(true,p); scanBatch=scanBatch.filter(x=>!fresh.includes(x)); toast(p.name+' saved'); setPending('New Collection'); go('coll',p.id);
@@ -2627,22 +2677,32 @@ function bindScan(){
 async function startCam(){
   stopAuto(); clearTimeout(camIdleT);
   try{
-    if(!camLive()){ hardStopCam(); camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false}); }
-    const v=$('#camV'); if(!v){stopCam();return;} v.srcObject=camStream; await v.play(); fitVideo(); v.onloadedmetadata=fitVideo; v.onresize=fitVideo; addZoom(); try{ const tr=camStream.getVideoTracks()[0], cp=tr.getCapabilities?tr.getCapabilities():{}; if(cp.focusMode&&cp.focusMode.includes('continuous')) tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{}); }catch(e){} if(IS_LIVE&&!isRecv()) setTimeout(()=>ocrReady().catch(()=>{}),1500);
+    if(!camLive()){ hardStopCam(); if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('This browser can’t open the camera here. Open the site in Safari or Chrome (not inside another app).'),{name:'NoMedia'});
+      let last; for(const v of [{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},{facingMode:'environment'},true]){
+        try{ camStream=await navigator.mediaDevices.getUserMedia({video:v,audio:false}); break; }catch(x){ last=x; if(x&&/NotAllowed|Security/.test(x.name)) break; } }
+      if(!camStream) throw last; }
+    const v=$('#camV'); if(!v){stopCam();return;} v.srcObject=camStream; await v.play().catch(()=>{ throw new Error('play'); }); fitVideo(); v.onloadedmetadata=fitVideo; v.onresize=fitVideo; addZoom(); try{ const tr=camStream.getVideoTracks()[0], cp=tr.getCapabilities?tr.getCapabilities():{}; if(cp.focusMode&&cp.focusMode.includes('continuous')) tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{}); }catch(e){} if(IS_LIVE&&!isRecv()) setTimeout(()=>ocrReady().catch(()=>{}),1500);
     $('#camOff').classList.add('hidden');
     if(autoScan) startAuto();
-  }catch(e){ camStream=null; const o=$('#camOff'); if(o) o.classList.remove('hidden'); }
+  }catch(e){ const why=e&&e.name==='NotAllowedError'?'Camera access is blocked. In Safari tap aA → Website Settings → Camera → Allow (Chrome: lock icon → Camera → Allow), then tap Try camera again.':e&&e.name==='NotReadableError'?'Another app is using the camera. Close it, then tap Try camera again.':e&&e.name==='NotFoundError'?'No camera found on this device.':e&&/play/i.test(String(e.message||''))?'Tap Try camera again to start the camera.':(e&&e.message)||'Camera could not start.';
+    if(!(e&&e.name==='AbortError'&&camLive())){ if(!camLive()) camStream=null; const o=$('#camOff'); if(o){ o.classList.remove('hidden'); const pp=o.querySelector('p'); if(pp) pp.textContent=why; } } }
 }
-function fitVideo(){ const v=$('#camV'), w=$('#camwrap'); if(!v||!w||!v.videoWidth) return; const W=w.clientWidth,H=w.clientHeight,k=Math.max(W/v.videoWidth,H/v.videoHeight); const vw=v.videoWidth*k, vh=v.videoHeight*k;
+let ZOOM=1, DZOOM=1; try{ ZOOM=Math.min(4,Math.max(1,+localStorage.getItem('acv_zoom')||1)); }catch(e){}
+function fitVideo(){ const v=$('#camV'), w=$('#camwrap'); if(!v||!w||!v.videoWidth) return; const W=w.clientWidth,H=w.clientHeight,k=Math.max(W/v.videoWidth,H/v.videoHeight)*(isRecv()?1:DZOOM); const vw=v.videoWidth*k, vh=v.videoHeight*k;
   Object.assign(v.style,{width:vw+'px',height:vh+'px',left:(W-vw)/2+'px',top:(H-vh)/2+'px',right:'auto',bottom:'auto',objectFit:'fill'}); }
 addEventListener('resize',()=>setTimeout(fitVideo,120));
 // Optical zoom pill when the camera supports it (more pixels on the small label barcode)
-function addZoom(){ const w=$('#camwrap'); if(!w||!camStream) return; const tr=camStream.getVideoTracks()[0]; const cap=tr&&tr.getCapabilities?tr.getCapabilities():{};
-  const old=$('#zoomBtn'); if(old) old.remove(); if(!cap||!cap.zoom||!(cap.zoom.max>cap.zoom.min)) return;
-  const lv=[cap.zoom.min,Math.min(cap.zoom.max,2),Math.min(cap.zoom.max,3)].filter((v,i,a)=>a.indexOf(v)===i); let i=0;
-  const b=document.createElement('button'); b.id='zoomBtn'; b.className='glass zoom-btn'; b.textContent='1×'; b.setAttribute('aria-label','Camera zoom');
-  b.onclick=async e=>{ e.stopPropagation(); i=(i+1)%lv.length; try{ await tr.applyConstraints({advanced:[{zoom:lv[i]}]}); b.textContent=(Math.round(lv[i]/lv[0]*10)/10)+'×'; }catch(x){ toast('Zoom not available'); } };
-  w.appendChild(b); }
+// Zoom pill: 1× 2× 3× 4×. Uses the camera's own zoom when the browser allows it, otherwise zooms the picture (the scan frame still maps exactly).
+function addZoom(){ const w=$('#camwrap'); if(!w||!camStream) return; const old=$('#zoomBtn'); if(old) old.remove(); if(isRecv()){ DZOOM=1; fitVideo(); return; }
+  const tr=camStream.getVideoTracks()[0]; const cap=tr&&tr.getCapabilities?tr.getCapabilities():{}; const hw=cap&&cap.zoom&&cap.zoom.max>cap.zoom.min?cap.zoom:null;
+  const apply=async z=>{ ZOOM=z; try{ localStorage.setItem('acv_zoom',z); }catch(e){} let got=1;
+    if(hw){ const want=Math.min(hw.max,hw.min*z); try{ await tr.applyConstraints({advanced:[{zoom:want}]}); got=want/hw.min; }catch(x){ got=1; } }
+    DZOOM=Math.max(1,z/got); fitVideo(); b.textContent=z+'×';
+    // zoomed in, the slab looks bigger on screen, so the frame grows with it
+    const fr=$('#frame'), cw=$('#camwrap'), shp=$('#sheet'); if(fr){ const ft=[78,66,58,52][z-1], room=cw&&shp?Math.max(60,cw.getBoundingClientRect().bottom-shp.getBoundingClientRect().top+(z>2?10:34)):70, fb=z===1?128:Math.round(Math.max(room,[128,room+20,room+8,room][z-1])); fr.style.setProperty('--ft',ft+'px'); fr.style.setProperty('--fb',fb+'px'); fr.style.setProperty('--fw',(z>1?98:94)+'vw'); fr.style.setProperty('--fmax',(760+z*60)+'px'); } };
+  const b=document.createElement('button'); b.id='zoomBtn'; b.className='glass zoom-btn'; b.setAttribute('aria-label','Camera zoom');
+  b.onclick=e=>{ e.stopPropagation(); apply(ZOOM>=4?1:ZOOM+1); };
+  const pt=$('#photoTop'); if(pt&&pt.parentElement){ b.classList.add('in-top'); let g=pt.parentElement; if(!g.classList.contains('zgrp')){ const z=document.createElement('div'); z.className='zgrp'; g.insertBefore(z,pt); z.appendChild(pt); g=z; } g.insertBefore(b,pt); } else w.appendChild(b); apply(ZOOM); }
 // Leaving Scan keeps the camera warm for 60 s, so coming back opens instantly without asking for the camera again.
 let camIdleT=null;
 function stopCam(){ stopAuto(); const v=$('#camV'); if(v) v.srcObject=null; clearTimeout(camIdleT); if(camStream) camIdleT=setTimeout(hardStopCam,60000); }
@@ -2656,6 +2716,7 @@ function frameSig(c){ const cr=frameCrop(c)||c; const W=24,H=40,t=document.creat
   let m=0; for(const v of a) m+=v; m/=a.length; let sd=0; for(const v of a) sd+=(v-m)*(v-m); return {a,edge:e/(W*H),sd:Math.sqrt(sd/a.length)}; }
 const sigDiff=(p,q)=>{ if(!p||!q) return 255; let s=0; for(let i=0;i<p.a.length;i++) s+=Math.abs(p.a[i]-q.a[i]); return s/p.a.length; };
 function startAuto(){ stopAuto(); autoSig=null; autoLast=null; autoSteady=0; autoDup=null; autoTimer=setInterval(async()=>{ if(busy||reviewing||!camStream) return; const c=grab(); if(!c) return; const lab=isRecv()?null:labelCrop(frameCrop(c)); const code=(lab&&await decode(lab,true))||await decode(c,true);
+  if(isRecv()&&rcPopOpen()) return;
   if(code&&isRecv()){ const t=parseTracking(code); if(t.num&&!RECV.some(x=>x.num===t.num&&Date.now()-x.t<8000)) lockIn(c,false,code); return; }
   if(isRecv()) return;
   const sg=frameSig(c), card=sg.edge>16&&sg.sd>22;
@@ -2685,7 +2746,7 @@ async function lockIn(c,fromPhoto,known){
   if(!code&&!isRecv()){ if(lm) lm.textContent='Reading cert number…'; const n=(lab&&await ocrCert(lab))||await ocrCert(shrinkTo(crop||c,1800)); if(n){ code=n; toast('Cert '+n+' read from the label · check it matches'); } }
   if(lm) lm.textContent=code?'Locked':'No barcode found';
   if(fm) fm.classList.toggle('miss',!code);
-  if(isRecv()) recvCode(code||''); else addScan({cert:code||'',img:slabShot(crop||c)});
+  if(isRecv()) recvCode(code||''); else addScan({cert:code||'',img:slabShot(c,crop)});
   setTimeout(()=>{ if(fr) fr.classList.remove('on'); if(fm) fm.classList.remove('locked','miss'); busy=false; }, 1300);
 }
 // Crop a full camera frame to the on-screen scan frame (video is drawn object-fit: cover), with a little padding.
@@ -2718,8 +2779,46 @@ async function ocrCert(cv){ if(!cv) return null; try{ const w=await ocrReady(); 
     return best; }catch(e){ console.warn('ocr',e); return null; } }
 // Card photo like the demo: the slab inside the scan frame, cropped to slab shape (310:522), 520px wide.
 function shrinkTo(c,max){ const k=Math.min(1,max/Math.max(c.width,c.height)); if(k===1) return c; const t=document.createElement('canvas'); t.width=Math.round(c.width*k); t.height=Math.round(c.height*k); t.getContext('2d').drawImage(c,0,0,t.width,t.height); return t; }
-function slabShot(c){ const A=310/522; let w=c.width,h=c.height,x=0,y=0; if(w/h>A){ const nw=h*A; x=(w-nw)/2; w=nw; } else { const nh=w/A; y=(h-nh)/2; h=nh; }
-  const t=document.createElement('canvas'); t.width=520; t.height=Math.round(520/A); t.getContext('2d').drawImage(c,x,y,w,h,0,0,t.width,t.height); return t.toDataURL('image/jpeg',.82); }
+// Find the slab inside a photo: pixels that differ from the border colour or sit on strong edges, then the box that holds most of them.
+function slabBox(c){ try{
+  const S=360, k=Math.min(1,S/Math.max(c.width,c.height)), W=Math.max(8,Math.round(c.width*k)), H=Math.max(8,Math.round(c.height*k));
+  const t=document.createElement('canvas'); t.width=W; t.height=H; const g=t.getContext('2d',{willReadFrequently:true}); g.drawImage(c,0,0,W,H);
+  const d=g.getImageData(0,0,W,H).data, L=new Float32Array(W*H); for(let i=0;i<W*H;i++) L[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];
+  const bw=Math.max(2,Math.round(Math.min(W,H)*.04)), br=[],bg_=[],bb=[];
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ if(x<bw||y<bw||x>=W-bw||y>=H-bw){ const i=(y*W+x)*4; br.push(d[i]); bg_.push(d[i+1]); bb.push(d[i+2]); } }
+  const med=a=>{ a.sort((p,q)=>p-q); return a[a.length>>1]; }, R=med(br),G=med(bg_),B=med(bb);
+  // thresholds adapt to the background: a textured mat or desk has busy edges and colour noise of its own
+  const DC=new Float32Array(W*H), GR=new Float32Array(W*H), bd=[], bgr=[];
+  for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ const i=y*W+x, j=i*4; DC[i]=Math.abs(d[j]-R)+Math.abs(d[j+1]-G)+Math.abs(d[j+2]-B); GR[i]=Math.abs(L[i+1]-L[i-1])+Math.abs(L[i+W]-L[i-W]);
+    if(x<=bw||y<=bw||x>=W-bw-1||y>=H-bw-1){ bd.push(DC[i]); bgr.push(GR[i]); } }
+  const pct=(a,q)=>{ a.sort((p,q2)=>p-q2); return a[Math.min(a.length-1,Math.floor(a.length*q))]||0; };
+  const tDC=Math.max(60,pct(bd,.95)*1.6), tGR=Math.max(38,pct(bgr,.98)*1.8);
+  const fg=new Uint8Array(W*H); for(let i=0;i<W*H;i++) if(DC[i]>tDC||GR[i]>tGR) fg[i]=1;
+  // needs a run of rows/columns (ignores 1–2 px lines like a phone frame or a table seam)
+  const span=(a,n,th)=>{ const q=Math.max(3,Math.round(a.length*.012)), ok=i=>{ for(let k=0;k<q;k++) if(!(a[i+k]>=n*th)) return false; return true; }; let lo=-1,hi=-1; for(let i=0;i+q<=a.length;i++) if(ok(i)){ lo=i; break; } for(let i=a.length-q;i>=0;i--) if(ok(i)){ hi=i+q-1; break; } return [lo,hi]; };
+  const proj=m=>{ const r=new Float32Array(H), c=new Float32Array(W); for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(m[y*W+x]){ r[y]++; c[x]++; } return [r,c]; };
+  // 1st try: colour only (the slab body against the mat), needs most of a row/column → tight to the plastic edge
+  let [rows,cols]=proj(fg), [y0,y1]=span(rows,W,.12), [x0,x1]=span(cols,H,.12);
+  // inside that box the slab should fill most columns/rows; otherwise fall back to colour + edges
+  const okBox=()=>x0>=0&&y0>=0&&(x1-x0+1)*(y1-y0+1)>=W*H*.12;
+  if(!okBox()){ [rows,cols]=proj(fg); [y0,y1]=span(rows,W,.12); [x0,x1]=span(cols,H,.12); }
+  if(x0<0||y0<0) return null;
+  // snap each side to the slab's outer edge: the strongest straight edge in the outer band of the box
+  { const bw2=x1-x0+1, bh2=y1-y0+1, vx=new Float32Array(W), hy=new Float32Array(H);
+    for(let y=y0;y<=y1;y++) for(let x=Math.max(1,x0);x<=Math.min(W-2,x1);x++){ const i=y*W+x; vx[x]+=Math.abs(L[i+1]-L[i-1]); }
+    for(let y=Math.max(1,y0);y<=Math.min(H-2,y1);y++) for(let x=x0;x<=x1;x++){ const i=y*W+x; hy[y]+=Math.abs(L[i+W]-L[i-W]); }
+    const peak=(a,from,to,step)=>{ let best=-1,bv=0; for(let i=from;step>0?i<=to:i>=to;i+=step){ if(a[i]>bv){ bv=a[i]; best=i; } } if(best<0) return -1; for(let i=from;step>0?i<=best:i>=best;i+=step) if(a[i]>=bv*.6) return i; return best; };
+    const bx=Math.max(2,Math.round(bw2*.18)), by=Math.max(2,Math.round(bh2*.12));
+    const nx0=peak(vx,x0,x0+bx,1), nx1=peak(vx,x1,x1-bx,-1), ny0=peak(hy,y0,y0+by,1), ny1=peak(hy,y1,y1-by,-1);
+    void nx0; void nx1; void ny0; void ny1; }
+  const bwid=x1-x0+1, bhei=y1-y0+1; if(bwid*bhei<W*H*.12||(bwid>W*.97&&bhei>H*.97)) return null;
+  const px=Math.round(bwid*.014)+1, py=Math.round(bhei*.006)+1;
+  const X0=Math.max(0,x0-px), Y0=Math.max(0,y0-py), X1=Math.min(W,x1+px+1), Y1=Math.min(H,y1+py+1);
+  return {x:X0/k,y:Y0/k,w:(X1-X0)/k,h:(Y1-Y0)/k};
+}catch(e){ return null; } }
+function slabShot(c,fallback){ const A=310/522; let b=slabBox(c); if(!b&&fallback){ c=fallback; b=slabBox(c); } else if(!b) {} let x=0,y=0,w=c.width,h=c.height;
+  if(b){ x=b.x; y=b.y; w=b.w; h=b.h; } else { if(fallback){ c=fallback; w=c.width; h=c.height; } if(w/h>A){ const nw=h*A; x=(w-nw)/2; w=nw; } else { const nh=w/A; y=(h-nh)/2; h=nh; } }
+  const ow=520, oh=Math.round(ow*h/w); const t=document.createElement('canvas'); t.width=ow; t.height=Math.min(oh,1100); t.getContext('2d').drawImage(c,x,y,w,h,0,0,t.width,t.height); return t.toDataURL('image/jpeg',.85); }
 function thumb(c){ const w=200,h=Math.round(c.height*w/c.width); const t=document.createElement('canvas'); t.width=w; t.height=h; t.getContext('2d').drawImage(c,0,0,w,h); return t.toDataURL('image/jpeg',.7); }
 let zx=null;
 const ZXW_OPTS={formats:['Code128','Code39','QRCode','DataMatrix','ITF','EAN-13'],tryHarder:true,tryRotate:true,tryInvert:true,tryDownscale:true,maxNumberOfSymbols:1};
@@ -2907,7 +3006,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest('[data-delall],[
   if(bigArm!==key){ bigArm=key; a.classList.add('armed'); a.querySelector('span').textContent=all?`Tap again to delete ${p.cards.length} cards`:'Tap again to delete this collection'; setTimeout(()=>{ if(bigArm===key){ bigArm=null; render(); } },4000); return; }
   bigArm=null;
   if(all){ const n=p.cards.length; p.cards.length=0; p.updated='Dec 02'; persist(false,p); render(); toast(`${n} card${n===1?'':'s'} deleted`); return; }
-  const name=collLabel(p); POS.splice(POS.indexOf(p),1);
+  const name=collLabel(p); POS.splice(POS.indexOf(p),1); delete PO_SHEETS[id]; delete PO_NAMES[id]; delete SHEET_COST[id]; try{ localStorage.setItem('acv_sheets',JSON.stringify(PO_SHEETS)); localStorage.setItem('acv_names',JSON.stringify(PO_NAMES)); }catch(e){}
   try{ const ids=JSON.parse(localStorage.getItem('acv_new_ids')||'[]').filter(x=>x!==id); localStorage.setItem('acv_new_ids',JSON.stringify(ids)); localStorage.setItem('acv_new_pos',JSON.stringify(POS.filter(x=>ids.includes(x.id)))); }catch(e){}
   if(API_MODE) apiSave({kind:'podelete',id}); else if(DB){ try{ DB.collection('pos').doc(docId(id)).delete(); }catch(e){} }
   go('collection'); toast(name+' deleted'); },true);
@@ -3011,7 +3110,7 @@ function sendOrder(){
   if(!filled.length){toast('Add at least one card');return;}
   const missing=filled.filter(r=>pre?!r.cert:!r.comp);
   if(missing.length){toast(missing.length+(pre?' cards need a cert number':' cards need a raw comp'));return;}
-  const n=seqMax()+1;
+  const n=+nextPO().split('-').pop();
   const num=v=>parseFloat(String(v||'').replace(/[$,]/g,''))||0;
   const p={id:'PO-2026-'+n,type:subType,status:'submitted',created:'Dec 01, 2026',updated:'Dec 01',carrier:'',tracking:'',
     cards:filled.map(r=>pre?{name:r.name||'Cert lookup pending',set:r.set||'—',no:'',par:'—',co:r.co,grade:r.grade||'—',cert:r.cert,cost:num(r.cost),ev:null}
@@ -3019,6 +3118,8 @@ function sendOrder(){
   POS.unshift(p); persist(true,p); rows=[]; toast(p.id+' submitted'); go('po',p.id);
 }
 function persist(isNew,p){
+  // a brand-new collection starts with no Google Sheet (even if its number was used before by a deleted one)
+  if(isNew&&p&&p.id!==DEMO_ID){ delete PO_SHEETS[p.id]; delete SHEET_COST[p.id]; delete p.sheetCost; if(PO_NAMES[p.id]&&PO_NAMES[p.id]!==p.name) PO_NAMES[p.id]=p.name||''; try{ localStorage.setItem('acv_sheets',JSON.stringify(PO_SHEETS)); localStorage.setItem('acv_names',JSON.stringify(PO_NAMES)); }catch(e){} }
   if(p&&!p.owner&&me&&!isAdmin()){ p.owner=me.id; p.vendor=me.company; }
   syncPO(p);
   try{
