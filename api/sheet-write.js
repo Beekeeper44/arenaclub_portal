@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
       if (j.error) throw err(400, 'Sheet: ' + j.error); return send(res, 200, j);
     }
     if (!cards.length) throw err(400, 'No cards to write');
-    const payload = JSON.stringify({ secret, sheetId, gid, cards, includeComp: !!b.includeComp, bucket: ['500', '100', '1'].includes(String(b.bucket)) ? String(b.bucket) : '', wid: String(b.wid || '').slice(0, 80) });
+    const payload = JSON.stringify({ secret, sheetId, gid, cards, includeComp: !!b.includeComp, bucket: ['500', '100', '1'].includes(String(b.bucket)) ? String(b.bucket) : '', wid: String(b.wid || '').slice(0, 80), by: String(b.by || '').slice(0, 120) });
     const j = await callScript(target, payload);
     if (j.error && /not allowed/i.test(j.error)) throw err(403, 'Sheet writer refused the secret. In Apps Script → Project Settings → Script properties, SECRET must be exactly the same text as SHEETS_WRITE_SECRET in Vercel (no quotes or spaces). After changing Vercel, redeploy the site.');
     if (j.error) throw err(502, 'Sheet: ' + j.error);

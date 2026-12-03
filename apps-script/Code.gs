@@ -32,7 +32,7 @@ function doPost(e) {
     var cache = CacheService.getScriptCache(), wid = body.wid ? 'w:' + String(body.wid).slice(0, 80) : '';
     if (wid) { var seen = cache.get(wid); if (seen) return out_(JSON.parse(seen)); }
     var lock = LockService.getScriptLock(); lock.waitLock(20000);
-    try { var res = write_(sh, body.cards || [], !!body.includeComp, String(body.bucket || '')); if (wid && res.ok) cache.put(wid, JSON.stringify(res), 600); return out_(res); } finally { lock.releaseLock(); }
+    try { var res = write_(sh, body.cards || [], !!body.includeComp, String(body.bucket || ''), String(body.by || '')); if (wid && res.ok) cache.put(wid, JSON.stringify(res), 600); return out_(res); } finally { lock.releaseLock(); }
   } catch (err) { return out_({ error: String(err && err.message || err) }); }
 }
 
@@ -43,7 +43,7 @@ function okAuth_(body, secret) {
   return mac === String(body.sig);
 }
 
-function write_(sh, cards, includeComp, bucket) {
+function write_(sh, cards, includeComp, bucket, by) {
   var lastRow = Math.max(sh.getLastRow(), 3), lastCol = Math.min(sh.getLastColumn(), 120);
   var top = sh.getRange(1, 1, Math.min(30, lastRow), lastCol).getValues();
   var H = -1;
@@ -85,6 +85,9 @@ function write_(sh, cards, includeComp, bucket) {
       sh.getRange(start, seg[0][0] + 1, b.list.length, seg.length).setValues(b.list.map(function (c) { return seg.map(function (f) { return f[1](c); }); }));
       s = e + 1;
     }
+    // who added these rows (edit history shows the script's account, so the note names the real person)
+    if (by) { var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'MMM d, h:mm a');
+      sh.getRange(start, b.cert + 1, b.list.length, 1).setNotes(b.list.map(function () { return ['Added by ' + by + ' via AC Vendors · ' + stamp]; })); }
     added += b.list.length;
   });
   return { ok: true, updated: 0, added: added, skipped: [], tab: sh.getName() };

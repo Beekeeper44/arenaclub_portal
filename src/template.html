@@ -1023,6 +1023,31 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
   body:has(#view.full) .top{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.flash.go,.shim-bar{animation:none}}
+
+/* ---- phone app chrome: glass top bar (avatar · logo · actions) and a floating pill tab bar, dark mode ---- */
+@media (max-width:900px){
+  .top{display:grid!important;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;background:rgba(8,12,9,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px;position:relative;z-index:96}
+  .top>.sp,.top>.phone-btn{display:none!important}
+  .top #topAv{grid-column:1;grid-row:1;width:38px;height:38px;font-size:13px;box-shadow:0 0 0 2px rgba(57,255,20,.35)}
+  .top .top-logo{grid-column:2;grid-row:1;justify-self:center;height:30px}
+  .top .t-acts{grid-column:3;grid-row:1;display:flex;align-items:center;gap:4px}
+  .top .t-acts .icon-btn{width:40px;height:40px;border-radius:12px;background:transparent;border:0}
+  .top .t-acts .icon-btn svg{width:23px;height:23px;stroke:#e8f2ea}
+  .tabbar{background:transparent!important;border-top:0!important;padding:6px 12px max(10px,calc(4px + env(safe-area-inset-bottom,0px)))!important}
+  .tabbar .tb-pill{flex:1;display:flex;align-items:stretch;gap:2px;padding:5px;border-radius:30px;background:rgba(24,31,26,.86);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
+  .tabbar .tb-pill button{flex:1;border-radius:24px;padding:7px 0 6px;gap:2px;font-size:10.5px;color:#9fb2a4}
+  .tabbar .tb-pill button .clip{width:24px;height:24px}
+  .tabbar .tb-pill [aria-current="page"]{background:rgba(57,255,20,.14);color:#39FF14}
+  .tabbar .tb-pill [aria-current="page"]::before{display:none}
+}
+
+@media (max-width:900px){
+  #view{transition:transform .18s ease}
+  .ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:200;width:34px;height:34px;border-radius:50%;background:rgba(24,31,26,.92);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center;pointer-events:none;transform:translate(-50%,0)}
+  .ptr span{width:16px;height:16px;border-radius:50%;border:2.5px solid #39FF14;border-right-color:transparent}
+  .ptr.go{background:#39FF14}.ptr.go span{border-color:#05140a;border-right-color:transparent}
+  button,a,[data-go],.cl-row,.col-row,.tile{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>(function(){ var live=/\.vercel\.app$/.test(location.hostname)||/[?&]cl=1\b/.test(location.search); var base=window.__ZXW_BASE||(live?"/vendor/":"https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/"); var s=document.createElement("script"); s.src=live||window.__ZXW_BASE?base+"zxing-reader.js":base+"iife/reader/index.js"; s.async=true; s.onload=function(){ try{ ZXingWASM.prepareZXingModule({overrides:{locateFile:function(p,pre){ return p.endsWith(".wasm")?(live||window.__ZXW_BASE?base+p:base+"reader/"+p):pre+p; }},fireImmediately:true}); }catch(e){} }; document.head.appendChild(s); })();</script>
@@ -1073,12 +1098,11 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
   <div class="scrim" id="scrim"></div>
   <div class="main">
     <header class="top">
-      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <img class="top-logo" src="LOGO_SRC" alt="Arena Club">
       <h1 id="title">Home</h1>
       <div class="sp"></div>
       <div class="view-tog phone-btn" id="phoneBtn" role="group" aria-label="View"><button data-view="desktop" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Desktop</span></button><button data-view="mobile" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span>Mobile</span></button></div>
-      <button class="icon-btn" aria-label="Notifications" id="bell"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span></button>
+      <div class="t-acts"><button class="icon-btn" aria-label="Notifications" id="bell"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span></button><button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
       <button class="avatar" id="topAv" aria-label="My account">NW</button>
     </header>
     <main id="view"></main>
@@ -1312,8 +1336,8 @@ function drawNav(){
 let signed=false;
 function drawTabs(){
   const T=[['home','Home'],['scan','Scan'],['collection','Collections'],['history','History']];
-  $('#tabbar').innerHTML=T.map(([k,l])=>`<button data-go="${k}" ${signed&&(route===k||(route==='po'&&k==='history'))?'aria-current="page"':''}>${CLIP[k]}<span>${l}</span></button>`).join('')+
-    `<button id="authTab" ${signed?'':'aria-current="page"'}>${signed?CLIP.logout:CLIP.login}<span>${signed?'Log Out':'Log In'}</span></button>`;
+  $('#tabbar').innerHTML='<div class="tb-pill">'+T.map(([k,l])=>`<button data-go="${k}" ${signed&&(route===k||(route==='po'&&k==='history'))?'aria-current="page"':''}>${CLIP[k]}<span>${l}</span></button>`).join('')+
+    `<button id="authTab" ${signed?'':'aria-current="page"'}>${signed?CLIP.logout:CLIP.login}<span>${signed?'Log Out':'Log In'}</span></button></div>`;
   $('#authTab').onclick=()=>{ if(signed) signOut(); else $('#em').focus(); };
 }
 let NAV_BACK=false, NAV_LASTP=null;
@@ -1740,7 +1764,7 @@ async function sheetDirect(u,body){ const t=await sheetPass(u); const r=await fe
 function writeSheet(p,cards,n,bucket){ const u=PO_SHEETS[p.id]; if(!u){ toast('Link a Google Sheet to this PO first'); return Promise.resolve(); }
   if(!cards.length){ toast('No cards in this group to write'); return Promise.resolve(); }
   const rows=cards.map(c=>({cert:String(c.cert||'').replace(/\D/g,''),grader:String(c.co||'').toLowerCase(),desc:sheetDesc(c),lastSale:sheetDate(c.lastSale&&c.lastSale.date),confidence:c.conf??c.confidence??'',clEv:+(+(c.cl??c.ev??0)).toFixed(2),comp:c.comp??''})).filter(c=>c.cert);
-  const body={cards:rows,includeComp:rows.some(c=>c.comp!==''),bucket:bucket||'',wid:p.id+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}, t0=Date.now();
+  const body={cards:rows,includeComp:rows.some(c=>c.comp!==''),bucket:bucket||'',wid:p.id+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),by:me?((me.name||me.email||'')+(me.company&&!isAdmin()?' ('+me.company+')':isAdmin()?' (Arena Club)':'')):''}, t0=Date.now();
   toast(`Writing ${n||rows.length+' cards'} to the sheet…`,60000);
   const done=j=>toast(`Added ${j.added} row${j.added===1?'':'s'} to the sheet${bucket&&SHEET_START[bucket]?' at column '+SHEET_START[bucket]:''} · ${((Date.now()-t0)/1000).toFixed(1)}s`);
   return sheetDirect(u,body).then(done).catch(e=>{
@@ -2855,7 +2879,10 @@ async function lockIn(c,fromPhoto,known){
   for(let t=0;!code&&!fromPhoto&&t<3&&camStream;t++){ // the camera may still be focusing: try a few more frames
     if(lm) lm.textContent='Focusing…'; await new Promise(z=>setTimeout(z,220)); const c2=grab(); if(!c2) break; const l2=labelCrop(frameCrop(c2));
     code=(l2&&await decode(l2,true))||await decode(c2,true); }
-  if(!code&&!isRecv()){ if(lm) lm.textContent='Reading cert number…'; const n=(lab&&await ocrCert(lab))||await ocrCert(shrinkTo(crop||c,1800)); if(n){ code=n; toast('Cert '+n+' read from the label · check it matches'); } }
+  if(!code&&!isRecv()){ if(lm) lm.textContent='Reading cert number…';
+    const base=crop||c, topPart=f=>{ const t=document.createElement('canvas'); t.width=base.width; t.height=Math.round(base.height*f); t.getContext('2d').drawImage(base,0,0); return t; };
+    const all=[...(lab?await ocrCands(lab):[]),...await ocrCands(shrinkTo(topPart(.45),1800)),...await ocrCands(shrinkTo(base,1800))]; const n=ocrVote(all);
+    if(n){ code=n; toast(`Cert ${n} read from the label (${guessCo(n)}) · check it matches`,5000); } else toast('Couldn’t read the cert number · try Photo, or type it in Manual entry',6000,'err'); }
   if(lm) lm.textContent=code?'Locked':'No barcode found';
   if(fm) fm.classList.toggle('miss',!code);
   if(isRecv()) recvCode(code||''); else addScan({cert:code||'',img:slabShot(c,crop)});
@@ -2886,15 +2913,22 @@ function ocrReady(){ if(ocrP) return ocrP; ocrP=(async()=>{ if(!window.Tesseract
 function bw(cv){ const t=document.createElement('canvas'); t.width=cv.width; t.height=cv.height; const g=t.getContext('2d'); g.drawImage(cv,0,0); const im=g.getImageData(0,0,t.width,t.height), d=im.data;
   let sum=0; for(let i=0;i<d.length;i+=4){ const v=d[i]*.3+d[i+1]*.59+d[i+2]*.11; d[i]=v; sum+=v; } const m=sum/(d.length/4);
   for(let i=0;i<d.length;i+=4){ const v=d[i]<m*.78?0:255; d[i]=d[i+1]=d[i+2]=v; } g.putImageData(im,0,0); return t; }
-async function ocrCert(cv){ if(!cv) return null; try{ const w=await ocrReady(); let best=null;
+async function ocrCands(cv){ if(!cv) return []; try{ const w=await ocrReady(); const out=[];
     // small photos are upscaled first; digits split by a stray space on one line are joined (BGS 0009132280 often reads as "0009132 280")
     const up=c=>{ const k=Math.max(1,Math.min(4,1600/c.width)); if(k===1) return c; const t=document.createElement('canvas'); t.width=Math.round(c.width*k); t.height=Math.round(c.height*k); const g=t.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(c,0,0,t.width,t.height); return t; };
     const score=x=>/^00\d{8}$/.test(x)?100:/^\d{10}$/.test(x)?90:/^\d{8,9}$/.test(x)?80:/^\d{7}$/.test(x)?70:0;
+    // min-channel threshold: dark print on gold (BGS back), silver (BGS front) or white (SGC) labels
+    const minbw=c=>{ const t=document.createElement('canvas'); t.width=c.width; t.height=c.height; const g=t.getContext('2d'); g.drawImage(c,0,0); const im=g.getImageData(0,0,t.width,t.height), d=im.data; let sum=0, n=d.length/4;
+      for(let i=0;i<d.length;i+=4){ const v=Math.min(d[i],d[i+1],d[i+2]); d[i]=v; sum+=v; } const m=sum/n; for(let i=0;i<d.length;i+=4){ const v=d[i]<m*.72?0:255; d[i]=d[i+1]=d[i+2]=v; } g.putImageData(im,0,0); return t; };
     const big=up(cv);
-    for(const src of [big,bw(big)]){ const r=await w.recognize(src); const lines=(r.data.text||'').split('\n').map(l=>l.replace(/[^0-9 ]/g,' ').trim()).filter(Boolean); const cand=[];
-      lines.forEach(l=>{ const parts=l.split(/\s+/); parts.forEach((x,i)=>{ cand.push(x); if(parts[i+1]) cand.push(x+parts[i+1]); if(parts[i+1]&&parts[i+2]) cand.push(x+parts[i+1]+parts[i+2]); }); });
-      for(const x of cand){ const sc=score(x); if(sc&&(!best||sc>score(best))) best=x; } if(best&&score(best)>=90) break; }
-    return best; }catch(e){ console.warn('ocr',e); return null; } }
+    const VW=[3,2,1]; for(const [vi,src] of [big,minbw(big),bw(big)].entries()){ let best=null, bestSc=0; const r=await w.recognize(src); const lines=(r.data.text||'').split('\n').map(l=>l.replace(/[^0-9 ]/g,' ').trim()).filter(Boolean); const cand=[];
+      // a number printed whole beats one glued from pieces (a stray "1" + "4615283" must not beat "3615283")
+      lines.forEach(l=>{ const parts=l.split(/\s+/); parts.forEach((x,i)=>{ cand.push([x,0]); if(parts[i+1]) cand.push([x+parts[i+1],15]); if(parts[i+1]&&parts[i+2]) cand.push([x+parts[i+1]+parts[i+2],20]); }); });
+      for(const [x,pen] of cand){ const sc=score(x)-(score(x)?pen:0); if(sc>0&&sc>bestSc){ best=x; bestSc=sc; } } if(best) out.push([best,bestSc,VW[vi]]); }
+    return out; }catch(e){ console.warn('ocr',e); return null; } }
+// Pick the cert seen most often across reads (each crop × each clean-up; the untouched photo counts most); ties go to the more cert-like number.
+function ocrVote(list){ const m={}; list.forEach(([x,sc,w])=>{ m[x]=m[x]||{n:0,sc:0}; m[x].n+=w||1; m[x].sc=Math.max(m[x].sc,sc); }); const k=Object.keys(m).sort((a,b)=>m[b].n-m[a].n||m[b].sc-m[a].sc); return k[0]||null; }
+async function ocrCert(cv){ return ocrVote(await ocrCands(cv)); }
 // Card photo like the demo: the slab inside the scan frame, cropped to slab shape (310:522), 520px wide.
 function shrinkTo(c,max){ const k=Math.min(1,max/Math.max(c.width,c.height)); if(k===1) return c; const t=document.createElement('canvas'); t.width=Math.round(c.width*k); t.height=Math.round(c.height*k); t.getContext('2d').drawImage(c,0,0,t.width,t.height); return t; }
 // Find the slab inside a photo: pixels that differ from the border colour or sit on strong edges, then the box that holds most of them.
@@ -3486,6 +3520,24 @@ if(!IN_PHONE&&PREVIEW){
   const R=document.documentElement; R.classList.add('in-frame',window.__PHONE===1?'in-phone':'in-desk');
   addEventListener('message',e=>{ const v=e.data&&e.data.acvView; if(!v) return; R.classList.toggle('in-phone',v==='mobile'); R.classList.toggle('in-desk',v==='desktop'); if(typeof render==='function') render(); });
 }
+
+/* ---------- phone gestures: swipe between tabs, swipe from the left edge to go back, pull down to refresh ---------- */
+(function(){
+  const TABS=['home','scan','collection','history'], phone=()=>window.matchMedia('(max-width:900px)').matches;
+  let sx=0, sy=0, st=0, edge=false, ok=false, pull=false, el=null, ind=null;
+  const skip=t=>t.closest('input,textarea,select,[contenteditable],.cam-top,.sheet,.rc-pop-m,.modal,.ship-m,.acct-wrap,.nav,.rv,.seg,.chips,.f-chips,.ms-scroll,[data-noswipe]')||(()=>{ for(let n=t;n&&n!==document.body;n=n.parentElement){ if(n.scrollWidth>n.clientWidth+4){ const o=getComputedStyle(n).overflowX; if(o==='auto'||o==='scroll') return true; } } return false; })();
+  document.addEventListener('touchstart',e=>{ if(!phone()||!signed||e.touches.length!==1) { ok=false; return; } const t=e.touches[0]; sx=t.clientX; sy=t.clientY; st=Date.now(); edge=sx<26; el=e.target; ok=edge||!skip(e.target);
+    const v=$('#view'); pull=ok&&!edge&&v&&v.scrollTop<=0&&route!=='scan'; },{passive:true});
+  document.addEventListener('touchmove',e=>{ if(!ok) return; const t=e.touches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+    if(pull&&dy>10&&Math.abs(dy)>Math.abs(dx)*1.5){ if(!ind){ ind=document.createElement('div'); ind.className='ptr'; ind.innerHTML='<span></span>'; document.body.appendChild(ind); } const p=Math.min(1,dy/110); ind.style.opacity=p; ind.style.transform=`translate(-50%,${Math.min(dy*.5,60)}px) rotate(${dy*3}deg)`; ind.classList.toggle('go',dy>110); }
+    else if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6){ const v=$('#view'); if(v&&(edge||TABS.includes(route))) v.style.transform=`translateX(${Math.max(-60,Math.min(60,dx*.25))}px)`; } },{passive:true});
+  document.addEventListener('touchend',e=>{ if(!ok) return; ok=false; const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy, fast=Date.now()-st<600, v=$('#view'); if(v) v.style.transform='';
+    if(ind){ const go=ind.classList.contains('go'); ind.remove(); ind=null; if(go&&pull){ if(navigator.vibrate) try{ navigator.vibrate(10); }catch(x){} if(API_MODE) syncTick(true); else render(); toast('Refreshed',1200); } return; }
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6||!fast&&Math.abs(dx)<120) return;
+    if(edge&&dx>0){ window.history.back(); return; }
+    const i=TABS.indexOf(route==='po'?'history':route); if(i<0) return; const j=i+(dx<0?1:-1); if(j<0||j>=TABS.length) return;
+    if(navigator.vibrate) try{ navigator.vibrate(6); }catch(x){} go(TABS[j]); },{passive:true});
+})();
 })();
 </script>
 </body>
