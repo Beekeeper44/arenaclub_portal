@@ -46,7 +46,7 @@ a{color:var(--accent)}
 .nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 .nav li button{width:100%;display:flex;align-items:center;gap:16px;background:none;border:0;border-radius:10px;padding:13px 14px;color:var(--muted);font-size:14px;font-weight:600;text-align:left}
 .nav li button .clip{width:34px;height:34px;flex:none;opacity:.6;filter:saturate(.5);transition:opacity .15s,filter .15s,transform .15s}
-.nav li button:hover .clip{opacity:.9}
+@media (hover:hover){.nav li button:hover .clip{opacity:.9}}
 .nav li button[aria-current="page"] .clip{opacity:1;filter:none;transform:scale(1.06)}
 .nav li button:hover{background:var(--hover);color:var(--text)}
 .nav li button[aria-current="page"]{background:#18211b;color:#fff}
@@ -331,7 +331,7 @@ body:has(#view.full) .toast{bottom:auto;top:calc(150px + env(safe-area-inset-top
 .sc-item .th{width:62px;height:100px;flex:none;border-radius:6px;overflow:hidden;background:var(--panel-2);display:grid;place-items:center;position:relative}
 .sc-item .th img{width:100%;height:100%;object-fit:contain;background:#000}.sc-item .th svg{width:56px}
 .th-x{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;padding:0;opacity:.8}
-.th-x svg{width:11px!important;height:11px;stroke:currentColor}.th-x:hover{opacity:1;background:var(--bad)}
+.th-x svg{width:11px!important;height:11px;stroke:currentColor}@media (hover:hover){.th-x:hover{opacity:1;background:var(--bad)}}
 .sc-item .mid{flex:1;min-width:0;padding-top:2px}
 .sc-item .t{margin:0 0 4px;font-size:15px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sc-item .st{margin:0 0 10px;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -711,7 +711,7 @@ html,body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 .ven-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid rgba(57,255,20,.45);background:rgba(57,255,20,.08);color:#39FF14;font-size:12.5px;font-weight:700;white-space:nowrap}.ven-chip svg{width:14px;height:14px;stroke:currentColor}
 .cl-end{display:flex;align-items:center;justify-content:flex-end;gap:2px}
 .cl-del{background:none;border:1px solid transparent;border-radius:9px;width:34px;height:34px;display:grid;place-items:center;color:var(--text);cursor:pointer;opacity:.75}
-.cl-del svg{width:17px;height:17px}.cl-del:hover{opacity:1;color:#FF5C5C;border-color:rgba(255,92,92,.4)}
+.cl-del svg{width:17px;height:17px}@media (hover:hover){.cl-del:hover{opacity:1;color:#FF5C5C;border-color:rgba(255,92,92,.4)}}
 .cl-del.armed{opacity:1;color:#fff!important;background:#E5484D!important;border-color:#E5484D!important}.cl-del.armed svg{stroke:#fff}
 .cur-row .cl-del{margin-left:4px;flex:none}
 .tile{position:relative}.tile-del{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);opacity:1}
@@ -1111,6 +1111,10 @@ const I = {
   dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'
 };
 const TRASH_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
+let PTR_DOWN=false, PTR_AT=0;
+document.addEventListener('pointerdown',()=>{ PTR_DOWN=true; PTR_AT=Date.now(); },true);
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{ PTR_DOWN=false; PTR_AT=Date.now(); },true));
+const pressing=()=>PTR_DOWN||Date.now()-PTR_AT<350;
 const svg = (k,s) => `<svg viewBox="0 0 24 24" fill="none" stroke-width="${s||1.8}" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 
 /* ---------- clip art ---------- */
@@ -1731,7 +1735,10 @@ try{ if(localStorage.getItem('acv_user')==='orders@northwestcards.com') localSto
 const liveUsers=()=>USERS.filter(u=>!u.deleted);
 function saveUsers(){ try{ localStorage.setItem('acv_users',JSON.stringify(USERS)); }catch(e){} if(typeof syncShared==='function') syncShared('users',{list:USERS}); }
 const initials=u=>(u.company||u.name||'?').split(/\s+/).filter(w=>/[A-Za-z]/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-function uStats(u){ if(u.stats) return u.stats; const open=POS.filter(p=>p.status!=='paid').length; return {pos:open,cards:allCards().length,value:sum(allCards(),c=>c.ev)}; }
+// A vendor's own POs (by owner, or by company for older ones). "Open" = sent to Arena Club and not paid yet; drafts don't count.
+const vendPOs=u=>POS.filter(p=>p.owner?p.owner===u.id:(p.vendor&&p.vendor===u.company));
+function uStats(u){ const mine=vendPOs(u), open=mine.filter(p=>!['draft','paid'].includes(normSt(p.status))), cards=open.flatMap(p=>p.cards||[]);
+  return {pos:open.length,cards:cards.length,value:sum(cards,c=>+(c.cl??c.ev??0)),all:mine.length}; }
 let vq='', vAdd=false;
 function vendors(){
   const list=liveUsers().filter(u=>!u.admin).filter(u=>!vq||(u.company+' '+u.name+' '+u.email).toLowerCase().includes(vq.toLowerCase()));
@@ -1750,7 +1757,7 @@ function vendors(){
     <td class="num">${st.pos}</td><td class="num">${money(st.value)}</td>
     <td><button class="a-link strong" data-vend="${u.id}">${money(budgetFor(u))}<small>/mo</small></button>${BUDGETS[u.email]?`<span class="bud-sent">Sent ${esc(BUDGETS[u.email].on)}</span>`:''}</td>
     <td>${stTag(u)}</td><td class="when">${lastIn(u)}</td>
-    <td class="acts"><div class="acts-g"><button class="a-link strong" data-uedit="${u.id}">edit</button><button class="a-link" data-vend="${u.id}">budget</button><button class="a-link" data-rpw="${u.id}">reset password</button><button class="a-link" data-tog="${u.id}">${u.active?'turn off':'turn on'}</button>${canDel(u)?`<button class="a-link bad" data-vdel="${u.id}">delete</button>`:''}</div></td></tr>`;}).join('')||'<tr><td colspan="7"><div class="empty">No vendors match.</div></td></tr>'}
+    <td class="acts"><div class="acts-g"><button class="a-link strong" data-uedit="${u.id}">edit</button><button class="a-link" data-vend="${u.id}">budget</button><button class="a-link" data-rpw="${u.id}">reset password</button><button class="a-link" data-tog="${u.id}">${u.active?'turn off':'turn on'}</button>${st.all?`<button class="a-link bad" data-vclear="${u.id}">clear ${st.all} PO${st.all===1?'':'s'}</button>`:''}${canDel(u)?`<button class="a-link bad" data-vdel="${u.id}">delete</button>`:''}</div></td></tr>`;}).join('')||'<tr><td colspan="7"><div class="empty">No vendors match.</div></td></tr>'}
   </tbody></table></div></div>`;
 }
 /* ---------- shared table helpers for Users and Vendors (EV Bot style) ---------- */
@@ -1988,6 +1995,11 @@ function bindVendors(){
   }
   document.querySelectorAll('[data-vend]').forEach(r=>{ r.onclick=()=>vendorModal(r.dataset.vend); });
   document.querySelectorAll('.vend-tbl [data-vdel]').forEach(b=>b.onclick=()=>removeAccount(b));
+  document.querySelectorAll('.vend-tbl [data-vclear]').forEach(b=>b.onclick=()=>{ const u=liveUsers().find(x=>x.id===b.dataset.vclear); if(!u) return; const mine=vendPOs(u);
+    if(b.dataset.arm!=='1'){ b.dataset.arm='1'; b.classList.add('armed'); b.textContent=`Tap again to delete ${mine.length} PO${mine.length===1?'':'s'}`; setTimeout(()=>{ if(b.isConnected&&b.dataset.arm==='1') render(); },4000); return; }
+    mine.forEach(p=>{ const i=POS.indexOf(p); if(i>-1) POS.splice(i,1); delete PO_SHEETS[p.id]; delete PO_NAMES[p.id]; delete SHEET_COST[p.id]; if(API_MODE) apiSave({kind:'podelete',id:p.id}); else if(DB){ try{ DB.collection('pos').doc(docId(p.id)).delete(); }catch(e){} } });
+    try{ localStorage.setItem('acv_sheets',JSON.stringify(PO_SHEETS)); localStorage.setItem('acv_names',JSON.stringify(PO_NAMES)); const ids=JSON.parse(localStorage.getItem('acv_new_ids')||'[]').filter(x=>POS.some(p=>p.id===x)); localStorage.setItem('acv_new_ids',JSON.stringify(ids)); localStorage.setItem('acv_new_pos',JSON.stringify(POS.filter(x=>ids.includes(x.id)))); }catch(e){}
+    render(); toast(`${mine.length} PO${mine.length===1?'':'s'} cleared for ${u.company}`); });
   document.querySelectorAll('[data-bud-send]').forEach(b=>b.onclick=()=>{ const u=USERS.find(x=>x.id===b.dataset.budSend), i=document.querySelector(`[data-bud-in="${u.id}"]`);
     const amt=Math.round(+String(i.value).replace(/[^0-9.]/g,'')); if(!amt){ toast('Enter a monthly spend amount'); i.focus(); return; }
     BUDGETS[u.email]={amt,on:'Dec 01',seq:Date.now()}; saveBudgets(); syncShared('budgets',{map:BUDGETS}); render(); toast(`${money(amt)} monthly spend sent to ${u.company}`); });
@@ -2211,8 +2223,9 @@ function syncShared(k,body){ if(API_MODE){ if(k==='budgets') apiSave({kind:'budg
 async function dbReset(){ try{ const q=await DB.collection('pos').get(); for(const d of q.docs) await DB.collection('pos').doc(d.id).delete(); await DB.collection('shared').doc('budgets').delete(); await DB.collection('shared').doc('recv').delete(); }catch(e){ console.warn(e); } }
 const busyUI=()=>{ const a=document.activeElement; return route==='scan'||!!shipFor||(typeof reviewing!=='undefined'&&reviewing)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(!IN_PHONE&&document.body.classList.contains('phone-on')); };
 let syncDirty=false;
-function syncRefresh(){ if(!signed) return; if(busyUI()){ syncDirty=true; try{ drawNav(); }catch(e){} return; } syncDirty=false; render(); }
-document.addEventListener('focusout',()=>setTimeout(()=>{ if(syncDirty&&!busyUI()) syncRefresh(); },50));
+function syncRefresh(){ if(!signed) return; if(busyUI()||pressing()){ syncDirty=true; try{ if(!pressing()) drawNav(); }catch(e){} if(pressing()) setTimeout(()=>{ if(syncDirty&&!busyUI()&&!pressing()) syncRefresh(); },400); return; } syncDirty=false; render(); }
+// Never redraw the page while a finger or mouse is pressing a button: a redraw between press and release swallows the click (felt as "tap twice").
+document.addEventListener('focusout',()=>setTimeout(function again(){ if(!syncDirty) return; if(pressing()){ setTimeout(again,200); return; } if(!busyUI()) syncRefresh(); },50));
 function applyPO(o){
   let sheet=o._sheet, name=o._name; delete o._sheet; delete o._name;
   const pin=PIN[o.id]; if(pin){ if(Date.now()-pin.at>90000) delete PIN[o.id]; else { let off=false;
