@@ -549,6 +549,14 @@ body:has(#view.full) .toast{bottom:auto;top:calc(150px + env(safe-area-inset-top
 .tap-sub{position:absolute;left:-80px;right:-80px;top:calc(100% + 42px);text-align:center;font-size:12px;color:rgba(255,255,255,.7);text-shadow:0 1px 4px rgba(0,0,0,.7);pointer-events:none}
 .rc-count{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap;z-index:3;font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:14px;pointer-events:none}
 .recv .cam-off{padding:24px}
+.ops-box{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:-6px 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel,#0c120c)}.ops-box .sb-main{flex:1;min-width:0;display:flex;flex-direction:column}.ops-box small{color:var(--muted);font-size:11.5px}.ops-in{width:96px!important;flex:none;text-align:center}
+.tl-box{padding:12px 14px;margin:0 0 14px}
+.tl-rev{display:flex;align-items:center;gap:12px;padding:4px 2px 10px}.tl-rev>div{flex:1;display:flex;flex-direction:column;gap:2px}.tl-rev small{color:var(--muted);font-size:12px}
+.tl-dot{width:12px;height:12px;border-radius:50%;background:#60A5FA;flex:none}.tl-rev.live .tl-dot{animation:rcPulse 1s ease-in-out infinite alternate}.tl-rev.done .tl-dot{background:#39FF14}
+.tl-dur{font-weight:800;font-size:14px;white-space:nowrap}.tl-rev.live .tl-dur{color:#60A5FA}.tl-rev.done .tl-dur{color:#39FF14}
+.tl-det summary{cursor:pointer;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px;padding:6px 2px;list-style:none}.tl-det summary::-webkit-details-marker{display:none}
+.tl-list{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.tl-list li{display:flex;align-items:center;gap:10px;font-size:12.5px}.tl-list li span:last-child{margin-left:auto;color:var(--muted);text-align:right}
+.tl-c{width:8px;height:8px;border-radius:50%;flex:none}
 .rc-pop-m{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .18s}
 .rc-pop-m.open{opacity:1;pointer-events:auto}
 .rc-pop{width:min(100%,380px);background:#0c130e;border:1.5px solid #39FF14;border-radius:24px;padding:26px 22px 18px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.8),0 0 40px rgba(57,255,20,.15);transform:scale(.92);transition:transform .22s cubic-bezier(.2,1.4,.4,1)}
@@ -557,7 +565,7 @@ body:has(#view.full) .toast{bottom:auto;top:calc(150px + env(safe-area-inset-top
 .rc-pop-k{font-size:11px;letter-spacing:.12em;color:#39FF14;font-weight:800}
 .rc-pop h2{font-size:26px;margin:8px 0 14px;word-break:break-word}
 .rc-pop-pk{display:inline-flex;gap:8px;align-items:center;background:rgba(57,255,20,.12);color:#39FF14;border-radius:999px;padding:8px 16px;font-weight:800;font-size:16px}
-.rc-dots{display:flex;gap:6px;justify-content:center;margin:12px 0 2px}.rc-dots span{width:28px;height:6px;border-radius:3px;background:#2a352c}.rc-dots span.on{background:#39FF14}
+.rc-dots{display:flex;gap:6px;justify-content:center;margin:12px 0 2px}.rc-dots span{width:28px;height:6px;border-radius:3px;background:#2a352c}.rc-dots span.on{background:#39FF14}.rc-dots span.next{background:#39FF14;opacity:.45;animation:rcPulse 1s ease-in-out infinite alternate}@keyframes rcPulse{to{opacity:1}}
 .rc-pop-trk{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;font-size:14px;display:flex;justify-content:space-between;gap:10px}.rc-pop-trk span{overflow:hidden;text-overflow:ellipsis}
 .rc-pop-meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:10px;padding:0 4px}
 .rc-pop-why{font-size:13px;color:var(--muted);margin:0 0 4px}
@@ -1187,8 +1195,8 @@ const WHO={vendor:'Vendor',buying:'Admin Buying',receiving:'Admin Receiving'};
 const ACT={
  draft:{who:'vendor',btn:'Submit for Review',to:'review'},
  review:{who:'buying',btn:'Start Review',to:'inprogress',alt:{btn:'Send back',to:'draft'}},
- inprogress:{who:'buying',btn:'Send to Finalize',to:'finalize'},
- finalize:{who:'vendor',btn:'Approve Sheet',to:'approved'},
+ inprogress:{who:'buying',btn:'Send to Finalize',to:'finalize',alt:{btn:'Send back to vendor',to:'draft'}},
+ finalize:{who:'vendor',btn:'Approve Sheet',to:'approved',alt:{btn:'Request another review',to:'review'}},
  approved:{who:'vendor',btn:'Add Shipping',ship:1},
  transit:{who:'receiving',btn:'Mark Arrived',to:'arrived'},
  arrived:{who:'receiving',btn:'Start Processing',to:'processing'},
@@ -1377,7 +1385,7 @@ const GS_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 
 function sheetBox(p,editing){
   const u=PO_SHEETS[p.id];
   if(u&&!editing) return `<div class="sheet-box" id="sheetBox"><span class="gs">${GS_ICON}</span><div class="sb-main"><b>Google Sheet</b><a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">Click me</a></div><button class="btn ghost sm" data-copylink="${esc(u)}" title="Copy link">Copy</button><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Open</a><button class="ren" data-sheet-edit="${p.id}" aria-label="Change sheet link" title="Change">${svg('edit',2)}</button></div>`;
-  return `<div class="sheet-box" id="sheetBox"><span class="gs">${GS_ICON}</span><input class="inp" id="sheetIn" type="url" inputmode="url" autocomplete="off" data-lpignore="true" data-1p-ignore name="po-sheet-link" placeholder="Paste Google Sheet link" aria-label="Google Sheet link" value="${esc(editing?u||'':'')}"><button class="btn sm" data-sheet-save="${p.id}">Save</button></div>`;
+  return `<div class="sheet-box" id="sheetBox"><span class="gs">${GS_ICON}</span><input class="inp" id="sheetIn" type="url" inputmode="url" autocomplete="off" data-lpignore="true" data-1p-ignore name="po-sheet-link" placeholder="Paste Google Sheet link" aria-label="Google Sheet link" value="${esc(editing?u||'':'')}"><button class="btn sm" data-fast data-sheet-save="${p.id}">Save</button></div>`;
 }
 document.addEventListener('click',e=>{
   const sv=e.target.closest('[data-sheet-save]'), ed=e.target.closest('[data-sheet-edit]');
@@ -1403,13 +1411,21 @@ function applySheetRows(p,rows){ let n=0; const by=Object.fromEntries(rows.map(r
   p.cards.forEach(c=>{ const r=by[String(c.cert).replace(/\D/g,'')]; if(!r) return; const v=r.comp??r.acComp; if(v!=null){ c.comp=v; n++; } if(r.clEv!=null) c.cl=r.clEv; if(r.confidence!=null) c.conf=r.confidence;
     if(r.lastSale){ const m=String(r.lastSale).match(/(\d+)\/(\d+)\/(\d{4})/); if(m){ const d=`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`; c.lastSale={date:d,days:Math.max(0,Math.round((Date.parse('2026-12-02')-Date.parse(d))/864e5))}; } } });
   return n; }
-document.addEventListener('click',e=>{ const b=e.target.closest('[data-pullsheet]'); if(!b) return; e.preventDefault(); const p=POS.find(x=>x.id===b.dataset.pullsheet); if(!p) return; const u=PO_SHEETS[p.id];
-  if(!API_MODE){ const n=applySheetRows(p,DEMO_SHEET_ROWS); if(p.id===DEMO_ID||n) SHEET_COST[p.id]=p.sheetCost=DEMO_SHEET_COST; persist(false,p); render(); toast(n?`Pulled ${n} comp${n===1?'':'s'} from the sheet · purchase cost ${money(DEMO_SHEET_COST)}`:'No matching certs on the demo sheet'); return; }
-  b.disabled=true; toast('Reading the sheet…');
-  api('/api/sheet?url='+encodeURIComponent(u)).then(j=>{ let n=0, ev=0; const by=Object.fromEntries((j.rows||[]).map(r=>[r.cert,r]));
-    n=applySheetRows(p,j.rows||[]); if(j.purchaseCost!=null) SHEET_COST[p.id]=p.sheetCost=j.purchaseCost;
-    persist(false,p); render(); toast(n?`Pulled ${n} comp${n===1?'':'s'} from the sheet`:`No comps filled in on the sheet yet (${j.count} cert${j.count===1?'':'s'} found)`); })
-    .catch(x=>toast(x.message)).finally(()=>{ b.disabled=false; }); });
+// Pull comps (and purchase cost) for one PO from its Google Sheet into the app.
+function pullSheet(p,btn,auto){ const u=PO_SHEETS[p.id];
+  if(!API_MODE){ const n=applySheetRows(p,DEMO_SHEET_ROWS); if(p.id===DEMO_ID||n) SHEET_COST[p.id]=p.sheetCost=DEMO_SHEET_COST; persist(false,p); render(); toast((auto?'Finalize · ':'')+(n?`Pulled ${n} comp${n===1?'':'s'} from the sheet · purchase cost ${money(DEMO_SHEET_COST)}`:'No matching certs on the demo sheet')); return Promise.resolve(n); }
+  if(!u){ if(!auto) toast('Link a Google Sheet to this PO first'); return Promise.resolve(0); }
+  if(btn) btn.disabled=true; toast(auto?'Finalize · pulling comps from the sheet…':'Reading the sheet…',20000);
+  return api('/api/sheet?url='+encodeURIComponent(u)).then(j=>{ const q=POS.find(x=>x.id===p.id)||p; const n=applySheetRows(q,j.rows||[]); if(j.purchaseCost!=null) SHEET_COST[q.id]=q.sheetCost=j.purchaseCost;
+    persist(false,q); render(); toast((auto?'Finalize · ':'')+(n?`Pulled ${n} comp${n===1?'':'s'} from the sheet`:`No comps filled in on the sheet yet (${j.count} cert${j.count===1?'':'s'} found)`)); return n; })
+    .catch(x=>{ toast((auto?'Sent to Finalize, but comps were not pulled: ':'')+x.message,9000,'err'); return 0; }).finally(()=>{ if(btn) btn.disabled=false; }); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-pullsheet]'); if(!b) return; e.preventDefault(); const p=POS.find(x=>x.id===b.dataset.pullsheet); if(p) pullSheet(p,b); });
+document.addEventListener('mousedown',e=>{ if(e.target.closest('[data-sheet-save],#renSave,#rcOk,#rcCancel')) e.preventDefault(); },true);
+// [data-fast] buttons fire on release, so a keyboard closing or a redraw between press and click can't make you tap twice
+let FAST_EL=null, FAST_AT=0;
+document.addEventListener('pointerdown',e=>{ FAST_EL=e.target.closest('[data-fast]'); },true);
+document.addEventListener('pointerup',e=>{ const b=e.target.closest('[data-fast]'); if(b&&b===FAST_EL){ FAST_AT=Date.now(); FAST_EL=null; b.click(); } },true);
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-fast]'); if(b&&e.isTrusted&&Date.now()-FAST_AT<700){ e.stopPropagation(); e.preventDefault(); } },true);
 document.addEventListener('keydown',e=>{ if(e.target.id==='sheetIn'&&e.key==='Enter'){ const b=document.querySelector('[data-sheet-save]'); if(b) b.click(); } });
 function setPoName(p,name){ (PIN[p.id]=PIN[p.id]||{}).name=name; PIN[p.id].at=Date.now(); p._metaAt=Date.now(); PO_NAMES[p.id]=name; p.name=name; try{ localStorage.setItem('acv_names',JSON.stringify(PO_NAMES)); }catch(e){} syncPO(p); }
 function poTable(list,cols){
@@ -1631,6 +1647,17 @@ function home(){
 const STEPS9=FLOW.slice(1);
 const cycleIdx=st=>FLOW.findIndex(f=>f.k===normSt(st))-1;
 function nextHint(st){ const a=ACT[normSt(st)]; return a?`Next: ${WHO[a.who]} · ${a.btn}`:'Complete'; }
+// Buying review times: starts when the PO moves to "Review In Progress", ends when it moves on to "Finalize Sheet" (or any later step).
+const fmtAt=t=>{ const d=new Date(t); return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); };
+const dur=ms=>{ const m=Math.max(0,Math.round(ms/60000)); return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':''); };
+function reviewTimes(p){ const L=(p.log||[]).filter(x=>x&&x.at); let s=null,e=null;
+  L.forEach(x=>{ if(x.st==='inprogress'){ s=x; e=null; } else if(s&&!e&&!['inprogress','review','draft'].includes(x.st)) e=x; else if(x.st==='draft'||x.st==='review'){ if(s&&!e){ s=null; } } });
+  return {s,e}; }
+function timeline(p){ const L=(p.log||[]).filter(x=>x&&x.at); if(!L.length) return '';
+  const {s,e}=reviewTimes(p);
+  const rv=s?`<div class="tl-rev ${e?'done':'live'}"><span class="tl-dot"></span><div><b>Buying review</b><small>Started ${fmtAt(s.at)}${s.by?' · '+esc(s.by):''}</small><small>${e?`Ended ${fmtAt(e.at)}${e.by?' · '+esc(e.by):''}`:'In progress'}</small></div><span class="tl-dur">${e?dur(e.at-s.at):dur(Date.now()-s.at)+' so far'}</span></div>`:'';
+  const rows=L.slice().reverse().map(x=>{ const S=STATUS[normSt(x.st)]||{}; return `<li><span class="tl-c" style="background:${S.c||'#8B949E'}"></span><b>${esc(S.l||x.st)}</b><span>${fmtAt(x.at)}${x.by?' · '+esc(x.by):''}</span></li>`; }).join('');
+  return `<div class="box tl-box">${rv}<details class="tl-det"${rv?'':' open'}><summary>Step history <span class="cnt">${L.length}</span></summary><ul class="tl-list">${rows}</ul></details></div>`; }
 function cycleBar(st){ const k=cycleIdx(st), S=STATUS[normSt(st)]||STATUS.draft;
   return `<div class="cyc" aria-label="Status ${esc(S.l)}">${STEPS9.map((f,i)=>`<span class="${i<k?'done':i===k?'on':''}" style="--c:${f.c}" title="${f.l}"><i></i></span>`).join('')}</div>
   <div class="cyc-l"><b style="color:${S.col}">${k<0?'Draft':`Step ${k+1} of ${STEPS9.length} · ${S.l}`}</b><span>${nextHint(st)}</span></div>`; }
@@ -1661,9 +1688,10 @@ function po(){
   return `<button class="back" data-go="history">${svg('back',2)}History</button>
   <div class="d-head"><div class="d-name"><div class="d-row"><h2 id="poTitle">${esc(poName(p)||p.id)}</h2><button class="ren" id="renBtn" aria-label="Rename collection" title="Rename">${svg('edit',2)}</button>${isAdmin()?`<span class="ven-chip">${svg('inv',2)}${esc(vco(p))}</span>`:''}${costChip(p)}</div></div>${p.status==='draft'?'':pill(p.status)}<div class="sp"></div><div class="hd-acts"><button class="btn ghost sm" id="csvOut">${svg('dl',2)}Copy<span class="lg"> to Sheet</span></button>${PO_SHEETS[p.id]?`<button class="btn ghost sm" data-pullsheet="${p.id}" title="Pull Comp values from the Google Sheet">${svg('dl',2)}Pull comps</button><button class="btn ghost sm" data-pushsheet="${p.id}" title="Write these cards into the Google Sheet">${svg('upload',2)}Send<span class="lg"> to Sheet</span></button>`:''}</div></div>
   ${p.status!=='draft'?`<div class="po-cyc">${cycleBar(p.status)}</div>`:''}
+  ${timeline(p)}
   ${flowBar(p)}
   ${pkgs(p).length?`<div class="box pk-box"><div class="box-h"><h3>Packages</h3><div class="sp"></div><span class="pill p-info">${pkgs(p).length}</span></div>${pkgs(p).map((k,i)=>{const got=(p.rcvd||[]).includes(normT(k.tracking))||['arrived','qa','grading','released','paid'].includes(p.status); return `<div class="pk-row"><span class="pk-n">${i+1}</span><div><b>${carPill(k.carrier)}</b><small>${esc(k.tracking)}</small></div><span class="pill ${got?'p-green':'p-info'}">${got?'Received':'In transit'}</span></div>`;}).join('')}</div>`:''}
-  ${sheetBox(p)}
+  ${sheetBox(p)}${opsBox(p)}
   ${valStats(p.cards)}
   <div class="cards-h"><b>Cards</b>${cardViewTog()}</div>
   ${cardsHTML(p.cards,p.id)}${dangerRow(p)}`;
@@ -1681,7 +1709,7 @@ function bindPO(){
   const p=POS.find(x=>x.id===param); if(!p) return; warmSheet(p);
   $('#renBtn').onclick=()=>{
     const row=$('#poTitle').parentElement, cur=poName(p);
-    row.innerHTML=`<input class="inp ren-in" id="renIn" value="${esc(cur)}" placeholder="Collection name" maxlength="60" aria-label="Collection name"><button class="btn sm" id="renSave">Save</button>`;
+    row.innerHTML=`<input class="inp ren-in" id="renIn" value="${esc(cur)}" placeholder="Collection name" maxlength="60" aria-label="Collection name"><button class="btn sm" id="renSave" data-fast>Save</button>`;
     const i=$('#renIn'); i.focus(); i.select();
     const save=()=>{ const v=i.value.trim(); if(!v){toast('Enter a name');i.focus();return;} setPoName(p,v); render(); toast('Renamed to '+v); };
     $('#renSave').onclick=save;
@@ -2173,18 +2201,38 @@ function flowBar(p){ const st=normSt(p.status), a=ACT[st], S=STATUS[st]||STATUS.
   const sw=a&&isAdmin()&&a.who!=='vendor'?`<div class="fb-b"><button class="btn ghost sm" data-mode-go="${a.who}" data-fp="${p.id}">Switch to ${a.who==='receiving'?'Receiving':'Buying'}</button></div>`:'';
   return `<div class="flow-bar wait" style="--c:${S.col}"><div class="fb-t"><b>${a?'Waiting on '+WHO[a.who]:'Complete'}</b><span>${a?a.btn:FLOW_HELP.paid}</span></div>${sw}</div>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-mode-go]'); if(!b) return; e.preventDefault(); adminMode=b.dataset.modeGo==='receiving'?'receiving':'buying'; try{ localStorage.setItem('acv_mode',adminMode); }catch(x){} render(); toast(adminMode==='receiving'?'Receiving mode':'Buying mode'); });
+// Adds a row to the "ACV Log" tab of the PO's Google Sheet (time, PO, event, detail, who). Live site only; silent if no sheet.
+function sheetLog(p,event,detail){ const u=p&&PO_SHEETS[p.id]; if(!API_MODE||!u) return;
+  const row={at:new Date().toLocaleString('en-US'),po:p.id,name:collLabel(p),vendor:vco(p),event,detail:detail||'',by:me?(me.name||me.email||''):''};
+  sheetDirect(u,{action:'log',row}).catch(e=>{ if(e.script&&!/not allowed|unknown action/i.test(e.message)) return; return api('/api/sheet-write',{body:{url:u,action:'log',row}}).catch(()=>{}); }); }
+// Operations Order List (one sheet for every PO): column B = PO number, L = Date Rcv'd, M = Date Proc.
+const OPS_SHEET='https://docs.google.com/spreadsheets/d/1bg9BZufjr5cXDlKLuRkzOD0KgZbwqzWE0U8Sfwz502U/edit?gid=403292730#gid=403292730';
+// The PO number on the Order List: set on the PO page, or read from the collection name (e.g. "PO 4732 Kevin Hallman").
+const opsNo=p=>{ if(!p) return ''; if(p.opsNo) return String(p.opsNo); const m=String(poName(p)||'').match(/\b(\d{3,6})\b/); return m?m[1]:''; };
+function opsBox(p){ if(!isAdmin()) return ''; const n=opsNo(p);
+  return `<div class="ops-box" id="opsBox"><span class="gs">${GS_ICON}</span><div class="sb-main"><b>Order List PO #</b><small>${n?`Date Rcv'd and Date Proc go on row ${esc(n)}${p.opsNo?'':' (from the name)'}`:'Add the PO number to fill Date Rcv’d / Date Proc'}</small></div><input class="inp ops-in" id="opsIn" inputmode="numeric" autocomplete="off" data-lpignore="true" placeholder="4732" value="${esc(p.opsNo||n)}" aria-label="Order List PO number"><button class="btn sm" data-fast id="opsSave" data-ops="${p.id}">Save</button></div>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest('#opsSave'); if(!b) return; const p=POS.find(x=>x.id===b.dataset.ops); if(!p) return;
+  const v=($('#opsIn').value||'').replace(/\D/g,''); p.opsNo=v; persist(false,p); $('#opsBox').outerHTML=opsBox(p); toast(v?`Order List PO # ${v} saved`:'Order List PO # cleared'); });
+function opsDate(p,field){ const n=opsNo(p); if(!API_MODE) return; if(!n){ toast(`Add the Order List PO # on ${collLabel(p)} to fill ${field==='proc'?'Date Proc':'Date Rcv’d'}`,7000,'err'); return; }
+  const d=new Date(), body={action:'opsdate',po:n,field,date:{y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate()}}, lbl=field==='proc'?'Date Proc':'Date Rcv’d';
+  const ok=j=>{ if(j&&j.skipped) toast(`Order List PO ${n}: ${lbl} already ${j.value}`); else toast(`Order List PO ${n}: ${lbl} ${j&&j.value||''}`); };
+  sheetDirect(OPS_SHEET,body).then(ok).catch(e=>{ if(e.script&&!/not allowed|unknown action/i.test(e.message)){ toast('Order List: '+e.message,9000,'err'); return; } return api('/api/sheet-write',{body:{url:OPS_SHEET,...body}}).then(ok).catch(x=>toast('Order List: '+x.message,9000,'err')); }); }
 function setStatus(p,to){
   if(to==='review') p.subN=(p.subN||0)+1;
   if(to==='draft') p.sentBack=(p.sentBack||0)+1;
   if(to==='paid') p.paidOn='Dec 01, 2026';
   if(to==='arrived') p.receivedOn='Dec 01, 2026';
   p.status=to; p.updated='Dec 01'; p.at=Date.now(); p.when=stampNow();
-  p.log=(p.log||[]).concat({st:to,at:p.at,by:me?me.company:''}).slice(-30);
+  p.log=(p.log||[]).concat({st:to,at:p.at,by:me?(me.name||me.company):''}).slice(-40);
+  try{ sheetLog(p,'Step: '+((STATUS[normSt(to)]||{}).l||to)); }catch(e){}
+  if(to==='processing') try{ opsDate(p,'proc'); }catch(e){}
+  if(to==='arrived') try{ opsDate(p,'rcvd'); }catch(e){}
   persist(false,p); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-flow]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   const p=POS.find(x=>x.id===b.dataset.fp); if(!p) return; const to=b.dataset.flow;
-  setStatus(p,to); render(); const who=['review','inprogress','approved','transit'].includes(to)&&isAdmin()?vco(p):(isAdmin()?vco(p):'Arena Club');
-  toast(`${collLabel(p)} · ${STATUS[to].l} · ${isAdmin()?vco(p):'Arena Club'} notified`); },true);
+  setStatus(p,to); render();
+  toast(`${collLabel(p)} · ${STATUS[to].l} · ${isAdmin()?vco(p):'Arena Club'} notified`);
+  if(to==='finalize'&&isAdmin()) setTimeout(()=>pullSheet(p,null,true),400); },true);
 /* ---------- shared data: vendor and admin see the same collections (artifact db) ---------- */
 let DB=null, dbIds=new Set(), dbLast={};
 /* ---------- Vercel + Neon backend (used automatically on your Vercel site) ---------- */
@@ -2314,15 +2362,19 @@ function recvCode(raw){
   const t=parseTracking(raw);
   if(!t.num){ toast('No barcode found. Try again or type it in.'); return; }
   const hit=k=>{ const n=normT(k.tracking); return n&&(n===t.num||n.endsWith(t.num)||t.num.endsWith(n)); };
-  const p=POS.find(x=>pkgs(x).some(hit)); let pk=p?pkgs(p).find(hit):null;
-  if(p&&pk&&p.status!=='arrived'){ p.rcvd=p.rcvd||[]; const key=normT(pk.tracking); if(!p.rcvd.includes(key)) p.rcvd.push(key); }
-  const all=p?pkgs(p).every(k=>(p.rcvd||[]).includes(normT(k.tracking))):false;
-  const row={num:t.num,carrier:t.carrier||(p&&p.carrier)||'',t:Date.now(),when:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),po:p?p.id:'',label:p?collLabel(p):'',cards:p?p.cards.length:0,dupe:!!(p&&p.status==='arrived')};
-  const prevSt=p&&p.status, prevRcvd=p?[...(p.rcvd||[])]:null; if(p&&pk&&!row.dupe) prevRcvd.splice(prevRcvd.indexOf(normT(pk.tracking)),1);
-  if(p&&!row.dupe){ row.part=all?'':`${p.rcvd.length} of ${pkgs(p).length} packages`; if(all) setStatus(p,'arrived'); else { p.updated='Dec 01'; persist(false,p); } }
-  RECV.unshift(row); saveRecv(); syncShared('recv',{rows:RECV.slice(0,60)}); drawRecv(); drawNav();
-  const undo=p&&!row.dupe?()=>{ p.rcvd=prevRcvd; if(p.status!==prevSt){ p.status=prevSt; } p.updated='Dec 01'; persist(false,p); RECV=RECV.filter(r=>r!==row); saveRecv(); syncShared('recv',{rows:RECV.slice(0,60)}); drawRecv(); drawNav(); if(route!=='scan') render(); toast('Undone · '+row.label+' is back in transit'); }:null;
-  recvPop(row,p,undo);
+  const p=POS.find(x=>pkgs(x).some(hit)); const pk=p?pkgs(p).find(hit):null, key=pk?normT(pk.tracking):'';
+  const dupe=!!(p&&(p.status==='arrived'||(p.rcvd||[]).includes(key)));
+  const row={num:t.num,carrier:t.carrier||(pk&&pk.carrier)||(p&&p.carrier)||'',t:Date.now(),when:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),po:p?p.id:'',label:p?collLabel(p):'',cards:p?p.cards.length:0,dupe};
+  if(!p||dupe){ RECV.unshift(row); saveRecv(); syncShared('recv',{rows:RECV.slice(0,60)}); drawRecv(); recvPop(row,p,{}); return; }
+  // matched: show the package and wait for Confirm before marking it received
+  recvPop(row,p,{confirm:()=>{
+    const q=POS.find(x=>x.id===p.id)||p; q.rcvd=q.rcvd||[]; if(!q.rcvd.includes(key)) q.rcvd.push(key);
+    const all=pkgs(q).every(k=>q.rcvd.includes(normT(k.tracking))); row.t=Date.now(); row.when=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+    row.part=all?'':`${q.rcvd.length} of ${pkgs(q).length} packages`; if(all) setStatus(q,'arrived'); else { q.updated='Dec 01'; persist(false,q); }
+    RECV.unshift(row); saveRecv(); syncShared('recv',{rows:RECV.slice(0,60)}); drawRecv(); drawNav();
+    if(!all) opsDate(q,'rcvd');
+    sheetLog(q,'Package received',`${row.carrier} ${row.num} · package ${q.rcvd.length} of ${pkgs(q).length}`);
+    toast(all?`${row.label} received · all ${pkgs(q).length>1?pkgs(q).length+' packages':'cards'} in · ${row.cards} cards`:`${row.label} · package ${q.rcvd.length} of ${pkgs(q).length} received`); }});
 }
 const C128='212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
 // Real Code 128 (set B) barcode as SVG, so a phone scanner can read the demo label too.
@@ -2351,30 +2403,29 @@ function recvListHTML(){
   return RECV.slice(0,30).map(r=>`<div class="rc-row" ${r.po?`data-go="po" data-p="${r.po}"`:''}><span class="rc-ic ${r.po?(r.dupe?'dupe':'ok'):'miss'}">${r.po?(r.dupe?'!':'✓'):'?'}</span><div class="rc-main"><b>${r.po?esc(r.label):'No matching PO'}</b><small>${esc(r.carrier)} · ${esc(r.num)}</small></div><span class="rc-r">${r.po?(r.dupe?'Already in':r.part||r.cards+' cards'):''}<small>${r.when}</small></span></div>`).join('');
 }
 const rcCountTxt=()=>{ const d=new Date().toDateString(), today=RECV.filter(r=>r.po&&!r.dupe&&new Date(r.t).toDateString()===d).length, tr=POS.filter(p=>normSt(p.status)==='transit').length; return `${today} received today · ${tr} in transit`; };
-let recvAuto=true, rcPopT=null;
+let recvAuto=true, rcPopT=null, RC_CLOSED_AT=0, RC_LAST='';
 const rcPopOpen=()=>!!document.querySelector('#rcPop.open');
-function closeRcPop(){ clearTimeout(rcPopT); const m=$('#rcPop'); if(m) m.classList.remove('open'); }
-function recvPop(row,p,undo){
+function closeRcPop(){ clearTimeout(rcPopT); const m=$('#rcPop'); if(m) m.classList.remove('open'); RC_CLOSED_AT=Date.now(); }
+function recvPop(row,p,o){ o=o||{};
   let m=$('#rcPop'); if(!m){ m=document.createElement('div'); m.id='rcPop'; m.className='rc-pop-m'; document.body.appendChild(m); }
-  const kind=!row.po?'miss':row.dupe?'dupe':'ok', n=p?pkgs(p).length:0, got=p?(p.rcvd||[]).length:0;
-  const icon=kind==='ok'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>':kind==='dupe'?'<b>!</b>':'<b>?</b>';
-  const ms=kind==='miss'?6000:kind==='dupe'?4500:3000;
+  const kind=!row.po?'miss':row.dupe?'dupe':'ok', n=p?pkgs(p).length:0, got=p?(p.rcvd||[]).length:0, me_=o.confirm?got+1:got;
+  const icon=kind==='ok'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>':kind==='dupe'?'<b>!</b>':'<b>?</b>';
+  const key=p?(pkgs(p).find(k=>{ const t=normT(k.tracking); return t&&(t===row.num||t.endsWith(row.num)||row.num.endsWith(t)); })||{}).tracking:'';
   m.innerHTML=`<div class="rc-pop ${kind}" role="alertdialog" aria-modal="true" aria-labelledby="rcpT">
     <div class="rc-pop-ic">${icon}</div>
-    <div class="rc-pop-k">${kind==='ok'?(n>1&&got<n?'PACKAGE RECEIVED':'RECEIVED'):kind==='dupe'?'ALREADY RECEIVED':'NO MATCHING PO'}</div>
+    <div class="rc-pop-k">${kind==='ok'?'CONFIRM PACKAGE':kind==='dupe'?'ALREADY RECEIVED':'NO MATCHING PO'}</div>
     <h2 id="rcpT">${p?esc(row.label):'Unknown package'}</h2>
-    ${p?`<div class="rc-pop-pk">📦 Package ${kind==='dupe'?n:got} of ${n||1}</div>${n>1?`<div class="rc-dots">${pkgs(p).map(k=>`<span class="${(p.rcvd||[]).includes(normT(k.tracking))?'on':''}"></span>`).join('')}</div>`:''}`:'<p class="rc-pop-why">This tracking number isn’t on any PO in transit. Check the label or type it in.</p>'}
+    ${p?`<div class="rc-pop-pk">📦 Package ${kind==='dupe'?Math.max(1,got):me_} of ${n||1}</div>${n>1?`<div class="rc-dots">${pkgs(p).map(k=>{ const t=normT(k.tracking), on=(p.rcvd||[]).includes(t); return `<span class="${on?'on':''}${!on&&k.tracking===key?' next':''}"></span>`; }).join('')}</div>`:''}`:'<p class="rc-pop-why">This tracking number isn’t on any PO in transit. Check the label or type it in.</p>'}
     <div class="rc-pop-trk"><b>${esc(row.carrier||'Carrier')}</b><span>${esc(row.num)}</span></div>
     ${p?`<div class="rc-pop-meta"><span>${esc(vco(p))} · ${row.cards} card${row.cards===1?'':'s'}</span><span>${esc(row.when)}</span></div>`:''}
-    <div class="rc-pop-acts">${undo?'<button class="btn ghost" id="rcUndo">Undo</button>':''}${p&&!undo?`<button class="btn ghost" data-go="po" data-p="${p.id}" id="rcOpen">Open PO</button>`:''}<button class="btn" id="rcNext">Scan next</button></div>
-    <div class="rc-pop-auto">Closes in <span id="rcSec">${Math.round(ms/1000)}</span>s</div><div class="rc-pop-bar"><i style="animation-duration:${ms}ms"></i></div></div>`;
-  clearTimeout(rcPopT); m.classList.remove('open'); void m.offsetWidth; m.classList.add('open');
-  if(navigator.vibrate) try{ navigator.vibrate(kind==='ok'?40:[60,60,60]); }catch(e){}
-  const t0=Date.now(); const tick=()=>{ const left=ms-(Date.now()-t0); if(left<=0){ closeRcPop(); return; } const sc=$('#rcSec'); if(sc) sc.textContent=Math.ceil(left/1000); rcPopT=setTimeout(tick,250); }; tick();
-  m.onclick=e=>{ if(e.target===m) closeRcPop(); };
-  $('#rcNext').onclick=closeRcPop;
-  const o=$('#rcOpen'); if(o) o.addEventListener('click',closeRcPop);
-  const u=$('#rcUndo'); if(u) u.onclick=()=>{ closeRcPop(); undo(); };
+    <div class="rc-pop-acts">${o.confirm?'<button class="btn ghost" id="rcCancel">Cancel</button><button class="btn" id="rcOk">Confirm</button>':`${p?`<button class="btn ghost" data-go="po" data-p="${p.id}" id="rcOpen">Open PO</button>`:''}<button class="btn" id="rcOk">OK · Scan next</button>`}</div></div>`;
+  m.classList.remove('open'); void m.offsetWidth; m.classList.add('open');
+  if(navigator.vibrate) try{ navigator.vibrate(kind==='ok'?30:[60,60,60]); }catch(e){}
+  m.onclick=e=>{ if(e.target===m&&!o.confirm) closeRcPop(); };
+  const ok=$('#rcOk'); ok.onclick=()=>{ closeRcPop(); if(o.confirm) o.confirm(); };
+  const cc=$('#rcCancel'); if(cc) cc.onclick=()=>{ closeRcPop(); toast('Not received · scan again when ready'); };
+  const op=$('#rcOpen'); if(op) op.addEventListener('click',closeRcPop);
+  setTimeout(()=>{ try{ ok.focus({preventScroll:true}); }catch(e){} },60);
 }
 function drawRecv(){ const rc=$('#rcCount'); if(rc) rc.textContent=rcCountTxt(); const L=$('#scList'); if(L) L.innerHTML=recvListHTML(); const n=$('#scTotal'); if(n) n.textContent=RECV.filter(r=>r.po&&!r.dupe).length+' received'; }
 function recvScanHTML(){ autoScan=recvAuto;
@@ -2736,7 +2787,7 @@ function frameSig(c){ const cr=frameCrop(c)||c; const W=24,H=40,t=document.creat
 const sigDiff=(p,q)=>{ if(!p||!q) return 255; let s=0; for(let i=0;i<p.a.length;i++) s+=Math.abs(p.a[i]-q.a[i]); return s/p.a.length; };
 function startAuto(){ stopAuto(); autoSig=null; autoLast=null; autoSteady=0; autoDup=null; autoTimer=setInterval(async()=>{ if(busy||reviewing||!camStream) return; const c=grab(); if(!c) return; const lab=isRecv()?null:labelCrop(frameCrop(c)); const code=(lab&&await decode(lab,true))||await decode(c,true);
   if(isRecv()&&rcPopOpen()) return;
-  if(code&&isRecv()){ const t=parseTracking(code); if(t.num&&!RECV.some(x=>x.num===t.num&&Date.now()-x.t<8000)) lockIn(c,false,code); return; }
+  if(code&&isRecv()){ const t=parseTracking(code); if(t.num&&!(t.num===RC_LAST&&Date.now()-RC_CLOSED_AT<6000)&&!RECV.some(x=>x.num===t.num&&Date.now()-x.t<8000)){ RC_LAST=t.num; lockIn(c,false,code); } return; }
   if(isRecv()) return;
   const sg=frameSig(c), card=sg.edge>16&&sg.sd>22;
   if(!card){ autoSig=null; autoDup=null; } // card taken away: the next card is always a new scan
@@ -2975,9 +3026,10 @@ function coll(){
   return `<button class="back" data-go="collection">${svg('back',2)}Collections</button>
   <div class="d-head"><div class="d-name"><div class="d-row"><h2 id="poTitle">${esc(collLabel(p))}</h2><button class="ren" id="renBtn" aria-label="Rename collection" title="Rename">${svg('edit',2)}</button>${isAdmin()?`<span class="ven-chip">${svg('inv',2)}${esc(vco(p))}</span>`:''}${costChip(p)}</div></div>${p.status==='draft'?'':pill(p.status)}<div class="sp"></div><div class="hd-acts"><button class="btn ghost sm" data-copyp="${p.id}">${svg('dl',2)}Copy<span class="lg"> to Sheet</span></button>${PO_SHEETS[p.id]?`<button class="btn ghost sm" data-pullsheet="${p.id}" title="Pull Comp values from the Google Sheet">${svg('dl',2)}Pull comps</button><button class="btn ghost sm" data-pushsheet="${p.id}" title="Write these cards into the Google Sheet">${svg('upload',2)}Send<span class="lg"> to Sheet</span></button>`:''}</div></div>
   ${p.status!=='draft'?`<div class="po-cyc">${cycleBar(p.status)}</div>`:''}
+  ${timeline(p)}
   ${flowBar(p)}
   ${pkgs(p).length?`<div class="box pk-box"><div class="box-h"><h3>Packages</h3><div class="sp"></div><span class="pill p-info">${pkgs(p).length}</span></div>${pkgs(p).map((k,i)=>{const got=(p.rcvd||[]).includes(normT(k.tracking))||['arrived','qa','grading','released','paid'].includes(p.status); return `<div class="pk-row"><span class="pk-n">${i+1}</span><div><b>${carPill(k.carrier)}</b><small>${esc(k.tracking)}</small></div><span class="pill ${got?'p-green':'p-info'}">${got?'Received':'In transit'}</span></div>`;}).join('')}</div>`:''}
-  ${sheetBox(p)}
+  ${sheetBox(p)}${opsBox(p)}
   ${valStats(cards)}
   <div class="cat-bar bucket-bar" role="group" aria-label="Value range">${BUCKETS.map(([k,l,f])=>{ const n=cards.filter(c=>f(cardVal(c))).length; return `<button class="chip" data-bk="${k}" aria-pressed="${cBucket===k}">${l} <span>${n}</span></button>`; }).join('')}</div>
   <div id="bkCopy">${bkCopyHTML(p)}</div>
@@ -2999,7 +3051,7 @@ function bindColl(){ { const pp=POS.find(x=>x.id===param); if(pp) warmSheet(pp);
   bindMore();
   $('#renBtn').onclick=()=>{
     const row=$('#poTitle').parentElement, cur=poName(p)||'';
-    row.innerHTML=`<input class="inp ren-in" id="renIn" value="${esc(cur)}" placeholder="Collection name" maxlength="60" aria-label="Collection name"><button class="btn sm" id="renSave">Save</button>`;
+    row.innerHTML=`<input class="inp ren-in" id="renIn" value="${esc(cur)}" placeholder="Collection name" maxlength="60" aria-label="Collection name"><button class="btn sm" id="renSave" data-fast>Save</button>`;
     const n=$('#renIn'); n.focus(); n.select();
     const save=()=>{ const v=n.value.trim(); if(!v){toast('Enter a name');n.focus();return;} setPoName(p,v); render(); toast('Renamed to '+v); };
     $('#renSave').onclick=save; n.onkeydown=e=>{ if(e.key==='Enter') save(); if(e.key==='Escape') render(); };

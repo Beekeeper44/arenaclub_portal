@@ -34,6 +34,16 @@ module.exports = async (req, res) => {
       cert: String(c.cert || '').replace(/\D/g, ''), grader: String(c.grader || '').slice(0, 10), desc: String(c.desc || '').slice(0, 300),
       lastSale: String(c.lastSale || '').slice(0, 20), confidence: c.confidence ?? '', clEv: c.clEv ?? '', comp: c.comp ?? '',
     })).filter(c => c.cert);
+    if (b.action === 'opsdate') { // Operations Order List: Date Rcv'd / Date Proc for one PO number
+      const d = b.date || {}, dt = { y: +d.y || 0, m: +d.m || 0, d: +d.d || 0 };
+      const j = await callScript(target, JSON.stringify({ secret, sheetId, gid, action: 'opsdate', po: String(b.po || '').replace(/\D/g, '').slice(0, 12), field: b.field === 'proc' ? 'proc' : 'rcvd', date: dt, overwrite: !!b.overwrite }));
+      if (j.error) throw err(400, 'Sheet: ' + j.error); return send(res, 200, j);
+    }
+    if (b.action === 'log') { // one row on the sheet's "ACV Log" tab
+      const r = b.row || {}, row = {}; ['at', 'po', 'name', 'vendor', 'event', 'detail', 'by'].forEach(k => { row[k] = String(r[k] || '').slice(0, 300); });
+      const j = await callScript(target, JSON.stringify({ secret, sheetId, gid, action: 'log', row }));
+      if (j.error) throw err(400, 'Sheet: ' + j.error); return send(res, 200, j);
+    }
     if (!cards.length) throw err(400, 'No cards to write');
     const payload = JSON.stringify({ secret, sheetId, gid, cards, includeComp: !!b.includeComp, bucket: ['500', '100', '1'].includes(String(b.bucket)) ? String(b.bucket) : '', wid: String(b.wid || '').slice(0, 80) });
     const j = await callScript(target, payload);

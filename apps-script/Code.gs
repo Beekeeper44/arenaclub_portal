@@ -9,6 +9,8 @@
  * CL Confidence, CL EV, Comp). Formula columns are never touched.
  * bucket ('500' | '100' | '1') sends new rows to that block: $500+ → E/F, $100–$499 → AA/AB, $1–$99 → AW/AX.
  * Every write ADDS new rows right after the last filled row of that block (fast: 1–2 narrow reads, one write per column group).
+ * action 'opsdate' writes Date Rcv'd (L) / Date Proc (M) on the Operations Order List row whose column B is the PO number.
+ * action 'log' adds a row (time, PO, event, who) to an "ACV Log" tab — step changes and packages received.
  * The browser can call this directly with a 30-minute signed pass from the site (sig/exp), so the secret never leaves Vercel.
  */
 function doPost(e) {
@@ -20,6 +22,8 @@ function doPost(e) {
     var ss = SpreadsheetApp.openById(body.sheetId);
     var sh = ss.getSheets().filter(function (s) { return String(s.getSheetId()) === String(body.gid); })[0] || ss.getSheets()[0];
     if (body.action === 'values') return out_({ values: values_(sh), tab: sh.getName() });
+    if (body.action === 'log') return out_(log_(ss, body.row || {}));
+    if (body.action === 'opsdate') { var lk = LockService.getScriptLock(); lk.waitLock(20000); try { return out_(opsdate_(sh, body)); } finally { lk.releaseLock(); } }
     // the same write id is only applied once (safe to retry)
     var cache = CacheService.getScriptCache(), wid = body.wid ? 'w:' + String(body.wid).slice(0, 80) : '';
     if (wid) { var seen = cache.get(wid); if (seen) return out_(JSON.parse(seen)); }
@@ -89,6 +93,33 @@ function values_(sh) {
     if (r < 60 || v[r].some(function (c) { return /^\s*\d{6,}\s*$/.test(c); })) out.push(v[r]);
   }
   return out;
+}
+
+// Operations Order List: find the PO number in column B, then fill "Date Rcv'd" (L) or "Date Proc" (M) with the date (m/d/yy).
+// Leaves a cell that already has a date alone unless overwrite is true.
+function opsdate_(sh, b) {
+  var po = String(b.po || '').replace(/\D/g, ''); if (!po) return { error: 'No PO number' };
+  var lastRow = sh.getLastRow(), lastCol = Math.min(sh.getLastColumn(), 80);
+  var head = sh.getRange(1, 1, Math.min(5, lastRow), lastCol).getDisplayValues();
+  var re = b.field === 'proc' ? /date\s*proc/i : /date\s*rc?v/i, col = -1;
+  for (var r = 0; r < head.length && col < 0; r++) for (var c = 0; c < head[r].length; c++) if (re.test(String(head[r][c]).replace(/\s+/g, ' '))) { col = c + 1; break; }
+  if (col < 0) col = b.field === 'proc' ? 13 : 12;              // M / L
+  var poCol = Number(b.poCol) || 2;                              // B
+  var nums = sh.getRange(1, poCol, lastRow, 1).getValues(), row = -1;
+  for (var i = 0; i < nums.length; i++) if (String(nums[i][0]).trim() === po) { row = i + 1; break; }
+  if (row < 0) return { error: 'PO ' + po + ' is not in column ' + String.fromCharCode(64 + poCol) + ' of ' + sh.getName() };
+  var cell = sh.getRange(row, col);
+  if (cell.getDisplayValue() !== '' && !b.overwrite) return { ok: true, skipped: true, row: row, col: col, value: cell.getDisplayValue(), tab: sh.getName() };
+  var d = b.date || {}; cell.setValue(new Date(Number(d.y), Number(d.m) - 1, Number(d.d))).setNumberFormat('m/d/yy');
+  return { ok: true, row: row, col: col, value: cell.getDisplayValue(), tab: sh.getName() };
+}
+
+// One row per event (step changes, packages received) on an "ACV Log" tab, created on first use.
+function log_(ss, r) {
+  var lg = ss.getSheetByName('ACV Log');
+  if (!lg) { lg = ss.insertSheet('ACV Log'); lg.appendRow(['Time', 'PO', 'Collection', 'Vendor', 'Event', 'Detail', 'By']); lg.setFrozenRows(1); lg.getRange(1, 1, 1, 7).setFontWeight('bold'); }
+  lg.appendRow([r.at || new Date(), r.po || '', r.name || '', r.vendor || '', r.event || '', r.detail || '', r.by || '']);
+  return { ok: true, logged: true };
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
