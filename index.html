@@ -1026,13 +1026,13 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 
 /* ---- phone app chrome: glass top bar (avatar · logo · actions) and a floating pill tab bar, dark mode ---- */
 @media (max-width:900px){
-  .top{display:grid!important;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;background:rgba(8,12,9,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px;position:relative;z-index:96}
-  .top{padding-top:calc(10px + env(safe-area-inset-top,0px))!important;padding-left:max(16px,env(safe-area-inset-left,0px))!important;padding-right:max(16px,env(safe-area-inset-right,0px))!important} /* clear the notch / status bar on the home-screen app */
-  .in-phone .top{padding-top:52px!important}
+  .top{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:rgba(8,12,9,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:10px;position:relative;z-index:96}
+  .top{padding-top:calc(20px + env(safe-area-inset-top,0px))!important;padding-bottom:12px!important;padding-left:max(16px,env(safe-area-inset-left,0px))!important;padding-right:max(16px,env(safe-area-inset-right,0px))!important} /* clear the notch / status bar on the home-screen app */
+  .in-phone .top{padding-top:60px!important}
   .top>.sp,.top>.phone-btn{display:none!important}
-  .top #topAv{grid-column:1;grid-row:1;width:38px;height:38px;font-size:13px;box-shadow:0 0 0 2px rgba(57,255,20,.35)}
+  .top #topAv{grid-column:1;grid-row:1;justify-self:start;width:38px;height:38px;font-size:13px;box-shadow:0 0 0 2px rgba(57,255,20,.35)}
   .top .top-logo{grid-column:2;grid-row:1;justify-self:center;height:30px}
-  .top .t-acts{grid-column:3;grid-row:1;display:flex;align-items:center;gap:4px}
+  .top .t-acts{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;gap:4px}
   .top .t-acts .icon-btn{width:40px;height:40px;border-radius:12px;background:transparent;border:0}
   .top .t-acts .icon-btn svg{width:23px;height:23px;stroke:#e8f2ea}
   .tabbar{background:transparent!important;border-top:0!important;padding:6px 12px max(10px,calc(4px + env(safe-area-inset-bottom,0px)))!important}
