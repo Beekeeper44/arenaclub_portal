@@ -1053,7 +1053,12 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 
 body.clv-mode .camwrap .sheet{display:none}
 .clv-logo{object-fit:contain;opacity:.7}.tabbar [aria-current="page"] .clv-logo{opacity:1;filter:brightness(0) saturate(100%) invert(72%) sepia(91%) saturate(1500%) hue-rotate(58deg) brightness(110%)}
-.rc-pop.clv{border-color:#39FF14}.rc-pop.clv.dupe{border-color:#FFB020}
+.rc-pop.clv{border-color:#39FF14}.rc-pop.clv .rc-pop-why{color:#e8f2ea}
+.clv-grid{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;text-align:left;margin:14px 0 2px;padding:14px 16px;border:1px solid rgba(255,255,255,.1);border-radius:14px;font-size:14px}
+.clv-grid span{color:#fff;font-weight:600}.clv-grid{align-items:center}
+.conf-b{display:inline-flex!important;align-items:baseline;gap:5px;padding:4px 10px 5px;border-radius:9px;background:#39FF14;color:#05140a!important;font-weight:900;box-shadow:0 0 0 1.5px rgba(57,255,20,.35),0 0 14px rgba(57,255,20,.25)}
+.conf-b small{font-size:9px;letter-spacing:.06em;opacity:.85}.conf-b i{font-style:normal;font-size:20px;line-height:1}.conf-b em{font-style:normal;font-size:11px;opacity:.85}
+.conf-b.mid{background:#FFB020;box-shadow:0 0 0 1.5px rgba(255,176,32,.35),0 0 14px rgba(255,176,32,.25)}.conf-b.lo{background:#FF5A4E;color:#fff!important;box-shadow:0 0 0 1.5px rgba(255,90,78,.35),0 0 14px rgba(255,90,78,.25)}.clv-grid b{color:#fff;text-align:right;font-weight:800}.rc-pop.clv.dupe{border-color:#FFB020}
 .clv-img{width:86px;height:144px;margin:0 auto 12px;border-radius:10px;overflow:hidden;background:#000;display:grid;place-items:center}.clv-img:empty{display:none}.clv-img img{width:100%;height:100%;object-fit:contain}
 .clv-v{font-size:38px;font-weight:800;color:#39FF14;margin:6px 0 2px;letter-spacing:-.5px}.rc-pop.clv.dupe .clv-v{color:#FFB020;font-size:24px}
 .clv-chip{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;z-index:6;font-size:11.5px;font-weight:800;white-space:nowrap;padding:6px 12px;border-radius:999px;color:#39FF14}
@@ -2537,12 +2542,21 @@ function bindRecv(){
 const CARD_LADDER={enabled:IS_LIVE,endpoint:'/api/cardladder'};
 // Card Ladder response → row fields. Example: {estimatedValue:132.5, lastSaleDate:'2026-12-01T02:04:00.000Z', confidence:5, grader:'psa',
 // index:'Monkey D. Luffy', description:'2025 One Piece Op13-Carrying on His Will #118 Monkey D. Luffy Alternate Art', grade:'g10'}
+// Card name for the scan: Card Ladder's "index" is sometimes a market index like "CL50", not the player/character,
+// so in that case the name comes from the description (the words after the card number, before the parallel).
+const PARALLEL_W=/^(neon|green|silver|gold|red|blue|purple|orange|pink|black|white|yellow|holo|reverse|refractor|prizm|pulsar|mojo|wave|shimmer|scope|disco|hyper|cracked|ice|camo|tiger|zebra|snake|velocity|auto|autograph|rookie|rc|patch|relic|sp|ssp|variation|parallel|base|foil|full|art|illustration|rare|special|ultra|secret|promo|1st|edition|shadowless|-holo|#?\d+\/\d+)$/i;
+function clName(r,desc){ const ix=String(r.index||r.indexId||'').trim();
+  if(r.player||r.name||r.cardName) return String(r.player||r.name||r.cardName);
+  if(ix&&!/^cl\s?\d+$|index|^top\s?\d+/i.test(ix)) return ix;
+  const w=String(desc||'').split(/\s+/); let i=w.findIndex((t,k)=>k>1&&/^#?[A-Za-z]{0,4}\d+[A-Za-z]?$/.test(t)&&!/^(19|20)\d{2}$/.test(t)); if(i<0) i=Math.min(3,w.length-1);
+  const out=[]; for(let k=i+1;k<w.length&&out.length<4;k++){ if(PARALLEL_W.test(w[k])&&out.length) break; if(/[\/-]$/.test(w[k])) break; out.push(w[k]); }
+  return out.join(' ')||ix||'Card'; }
 function normalizeCL(r){
   const desc=r.description||'', grade=String(r.grade||'').replace(/^g/i,'').replace('_','.');
   const date=r.lastSaleDate?String(r.lastSaleDate).slice(0,10):null;
   const lang=/japanese|\bjpn?\b/i.test(desc)?'Japanese':/chinese|simplified|traditional/i.test(desc)?'Chinese':/korean/i.test(desc)?'Korean':/indonesia/i.test(desc)?'Indonesian':'English';
   const num=(desc.match(/#\s?([\w-]+)/)||[])[1]||'';
-  return {name:r.index||r.indexId||'', desc, set:desc, number:num, variant:'', co:String(r.grader||'').toUpperCase(), grade:isNaN(+grade)?grade:+grade,
+  return {name:clName(r,desc), desc, set:desc, number:num, variant:'', co:String(r.grader||'').toUpperCase(), grade:isNaN(+grade)?grade:+grade,
     value:+(r.estimatedValue??0), confidence:r.confidence??null, language:lang,
     lastSale:date?{date,days:Math.max(0,Math.round((Date.now()-new Date(date))/864e5)),price:null}:null};
 }
@@ -2581,7 +2595,7 @@ function invCountLater(d){ d.invCount=d.invCount??null; d.invPending=true;
   const q=new URLSearchParams({desc:d.desc||'',name:d.name||'',number:d.number||'',grader:d.co||'',grade:String(d.grade||'')});
   api('/api/duplicates?'+q).then(k=>{ d.invCount=k.count; }).catch(()=>{ d.invCount=null; }).finally(()=>{ d.invPending=false;
     try{ refreshScan(); }catch(e){} if(typeof reviewing!=='undefined'&&reviewing&&reviewing.data===d) openReview(reviewing,true);
-    const cp=$('#clvInv'); if(cp&&cp.dataset.cert===String(d.cert||'')) cp.textContent=d.invCount!=null?d.invCount+' in inventory':''; }); }
+    const cp=$('#clvInv'); if(cp&&cp.dataset.cert===String(d.cert||'')) cp.textContent=d.invCount!=null?String(d.invCount):'—'; }); }
 // Wake the Card Ladder and Metabase functions as soon as a scanner opens, so the first scan isn't a cold start.
 let WARM_AT=0;
 function warmLookups(){ if(!IS_LIVE||Date.now()-WARM_AT<4*60000) return; WARM_AT=Date.now();
@@ -2690,12 +2704,16 @@ async function clvLookup(cert,co,img){
   CLV_RECENT.unshift({cert,co:d.co||g,name:d.name,value:v,t:Date.now()}); CLV_RECENT=CLV_RECENT.slice(0,20);
   show(`<div class="rc-pop clv ${v?'ok':'dupe'}">
     <div class="clv-img">${img?`<img src="${img}" alt="">`:''}</div>
-    <div class="rc-pop-k">CL VALUE · NOT SAVED</div>
     <h2>${esc(d.name||('Cert '+cert))}</h2>
     <p class="rc-pop-why">${esc(clDesc(d)||d.desc||'')}</p>
     <div class="clv-v">${v?money(v):'No estimate'}</div>
-    <div class="rc-pop-trk"><b>${esc(d.co||g)} ${esc(String(d.grade||''))}</b><span>${esc(cert)}</span></div>
-    <div class="rc-pop-meta"><span>${conf!=null?'Confidence '+conf+'/5':''}${ls&&ls.price?` · last sale ${money(ls.price)}${ls.date?' '+esc(String(ls.date).slice(5)):''}`:''}</span><span id="clvInv" data-cert="${esc(cert)}">${d.invCount!=null?d.invCount+' in inventory':d.invPending?'checking inventory…':''}</span></div>
+    <div class="clv-grid">
+      <span>Grade</span><b>${esc(d.co||g)} ${esc(String(d.grade||'—'))}</b>
+      <span>Cert</span><b>${esc(cert)}</b>
+      <span>Confidence</span><b>${conf!=null?`<span class="conf-b ${conf>=4?'hi':conf>=3?'mid':'lo'}"><small>CONF</small><i>${conf}</i><em>/5</em></span>`:'—'}</b>
+      <span>Last sale</span><b>${ls&&ls.date?esc(new Date(ls.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))+(ls.days!=null?` · ${ls.days===0?'today':ls.days===1?'1 day ago':ls.days+' days ago'}`:'')+(ls.price?' · '+money(ls.price):''):'—'}</b>
+      <span>In inventory</span><b id="clvInv" data-cert="${esc(cert)}">${d.invCount!=null?d.invCount:d.invPending?'checking…':'—'}</b>
+    </div>
     <div class="rc-pop-acts"><button class="btn" id="clvNext">Scan next</button></div></div>`);
 }
 function addScan({cert,co,img}){
@@ -2811,7 +2829,8 @@ function openReview(x,again){ if(!again) pushModal();
   setTimeout(()=>$('#rvConf').focus(),50);
 }
 function decide(x,dec){ x.decision=dec;
-  CURRENT=CURRENT.filter(c=>c.cert!==x.cert);
+  CURRENT.splice(0,CURRENT.length,...CURRENT.filter(c=>c.cert!==x.cert)); // rejected cards never stay in the current batch
+  if(dec!=='confirm') scanBatch=scanBatch.filter(y=>y!==x);
   if(dec==='confirm'){ const d=x.data; CURRENT.push({language:d.language,desc:d.desc,img:x.img,cert:x.cert,name:d.name,set:d.set,number:d.number,variant:d.variant,co:d.co,grade:d.grade,value:d.value,confidence:d.confidence,lastSale:d.lastSale,at:new Date().toLocaleString('en-US',{month:'numeric',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}); }
   saveCurrent(); closeReview(); refreshScan(); flashSheet(); toast(dec==='confirm'?`Accepted · ${money2(x.data.value)}`:'Rejected'); }
 function closeReview(){ reviewing=null; const el=$('#review'); el.onclick=null; el.classList.remove('open'); el.innerHTML=''; document.body.classList.remove('rv-on'); }
