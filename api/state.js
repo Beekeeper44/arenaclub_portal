@@ -2,8 +2,8 @@
 const { sql, init, hashPw, isStaff, publicUser, currentUser, readBody, send, fail, err } = require('./_lib/db');
 
 // Who may move a PO from one status to another. Super Admin may also jump any step (demo).
-const VENDOR_STEPS = { 'new>draft': 1, 'draft>draft': 1, 'draft>review': 1, 'finalize>approved': 1, 'finalize>inprogress': 1, 'finalize>review': 1, 'approved>transit': 1, 'transit>transit': 1 };
-const STAFF_STEPS = { 'review>inprogress': 1, 'review>draft': 1, 'inprogress>finalize': 1, 'inprogress>draft': 1, 'finalize>inprogress': 1, 'transit>arrived': 1, 'transit>transit': 1,
+const VENDOR_STEPS = { 'new>draft': 1, 'draft>draft': 1, 'draft>review': 1, 'finalize>approved': 1, 'finalize>signoff': 1, 'finalize>inprogress': 1, 'finalize>review': 1, 'approved>transit': 1, 'transit>transit': 1 };
+const STAFF_STEPS = { 'review>inprogress': 1, 'review>draft': 1, 'inprogress>finalize': 1, 'inprogress>draft': 1, 'finalize>inprogress': 1, 'signoff>approved': 1, 'signoff>inprogress': 1, 'transit>arrived': 1, 'transit>transit': 1,
   'arrived>processing': 1, 'processing>released': 1, 'released>paid': 1 };
 const LEGACY = { submitted: 'review', reviewed: 'finalize', finalized: 'approved', qa: 'processing', grading: 'processing' };
 const norm = s => LEGACY[s] || s || 'draft';
@@ -53,6 +53,11 @@ async function savePO(me, po) {
     throw err(403, `Your role can't move a PO from ${from} to ${to}`);
   }
   // name + sheet link: the newest edit wins, so an older copy from another device can't undo a rename
+  if (cur && cur.data.compsLocked && (po.compsLocked !== false || me.role === 'vendor') && Array.isArray(cur.data.cards) && Array.isArray(po.cards)) {
+    // comps are locked after Buying completes the PO: keep the locked comp on every card
+    const lockC = Object.fromEntries(cur.data.cards.map(c => [String(c.cert), c.comp]));
+    po = { ...po, compsLocked: true, lockedAt: cur.data.lockedAt, lockedBy: cur.data.lockedBy, cards: po.cards.map(c => (String(c.cert) in lockC ? { ...c, comp: lockC[String(c.cert)] } : c)) };
+  }
   if (cur && (Number(cur.data._metaAt) || 0) > (Number(po._metaAt) || 0)) {
     po = { ...po, name: cur.data.name, _name: cur.data._name, _sheet: cur.data._sheet, _metaAt: cur.data._metaAt };
   }

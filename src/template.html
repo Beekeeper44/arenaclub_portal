@@ -550,7 +550,7 @@ body:has(#view.full) .toast{bottom:auto;top:calc(150px + env(safe-area-inset-top
 .rc-count{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap;z-index:3;font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:14px;pointer-events:none}
 .recv .cam-off{padding:24px}
 .ops-box{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:-6px 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel,#0c120c)}.ops-box .sb-main{flex:1;min-width:0;display:flex;flex-direction:column}.ops-box small{color:var(--muted);font-size:11.5px}.ops-in{width:96px!important;flex:none;text-align:center}
-.tl-box{padding:12px 14px;margin:0 0 14px}
+.tl-box{padding:12px 14px;margin:0 0 14px}.tl-lock{font-weight:800;font-size:13px;color:#FDE047;padding:2px 2px 10px}
 .tl-rev{display:flex;align-items:center;gap:12px;padding:4px 2px 10px}.tl-rev>div{flex:1;display:flex;flex-direction:column;gap:2px}.tl-rev small{color:var(--muted);font-size:12px}
 .tl-dot{width:12px;height:12px;border-radius:50%;background:#60A5FA;flex:none}.tl-rev.live .tl-dot{animation:rcPulse 1s ease-in-out infinite alternate}.tl-rev.done .tl-dot{background:#39FF14}
 .tl-dur{font-weight:800;font-size:14px;white-space:nowrap}.tl-rev.live .tl-dur{color:#60A5FA}.tl-rev.done .tl-dur{color:#39FF14}
@@ -1182,6 +1182,7 @@ const FLOW=[
  {k:'review',l:'In Review',c:'#FFB020',sh:'Review'},
  {k:'inprogress',l:'Review In Progress',c:'#60A5FA',sh:'Reviewing'},
  {k:'finalize',l:'Finalize Sheet',c:'#C084FC',sh:'Finalize'},
+ {k:'signoff',l:'Vendor Approved · Buying to Accept',c:'#A78BFA',sh:'Accept'},
  {k:'approved',l:'Approved · Awaiting Shipping',c:'#F472B6',sh:'Approved'},
  {k:'transit',l:'In Transit',c:'#22D3EE',sh:'Transit'},
  {k:'arrived',l:'Arrived',c:'#34D399',sh:'Arrived'},
@@ -1197,7 +1198,8 @@ const ACT={
  draft:{who:'vendor',btn:'Submit for Review',to:'review'},
  review:{who:'buying',btn:'Start Review',to:'inprogress',alt:{btn:'Send back',to:'draft'}},
  inprogress:{who:'buying',btn:'Send to Finalize',to:'finalize',alt:{btn:'Send back to vendor',to:'draft'}},
- finalize:{who:'vendor',btn:'Approve Sheet',to:'approved',alt:{btn:'Request another review',to:'inprogress'}},
+ finalize:{who:'vendor',btn:'Approve Sheet',to:'signoff',alt:{btn:'Request another review',to:'inprogress'}},
+ signoff:{who:'buying',btn:'Accept · Lock Comps',to:'approved',alt:{btn:'Reopen review',to:'inprogress'}},
  approved:{who:'vendor',btn:'Add Shipping',ship:1},
  transit:{who:'receiving',btn:'Mark Arrived',to:'arrived'},
  arrived:{who:'receiving',btn:'Start Processing',to:'processing'},
@@ -1275,7 +1277,7 @@ const sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0);
 const cost=p=>sum(p.cards,c=>c.cost);
 const ev=p=>sum(p.cards,c=>+(c.cl??c.ev??0));
 const flags=p=>p.cards.filter(c=>c.flag);
-const NT_L={review:'In Review',inprogress:'Review In Progress',finalize:'Finalize Sheet',approved:'Approved',transit:'In Transit',arrived:'Arrived',processing:'Processing',released:'Pending Payment',paid:'Paid',draft:'Sent back'};
+const NT_L={review:'In Review',inprogress:'Review In Progress',finalize:'Finalize Sheet',signoff:'Vendor Approved',approved:'Approved',transit:'In Transit',arrived:'Arrived',processing:'Processing',released:'Pending Payment',paid:'Paid',draft:'Sent back'};
 const pillN=st=>{ const S=STATUS[st]||STATUS.draft; return `<span class="pill st" style="--c:${st==='draft'?'#FF5C5C':S.col}"><i></i>${NT_L[st]||S.l}</span>`; };
 const pill=(st,short)=>{ const S=STATUS[st]||STATUS.draft; return `<span class="pill st" style="--c:${S.col}"><i></i>${short?S.sh:S.l}</span>`; };
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -1549,7 +1551,7 @@ function demoPanel(){
     <div class="car-pills dp-cars">${['UPS','FedEx','USPS','DHL'].map(c=>`<button type="button" class="car-p" role="checkbox" aria-checked="${demoCars.includes(c)}" data-demo="car" data-st="${c}" style="${carStyle(c)}">${c}</button>`).join('')}</div>
     <div class="dp-trk">${demoCars.map(c=>`<div class="dp-tr">${carPill(c)}<code>${TEST_TRK[c]}</code><button class="btn ghost sm" data-demo="copytrk" data-st="${TEST_TRK[c]}">Copy</button></div>`).join('')||'<small class="dp-mut">Pick at least one carrier.</small>'}</div>
     ${!p||!['finalize','approved','transit'].includes(st)?`<button class="btn sm dp-wide" data-demo="ship-demo">Run shipping demo · ${demoCars.length} package${demoCars.length===1?'':'s'}</button><small class="dp-mut">Creates PO 5000 if needed, approves it and ships it with these carriers.</small>`:''}
-    ${p&&['finalize','approved'].includes(st)?`<button class="btn sm dp-wide" data-demo="ship-test">Ship PO 5000 with ${demoCars.length} package${demoCars.length===1?'':'s'}</button>`:''}
+    ${p&&['finalize','signoff','approved'].includes(st)?`<button class="btn sm dp-wide" data-demo="ship-test">Ship PO 5000 with ${demoCars.length} package${demoCars.length===1?'':'s'}</button>`:''}
     ${p&&pkgs(p).length&&cycleIdx(st)>=cycleIdx('transit')?`<div class="dp-pk"><b class="dp-t">PO 5000 packages · ${pkgs(p).length}</b>${pkgs(p).map(k=>{ const got=st!=='transit'||(p.rcvd||[]).includes(normT(k.tracking)); return `<div class="dp-tr">${carPill(k.carrier)}<code>${esc(k.tracking)}</code>${got?'<span class="pill st" style="--c:#34D399"><i></i>Received</span>':`<button class="btn sm" data-demo="scan-pkg" data-st="${esc(k.tracking)}">Scan</button>`}</div>`; }).join('')}</div>`:''}
 </div>`;
   return `<div class="dp-who"><span class="avatar sm">${avInner(me)}</span><div><b>${esc(me.name||me.company)}</b><small>${isAdmin()?'Admin · '+(adminMode==='receiving'?'Receiving':'Buying'):'Vendor'}</small></div></div>`+demoBox()+shipSec+tl; }
@@ -1611,7 +1613,7 @@ function adminHome(){
     <div class="stat hot"><span>Spend in ${mName}</span><b>${money(spend)}</b><small>of ${money(allot)} allotted</small></div>
   </div>
   ${adminMode==='receiving'?grp('In Transit',['transit'],'Nothing in transit right now.',`<div class="cur-acts"><button class="btn" id="goRecv">${CLIP.scan}Scan packages</button></div>`)+grp('Arrived & Processing',['arrived','processing'],'Nothing to process.'):
-   grp('Buying review',['review','inprogress','finalize','approved'],'No sheets waiting on review.')+grp('In Transit',['transit'],'Nothing in transit right now.')+grp('Pending Payment',['released'],'Nothing waiting on payment.')}
+   grp('Buying review',['review','inprogress','finalize','signoff','approved'],'No sheets waiting on review.')+grp('In Transit',['transit'],'Nothing in transit right now.')+grp('Pending Payment',['released'],'Nothing waiting on payment.')}
   ${IS_LIVE?'':`<div class="reset-link"><button data-reset>${svg('reset',2)}Reset demo</button></div>`}`;
 }
 document.addEventListener('click',e=>{ if(e.target.closest('#goRecv')){ adminMode='receiving'; try{ localStorage.setItem('acv_mode','receiving'); }catch(x){} go('scan'); } });
@@ -1654,11 +1656,12 @@ const dur=ms=>{ const m=Math.max(0,Math.round(ms/60000)); return m<60?m+' min':M
 function reviewRounds(p){ const L=(p.log||[]).filter(x=>x&&x.at), R=[]; let cur=null;
   L.forEach(x=>{ if(x.st==='inprogress'){ if(!cur){ cur={s:x,e:null}; R.push(cur); } } else if(cur){ cur.e=x; cur=null; } });
   return R; }
-function timeline(p){ const L=(p.log||[]).filter(x=>x&&x.at); if(!L.length) return '';
+function timeline(p){ const L=(p.log||[]).filter(x=>x&&x.at); if(!L.length&&!p.compsLocked) return '';
   const R=reviewRounds(p);
   const rv=R.map((r,i)=>`<div class="tl-rev ${r.e?'done':'live'}"><span class="tl-dot"></span><div><b>Buying review${R.length>1?` · round ${i+1}`:''}</b><small>Started ${fmtAt(r.s.at)}${r.s.by?' · '+esc(r.s.by):''}${i>0&&L[L.indexOf(r.s)-1]&&normSt(L[L.indexOf(r.s)-1].st)==='finalize'?' · reopened by vendor':''}</small><small>${r.e?`Ended ${fmtAt(r.e.at)}${r.e.by?' · '+esc(r.e.by):''} · ${esc((STATUS[normSt(r.e.st)]||{}).l||r.e.st)}`:'In progress'}</small></div><span class="tl-dur">${r.e?dur(r.e.at-r.s.at):dur(Date.now()-r.s.at)+' so far'}</span></div>`).join('');
   const rows=L.slice().reverse().map(x=>{ const S=STATUS[normSt(x.st)]||{}; return `<li><span class="tl-c" style="background:${S.c||'#8B949E'}"></span><b>${esc(S.l||x.st)}</b><span>${fmtAt(x.at)}${x.by?' · '+esc(x.by):''}</span></li>`; }).join('');
-  return `<div class="box tl-box">${rv}<details class="tl-det"${rv?'':' open'}><summary>Step history <span class="cnt">${L.length}</span></summary><ul class="tl-list">${rows}</ul></details></div>`; }
+  const lk=p.compsLocked?`<div class="tl-lock">🔒 Comps locked${p.lockedAt?' · '+fmtAt(p.lockedAt):''}${p.lockedBy?' · '+esc(p.lockedBy):''}</div>`:'';
+  return `<div class="box tl-box">${lk}${rv}<details class="tl-det"${rv?'':' open'}><summary>Step history <span class="cnt">${L.length}</span></summary><ul class="tl-list">${rows}</ul></details></div>`; }
 function cycleBar(st){ const k=cycleIdx(st), S=STATUS[normSt(st)]||STATUS.draft;
   return `<div class="cyc" aria-label="Status ${esc(S.l)}">${STEPS9.map((f,i)=>`<span class="${i<k?'done':i===k?'on':''}" style="--c:${f.c}" title="${f.l}"><i></i></span>`).join('')}</div>
   <div class="cyc-l"><b style="color:${S.col}">${k<0?'Draft':`Step ${k+1} of ${STEPS9.length} · ${S.l}`}</b><span>${nextHint(st)}</span></div>`; }
@@ -2053,7 +2056,8 @@ const NOTE_V={
  review:p=>['Submitted for review',`${nCards(p)} · Arena Club Buying will review your sheet`],
  inprogress:p=>['Review In Progress','Arena Club is checking your sheet'],
  finalize:p=>['Finalize Sheet','Review is done. Check the sheet and approve it'],
- approved:p=>['Approved · add shipping details','Add carrier and tracking for each package'],
+ signoff:p=>['Sheet approved · waiting on Arena Club','Buying will accept it and lock the comps'],
+ approved:p=>['Comps locked · add shipping details',`Final comps ${money(sum(p.cards,c=>+c.comp||0))} · add carrier and tracking for each package`],
  transit:p=>['In Transit',pkTxt(p)||'On the way to Arena Club'],
  arrived:p=>['Arrived','Arena Club received your packages'],
  processing:p=>['Processing','Arena Club is going through your order'],
@@ -2063,7 +2067,8 @@ const NOTE_B={
  review:p=>['Submitted for review',`${vco(p)} · ${nCards(p)}`],
  inprogress:p=>['Review In Progress','Finish checking, then send to finalize'],
  finalize:p=>['Sent to vendor to finalize',`Waiting on ${vco(p)} to approve the sheet`],
- approved:p=>['Approved sheet · awaiting shipping details',`${vco(p)} is adding carrier and tracking`],
+ signoff:p=>['Vendor approved the sheet · Accept it',`${vco(p)} · accept to lock comps and ask for shipping`],
+ approved:p=>['Comps locked · awaiting shipping details',`${vco(p)} is adding carrier and tracking`],
  transit:p=>['In Transit',pkTxt(p)],
  arrived:p=>['Arrived',`Receiving is processing ${vco(p)}'s order`],
  processing:p=>['Processing','Receiving is going through the order'],
@@ -2083,7 +2088,7 @@ function notes(){
   POS.forEach(p=>{ const st=normSt(p.status);
     if(st==='draft'&&p.sentBack&&role==='vendor'){ out.push({id:`v-sb-${p.id}-${p.sentBack}`,p:p.id,st,at:p.at||0,c:'#FF5C5C',title:'Sent back',sub:'Make changes and submit it again',when:p.when||p.updated,act:true}); return; }
     const fn=M[st]; if(!fn) return; const [t,sub]=fn(p);
-    out.push({id:`${role[0]}-${st}-${p.id}-${p.subN||1}`,p:p.id,st,at:p.at||0,c:STATUS[st].col,title:t,sub,when:p.when||p.updated,sheet:['review','inprogress','finalize','approved'].includes(st)?(PO_SHEETS[p.id]||''):'',act:true});
+    out.push({id:`${role[0]}-${st}-${p.id}-${p.subN||1}`,p:p.id,st,at:p.at||0,c:STATUS[st].col,title:t,sub,when:p.when||p.updated,sheet:['review','inprogress','finalize','signoff','approved'].includes(st)?(PO_SHEETS[p.id]||''):'',act:true});
   });
   return out.filter(n=>!DISMISSED.has(n.id)).sort((a,b)=>(b.at||0)-(a.at||0));
 }
@@ -2191,7 +2196,8 @@ const FLOW_HELP={
  review:'Submitted by '+'Slab Source'+'. Start the review to let the vendor know.',
  inprogress:'Check the sheet, then send it back to the vendor to finalize.',
  finalize:'Arena Club finished reviewing. Check the sheet and approve it, or request another review to reopen the review step.',
- approved:'Sheet approved. Add carrier and tracking for each package.',
+ signoff:'The vendor approved the sheet. Accept it to lock every comp, pull the final comps for the vendor, link the sheet on the Order List and ask them for shipping.',
+ approved:'Comps are locked. Add carrier and tracking for each package.',
  transit:'Scan each package barcode in Receiving, or mark it arrived.',
  arrived:'All packages scanned. Start processing the order.',
  processing:'Going through the order. Complete processing when done.',
@@ -2211,7 +2217,8 @@ const OPS_SHEET='https://docs.google.com/spreadsheets/d/1bg9BZufjr5cXDlKLuRkzOD0
 // The PO number on the Order List: set on the PO page, or read from the collection name (e.g. "PO 4732 Kevin Hallman").
 const opsNo=p=>{ if(!p) return ''; if(p.opsNo) return String(p.opsNo); const m=String(poName(p)||'').match(/\b(\d{3,6})\b/); return m?m[1]:''; };
 function opsBox(p){ if(!isAdmin()) return ''; const n=opsNo(p);
-  return `<div class="ops-box" id="opsBox"><span class="gs">${GS_ICON}</span><div class="sb-main"><b>Order List PO #</b><small>${n?`Date Rcv'd and Date Proc go on row ${esc(n)}${p.opsNo?'':' (from the name)'}`:'Add the PO number to fill Date Rcv’d / Date Proc'}</small></div><input class="inp ops-in" id="opsIn" inputmode="numeric" autocomplete="off" data-lpignore="true" placeholder="4732" value="${esc(p.opsNo||n)}" aria-label="Order List PO number"><button class="btn sm" data-fast id="opsSave" data-ops="${p.id}">Save</button></div>`; }
+  return `<div class="ops-box" id="opsBox"><span class="gs">${GS_ICON}</span><div class="sb-main"><b>Order List PO #</b><small>${n?`Date Rcv'd and Date Proc go on row ${esc(n)}${p.opsNo?'':' (from the name)'}`:'Add the PO number to fill Date Rcv’d / Date Proc'}</small></div><input class="inp ops-in" id="opsIn" inputmode="numeric" autocomplete="off" data-lpignore="true" placeholder="4732" value="${esc(p.opsNo||n)}" aria-label="Order List PO number"><button class="btn sm" data-fast id="opsSave" data-ops="${p.id}">Save</button>${n&&PO_SHEETS[p.id]?`<button class="btn ghost sm" data-fast id="opsLinkBtn" data-ops="${p.id}" title="Put this PO's sheet link in column H of the Order List">Link sheet</button>`:''}</div>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest('#opsLinkBtn'); if(!b) return; const p=POS.find(x=>x.id===b.dataset.ops); if(!p) return; if(!API_MODE){ toast('Writes to the Order List on the live site'); return; } toast('Linking the sheet on the Order List…',15000); opsLink(p); });
 document.addEventListener('click',e=>{ const b=e.target.closest('#opsSave'); if(!b) return; const p=POS.find(x=>x.id===b.dataset.ops); if(!p) return;
   const v=($('#opsIn').value||'').replace(/\D/g,''); p.opsNo=v; persist(false,p); $('#opsBox').outerHTML=opsBox(p); toast(v?`Order List PO # ${v} saved`:'Order List PO # cleared'); if(v) setTimeout(()=>opsLink(p),300); });
 // Order List column H: the PO's own Google Sheet as a link named after the file (like the existing rows).
@@ -2238,7 +2245,11 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-flow]'); 
   const p=POS.find(x=>x.id===b.dataset.fp); if(!p) return; const to=b.dataset.flow;
   setStatus(p,to); render();
   toast(`${collLabel(p)} · ${STATUS[to].l} · ${isAdmin()?vco(p):'Arena Club'} notified`);
-  if(to==='finalize'&&isAdmin()) setTimeout(()=>pullSheet(p,null,true),400); },true);
+  if(to==='finalize'&&isAdmin()) setTimeout(()=>pullSheet(p,null,true),400);
+  if(to==='approved'&&isAdmin()){ // Accept: final comps from the sheet, then lock them
+    const lock=()=>{ const q=POS.find(x=>x.id===p.id)||p; q.compsLocked=true; q.lockedAt=Date.now(); q.lockedBy=me?(me.name||me.email):''; persist(false,q); render(); toast(`${collLabel(q)} · accepted · comps locked · ${vco(q)} asked for shipping`); setTimeout(()=>opsLink(q),2500); };
+    setTimeout(()=>{ const r=pullSheet(p,null,true); (r&&r.then?r:Promise.resolve()).then(lock,lock); },300); }
+  if(to==='inprogress'&&p.compsLocked){ p.compsLocked=false; persist(false,p); } },true);
 /* ---------- shared data: vendor and admin see the same collections (artifact db) ---------- */
 let DB=null, dbIds=new Set(), dbLast={};
 /* ---------- Vercel + Neon backend (used automatically on your Vercel site) ---------- */
@@ -3105,7 +3116,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-cdel]'); 
 function cardsHTML(list,poId){
   const v=c=>+(c.cl??c.ev??0);
   if(cardView==='list'){
-    const po=id=>POS.find(x=>x.id===id), canEdit=p=>p&&(isAdmin()||normSt(p.status)==='draft');
+    const po=id=>POS.find(x=>x.id===id), canEdit=p=>p&&!p.compsLocked&&(isAdmin()||normSt(p.status)==='draft');
     const withComp=list.some(c=>c.po||poId);
     return `<div class="box col-list cl-tbl">${withComp?`<div class="cl-head"><span>Card</span><span>Grade</span><span class="num">CL Value</span><span class="num">Comp</span><span></span></div>`:''}
     ${list.map(c=>{ const pid=c.po||poId, p=pid&&po(pid), ed=canEdit(p), go=c.cert?`data-go="card" data-p="${c.cert}"`:'';
@@ -3116,7 +3127,7 @@ function cardsHTML(list,poId){
   return `<div class="cgrid">${list.map(c=>`<button class="tile" ${c.cert?`data-go="card" data-p="${c.cert}"`:''}><div class="slab">${c.img?`<img src="${c.img}" alt="">`:slabArt(c)}</div><div><b>${esc(c.name)}</b><small>${esc(clDesc(c))}</small></div><div class="row"><span class="gchip sm">${c.co} ${c.grade}</span><em>${v(c)?money(v(c)):'—'}</em></div></button>`).join('')}</div>`;
 }
 document.addEventListener('change',e=>{ const i=e.target.closest('[data-comp]'); if(!i) return; const p=POS.find(x=>x.id===i.dataset.cpo); if(!p) return;
-  const c=p.cards.find(x=>String(x.cert)===i.dataset.comp); if(!c) return; const raw=String(i.value).replace(/[^0-9.]/g,''); c.comp=raw===''?null:+(+raw).toFixed(2); i.value=c.comp??'';
+  if(p.compsLocked){ toast('Comps are locked on this PO'); render(); return; } const c=p.cards.find(x=>String(x.cert)===i.dataset.comp); if(!c) return; const raw=String(i.value).replace(/[^0-9.]/g,''); c.comp=raw===''?null:+(+raw).toFixed(2); i.value=c.comp??'';
   p.updated='Dec 01'; persist(false,p); const vs=document.querySelector('.val-st'); if(vs){ const tmp=document.createElement('div'); tmp.innerHTML=valStats(route==='coll'?(POS.find(x=>x.id===param)||p).cards:p.cards); vs.replaceWith(tmp.firstElementChild); } toast(`Comp saved · ${c.name} ${c.comp!=null?money(c.comp):'cleared'}`); });
 document.addEventListener('keydown',e=>{ if(e.target.matches&&e.target.matches('[data-comp]')&&e.key==='Enter'){ e.preventDefault(); e.target.blur(); } });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-cardv]'); if(!b) return; cardView=b.dataset.cardv; try{localStorage.setItem('acv_cardview',cardView);}catch(x){} render(); });
