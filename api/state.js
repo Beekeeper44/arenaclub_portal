@@ -47,10 +47,14 @@ async function savePO(me, po) {
     if (!VENDOR_STEPS[`${from}>${to}`] && from !== to) throw err(403, `A vendor can't move a PO from ${from} to ${to}`);
     if (cur && from !== 'draft' && from === to) {
       // after submitting, a vendor may only change the name or sheet link, not the cards
-      po = { ...cur.data, name: po.name, _name: po._name, _sheet: po._sheet };
+      po = { ...cur.data, name: po.name, _name: po._name, _sheet: po._sheet, _metaAt: po._metaAt };
     }
   } else if (from !== to && from !== 'new' && me.role !== 'super' && !STAFF_STEPS[`${from}>${to}`]) {
     throw err(403, `Your role can't move a PO from ${from} to ${to}`);
+  }
+  // name + sheet link: the newest edit wins, so an older copy from another device can't undo a rename
+  if (cur && (Number(cur.data._metaAt) || 0) > (Number(po._metaAt) || 0)) {
+    po = { ...po, name: cur.data.name, _name: cur.data._name, _sheet: cur.data._sheet, _metaAt: cur.data._metaAt };
   }
   const owner = cur ? cur.owner_id : (staff ? (po.owner || null) : me.id);
   const data = { ...po, id, owner: undefined };

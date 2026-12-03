@@ -1363,10 +1363,12 @@ function render(){
     if(route==='settings') bindSettings();
 }
 
+// A name or sheet link you just saved wins over older copies coming back from the server for up to 2 minutes (until the server has it).
+const PIN={};
 let PO_NAMES={}; try{ PO_NAMES=JSON.parse(localStorage.getItem('acv_names')||'{}'); }catch(e){}
 const poName=p=>PO_NAMES[p.id]||p.name||'';
 let PO_SHEETS={}; try{ PO_SHEETS=JSON.parse(localStorage.getItem('acv_sheets')||'{}'); }catch(e){}
-function setSheet(p,url){ if(url) PO_SHEETS[p.id]=url; else delete PO_SHEETS[p.id]; try{ localStorage.setItem('acv_sheets',JSON.stringify(PO_SHEETS)); }catch(e){} syncPO(p); }
+function setSheet(p,url){ (PIN[p.id]=PIN[p.id]||{}).sheet=url||''; PIN[p.id].at=Date.now(); p._metaAt=Date.now(); if(url) PO_SHEETS[p.id]=url; else delete PO_SHEETS[p.id]; try{ localStorage.setItem('acv_sheets',JSON.stringify(PO_SHEETS)); }catch(e){} syncPO(p); }
 const GS_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#1f8a12"/><path d="M14 2v6h6" fill="#39FF14"/><path d="M7.5 11h9v7h-9zM7.5 13.3h9M7.5 15.7h9M11 11v7" fill="none" stroke="#e6ffe0" stroke-width="1.2"/></svg>';
 function sheetBox(p,editing){
   const u=PO_SHEETS[p.id];
@@ -1405,7 +1407,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-pullsheet
     persist(false,p); render(); toast(n?`Pulled ${n} comp${n===1?'':'s'} from the sheet`:`No comps filled in on the sheet yet (${j.count} cert${j.count===1?'':'s'} found)`); })
     .catch(x=>toast(x.message)).finally(()=>{ b.disabled=false; }); });
 document.addEventListener('keydown',e=>{ if(e.target.id==='sheetIn'&&e.key==='Enter'){ const b=document.querySelector('[data-sheet-save]'); if(b) b.click(); } });
-function setPoName(p,name){ PO_NAMES[p.id]=name; p.name=name; try{ localStorage.setItem('acv_names',JSON.stringify(PO_NAMES)); }catch(e){} syncPO(p); }
+function setPoName(p,name){ (PIN[p.id]=PIN[p.id]||{}).name=name; PIN[p.id].at=Date.now(); p._metaAt=Date.now(); PO_NAMES[p.id]=name; p.name=name; try{ localStorage.setItem('acv_names',JSON.stringify(PO_NAMES)); }catch(e){} syncPO(p); }
 function poTable(list,cols){
   if(!list.length) return '<div class="empty">No purchase orders match this view.</div>';
   if(!cols) return `<div class="col-list">${list.map(poRow).join('')}</div>`;
@@ -2212,7 +2214,11 @@ let syncDirty=false;
 function syncRefresh(){ if(!signed) return; if(busyUI()){ syncDirty=true; try{ drawNav(); }catch(e){} return; } syncDirty=false; render(); }
 document.addEventListener('focusout',()=>setTimeout(()=>{ if(syncDirty&&!busyUI()) syncRefresh(); },50));
 function applyPO(o){
-  const sheet=o._sheet, name=o._name; delete o._sheet; delete o._name; o.status=normSt(o.status);
+  let sheet=o._sheet, name=o._name; delete o._sheet; delete o._name;
+  const pin=PIN[o.id]; if(pin){ if(Date.now()-pin.at>90000) delete PIN[o.id]; else { let off=false;
+    if(pin.name!==undefined&&(name||o.name||'')!==pin.name){ name=pin.name; o.name=pin.name; off=true; }
+    if(pin.sheet!==undefined&&(sheet||'')!==pin.sheet){ sheet=pin.sheet; if(!pin.sheet) delete PO_SHEETS[o.id]; off=true; }
+    if(off) setTimeout(()=>{ const q=POS.find(x=>x.id===o.id); if(q){ delete dbLast['out:'+q.id]; syncPO(q); } },50); } } o.status=normSt(o.status);
   o.cards=(o.cards||[]).map(c=>{ if(!c.img){ const d=DEMO_CATALOG.find(x=>x.cert===c.cert); if(d&&d.img) c.img=d.img; } return c; });
   if(sheet) PO_SHEETS[o.id]=/1ArenaClubDemoPO5000/.test(sheet)?DEMO_SHEET:sheet; if(!IS_LIVE&&o.id==='PO-5000'&&!PO_SHEETS[o.id]) PO_SHEETS[o.id]=DEMO_SHEET; if(name){ PO_NAMES[o.id]=name; }
   const cur=POS.find(x=>x.id===o.id);
