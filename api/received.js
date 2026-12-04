@@ -92,9 +92,17 @@ async function writeSheet(url, n, date) {
 module.exports = async (req, res) => {
   try {
     await init();
-    if (req.method !== 'POST') throw err(405, 'POST only');
     const me = await currentUser(req);
     if (!me) throw err(401, 'Not signed in');
+    if (req.method === 'GET' && req.query && req.query.check) { // admin-only check, writes nothing
+      if (!['super', 'admin'].includes(me.role)) throw err(403, 'Admins only');
+      const n = String(req.query.check).replace(/\D/g, '').slice(0, 12), out = { po: n, you: { email: me.email, role: me.role } };
+      out.env = Object.fromEntries(['SUPERTOKENS_CONNECTION_URI', 'SUPERTOKENS_API_KEY', 'ADMIN_SESSION_USER_ID', 'ADMIN_API_BASE', 'METABASE_HOST', 'METABASE_API_KEY', 'ADMIN_RECEIVED_DRY_RUN'].map(k => [k, !!env(k)]));
+      try { out.poId = await metabasePo(n); out.lookup = out.poId ? 'ok' : 'PO not found in Metabase ' + env('ADMIN_PO_QUESTION_ID', '47554'); } catch (e) { out.lookup = e.message; }
+      if (out.poId) { try { const g = await adminFetch(`/admin/purchase-order/${out.poId}`); out.adminRead = g.status; out.adminNow = g.json ? { number: g.json.number, status: g.json.status, receivedDate: g.json.receivedDate } : (g.text || '').slice(0, 200); } catch (e) { out.adminRead = e.message; } }
+      return send(res, 200, out);
+    }
+    if (req.method !== 'POST') throw err(405, 'POST only');
     if (!['super', 'admin'].includes(me.role)) throw err(403, 'Only admins and super admins update the PO in admin');
     const b = await readBody(req);
     const n = String(b.po || '').replace(/\D/g, '').slice(0, 12);
