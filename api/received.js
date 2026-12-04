@@ -1,4 +1,9 @@
-// POST /api/received {po:"4746", date:{y,m,d}, url:<Order List sheet>, adminId?}
+// POST /api/received {po:"4746", step:"received"|"payment_due"|"paid", date:{y,m,d}, url:<Order List sheet>, adminId?}
+//   received    – last package confirmed / Mark Arrived: Admin Status → Received + Received Date (if empty) + sheet column L
+//   payment_due – Complete Processing: Admin Status → Payment Due
+//   paid        – Mark Paid: Admin Status → Paid
+//   Admin's status values (captured): transit, received; payment_due and paid can be overridden with
+//   ADMIN_STATUS_PAYMENT_DUE / ADMIN_STATUS_PAID if admin names them differently.
 // The last package of a PO was confirmed on the Receiving scan: set the PO's Received Date in Arena admin
 // and Date Rcv'd (column L) on the Operations Order List, together. Admins and super admins only.
 //
@@ -14,6 +19,7 @@ const { callScript } = require('./_lib/script');
 const { adminFetch, env } = require('./_lib/admin');
 
 const FIELDS = ['vendor', 'category', 'paymentMethod', 'invoiceLink', 'orderDate', 'paymentDate', 'quickbooksTransactionLink', 'receivedDate', 'status', 'transactionAmountCents'];
+const STATUS = { received: () => env('ADMIN_STATUS_RECEIVED', 'received'), payment_due: () => env('ADMIN_STATUS_PAYMENT_DUE', 'payment_due'), paid: () => env('ADMIN_STATUS_PAID', 'paid') };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ids = new Map(); // PO number -> admin uuid (warm instances)
 
@@ -50,7 +56,7 @@ async function metabasePo(n) {
   throw err(502, 'PO lookup (Metabase ' + qid + '): ' + last);
 }
 
-async function writeAdmin(n, date, adminId) {
+async function writeAdmin(n, date, adminId, step) {
   let id = UUID.test(adminId || '') ? adminId : ids.get(n);
   if (!id) id = await metabasePo(n);
   if (!id || !UUID.test(id)) return { error: `PO ${n} was not found in admin` };
@@ -60,14 +66,17 @@ async function writeAdmin(n, date, adminId) {
   let body;
   if (cur.ok && cur.json && cur.json.id) {
     if (Number(cur.json.number) && String(cur.json.number) !== n) return { error: `Admin PO ${id} is #${cur.json.number}, not #${n}` };
-    if (cur.json.receivedDate) return { ok: true, skipped: true, id, value: cur.json.receivedDate };
     body = {}; FIELDS.forEach(k => { if (cur.json[k] !== undefined) body[k] = cur.json[k]; });
-  } else body = {}; // couldn't read it: send only the date (PATCH)
-  body.receivedDate = want;
+  } else body = {}; // couldn't read it: send only what changes (PATCH)
+  const status = STATUS[step]();
+  const keepDate = step === 'received' && cur.ok && cur.json && cur.json.receivedDate;
+  if (step === 'received' && !keepDate) body.receivedDate = want;
+  body.status = status;
+  if (cur.ok && cur.json && cur.json.status === status && (step !== 'received' || keepDate)) return { ok: true, skipped: true, id, status, value: cur.json.receivedDate || null };
   if (env('ADMIN_RECEIVED_DRY_RUN') === '1') return { ok: true, dry: true, id, body, read: cur.ok };
   const r = await adminFetch(`/admin/purchase-order/${id}`, { method: 'PATCH', body });
   if (!r.ok) return { error: `Admin answered ${r.status}${r.json && r.json.message ? ': ' + r.json.message : ''}`, id };
-  return { ok: true, id, value: (r.json && r.json.receivedDate) || want };
+  return { ok: true, id, status: (r.json && r.json.status) || status, dateKept: !!keepDate, value: (r.json && r.json.receivedDate) || body.receivedDate || null };
 }
 
 async function writeSheet(url, n, date) {
@@ -86,14 +95,15 @@ module.exports = async (req, res) => {
     if (req.method !== 'POST') throw err(405, 'POST only');
     const me = await currentUser(req);
     if (!me) throw err(401, 'Not signed in');
-    if (!['super', 'admin'].includes(me.role)) throw err(403, 'Only admins and super admins set the received date');
+    if (!['super', 'admin'].includes(me.role)) throw err(403, 'Only admins and super admins update the PO in admin');
     const b = await readBody(req);
     const n = String(b.po || '').replace(/\D/g, '').slice(0, 12);
     if (!n) throw err(400, 'Need the Order List PO number');
+    const step = ['received', 'payment_due', 'paid'].includes(b.step) ? b.step : 'received';
     const d = b.date || {}, date = { y: +d.y || 0, m: +d.m || 0, d: +d.d || 0 };
     if (!(date.y > 2000 && date.m >= 1 && date.m <= 12 && date.d >= 1 && date.d <= 31)) throw err(400, 'Bad date');
     const wrap = p => p.catch(e => ({ error: e.message }));
-    const [admin, sheet] = await Promise.all([wrap(writeAdmin(n, date, String(b.adminId || ''))), b.url ? wrap(writeSheet(b.url, n, date)) : Promise.resolve(null)]);
-    return send(res, 200, { po: n, admin, sheet });
+    const [admin, sheet] = await Promise.all([wrap(writeAdmin(n, date, String(b.adminId || ''), step)), b.url && step === 'received' ? wrap(writeSheet(b.url, n, date)) : Promise.resolve(null)]);
+    return send(res, 200, { po: n, step, admin, sheet });
   } catch (e) { return fail(res, e); }
 };

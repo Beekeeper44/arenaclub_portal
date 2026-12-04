@@ -2364,13 +2364,15 @@ function opsDate(p,field){ const n=opsNo(p); if(!API_MODE) return; if(!n){ toast
   sheetDirect(OPS_SHEET,body).then(ok).catch(e=>{ if(e.script&&!/not allowed|unknown action/i.test(e.message)){ toast('Order List: '+e.message,9000,'err'); return; } return api('/api/sheet-write',{body:{url:OPS_SHEET,...body}}).then(ok).catch(x=>toast('Order List: '+x.message,9000,'err')); }); }
 // Last package confirmed (or PO marked arrived): Received Date in Arena admin + Date Rcv'd (L) on the Order List, together.
 // Admins and super admins only — the server checks the role too.
-function opsReceived(p){ if(!API_MODE) return; const rk=roleKey(me);
-  if(!(rk==='super'||rk==='admin')){ toast('Received date not set — only an admin or super admin can set it',7000,'err'); return; }
-  const n=opsNo(p); if(!n){ toast(`Add the Order List PO # on ${collLabel(p)} to set its received date`,7000,'err'); return; }
+// Complete Processing → Payment Due, Mark Paid → Paid (same admin PO, status only).
+const ADMIN_ST={received:'Received',payment_due:'Payment Due',paid:'Paid'};
+function opsReceived(p,step){ if(!API_MODE) return; step=step||'received'; const rk=roleKey(me);
+  if(!(rk==='super'||rk==='admin')){ toast(`Admin not updated — only an admin or super admin can set ${step==='received'?'the received date':ADMIN_ST[step]}`,7000,'err'); return; }
+  const n=opsNo(p); if(!n){ toast(`Add the Order List PO # on ${collLabel(p)} so admin can be updated`,7000,'err'); return; }
   const d=new Date(), date={y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate()};
-  api('/api/received',{body:{po:n,date,url:OPS_SHEET,adminId:p.adminPoId||''}}).then(j=>{ const A=j.admin||{}, S=j.sheet||{}, bits=[], bad=[];
+  api('/api/received',{body:{po:n,step,date,url:OPS_SHEET,adminId:p.adminPoId||''}}).then(j=>{ const A=j.admin||{}, S=j.sheet||{}, bits=[], bad=[];
     if(A.id&&A.id!==p.adminPoId){ p.adminPoId=A.id; persist(false,p); }
-    if(A.error) bad.push('Admin: '+A.error); else if(A.dry) bits.push('Admin: test mode, not saved'); else if(A.skipped) bits.push('Admin already has a received date'); else if(A.ok) bits.push('Admin received date set');
+    if(A.error) bad.push('Admin: '+A.error); else if(A.dry) bits.push('Admin: test mode, not saved'); else if(A.skipped) bits.push(`Admin already ${ADMIN_ST[step]}`); else if(A.ok) bits.push(`Admin → ${ADMIN_ST[step]}${step==='received'?(A.dateKept?' (received date kept)':' + received date'):''}`);
     if(S.error) bad.push('Sheet: '+S.error); else if(S.skipped) bits.push(`Sheet L already ${S.value}`); else if(S.ok||S.value) bits.push(`Sheet L ${S.value||''}`);
     if(bits.length) toast(`PO ${n}: ${bits.join(' · ')}`,6000); if(bad.length) toast(`PO ${n} · ${bad.join(' · ')}`,10000,'err');
   }).catch(e=>toast('Received date: '+e.message,9000,'err')); }
@@ -2383,7 +2385,9 @@ function setStatus(p,to){
   p.log=(p.log||[]).concat({st:to,at:p.at,by:me?(me.name||me.company):''}).slice(-40);
   try{ sheetLog(p,'Step: '+((STATUS[normSt(to)]||{}).l||to)); }catch(e){}
   if(to==='processing') try{ opsDate(p,'proc'); }catch(e){}
-  if(to==='arrived') try{ opsReceived(p); }catch(e){}
+  if(to==='arrived') try{ opsReceived(p,'received'); }catch(e){}
+  if(to==='released') try{ opsReceived(p,'payment_due'); }catch(e){}
+  if(to==='paid') try{ opsReceived(p,'paid'); }catch(e){}
   persist(false,p); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-flow]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   const p=POS.find(x=>x.id===b.dataset.fp); if(!p) return; const to=b.dataset.flow;

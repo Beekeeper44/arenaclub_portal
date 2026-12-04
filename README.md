@@ -23,7 +23,7 @@ Vendor portal: vendors scan graded slabs (Card Ladder values), build PO collecti
    - `METABASE_HOST` – `https://arena-club.metabaseapp.com`
    - `METABASE_API_KEY` – Metabase API key
    - `SHEETS_WRITE_URL`, `SHEETS_WRITE_SECRET` – for Send to Sheet (see below)
-   - `SUPERTOKENS_CONNECTION_URI`, `SUPERTOKENS_API_KEY`, `ADMIN_SESSION_USER_ID`, `ADMIN_API_BASE` – Arena admin (same values as ORDER-BOT). Used to set a PO's Received Date when its last package is confirmed on Receiving. Optional: `ADMIN_RECEIVED_DRY_RUN=1` (test without saving), `ADMIN_PO_QUESTION_ID` (default 47554, finds the PO by number)
+   - `SUPERTOKENS_CONNECTION_URI`, `SUPERTOKENS_API_KEY`, `ADMIN_SESSION_USER_ID`, `ADMIN_API_BASE` – Arena admin (same values as ORDER-BOT). Keeps the admin PO in step: last package confirmed → Status Received + Received Date; Complete Processing → Payment Due; Mark Paid → Paid. Optional `ADMIN_STATUS_PAYMENT_DUE` / `ADMIN_STATUS_PAID` if admin's values differ from payment_due / paid. Optional: `ADMIN_RECEIVED_DRY_RUN=1` (test without saving), `ADMIN_PO_QUESTION_ID` (default 47554, finds the PO by number)
    - `SHEET_COST_CELL` (optional, default `CC18`) – fallback cell for Purchase cost. Normally found automatically: the "Grand Total" row under "SUM of Purchase Cost" (TCG sheets CC18, Sports sheets CF18)
 
 ## Send to Sheet setup (one time, about 5 minutes)
