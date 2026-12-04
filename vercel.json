@@ -29,6 +29,9 @@
     },
     "api/sheet.js": {
       "maxDuration": 60
+    },
+    "api/received.js": {
+      "maxDuration": 30
     }
   }
 }

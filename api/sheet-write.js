@@ -22,7 +22,7 @@ module.exports = async (req, res) => {
       const j = await callScript(target, null); return send(res, 200, { reachable: true, script: j, secretSet: !!process.env.SHEETS_WRITE_SECRET });
     }
     if (req.method !== 'POST') throw err(405, 'POST only');
-    if (!(await currentUser(req))) throw err(401, 'Not signed in');
+    const who = await currentUser(req); if (!who) throw err(401, 'Not signed in');
     const target = String(process.env.SHEETS_WRITE_URL || '').trim(), secret = String(process.env.SHEETS_WRITE_SECRET || '').trim().replace(/^["']|["']$/g, '');
     if (!target || !secret) throw err(500, 'SHEETS_WRITE_URL / SHEETS_WRITE_SECRET are not set');
     const b = await readBody(req);
@@ -46,7 +46,8 @@ module.exports = async (req, res) => {
       const j = await callScript(target, JSON.stringify({ secret, sheetId, gid, action: 'opslink', po: String(b.po || '').replace(/\D/g, '').slice(0, 12), url: String(b.link || '').slice(0, 500), title: String(b.title || '').slice(0, 200), overwrite: !!b.overwrite }));
       if (j.error) throw err(400, 'Sheet: ' + j.error); return send(res, 200, j);
     }
-    if (b.action === 'opsdate') { // Operations Order List: Date Rcv'd / Date Proc for one PO number
+    if (b.action === 'opsdate') {
+      if (b.field !== 'proc' && !['super', 'admin'].includes(who.role)) throw err(403, 'Only admins and super admins set the received date'); // Operations Order List: Date Rcv'd / Date Proc for one PO number
       const d = b.date || {}, dt = { y: +d.y || 0, m: +d.m || 0, d: +d.d || 0 };
       const j = await callScript(target, JSON.stringify({ secret, sheetId, gid, action: 'opsdate', po: String(b.po || '').replace(/\D/g, '').slice(0, 12), field: b.field === 'proc' ? 'proc' : 'rcvd', date: dt, overwrite: !!b.overwrite }));
       if (j.error) throw err(400, 'Sheet: ' + j.error); return send(res, 200, j);
