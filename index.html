@@ -1983,11 +1983,14 @@ function createFromCurrent(){
   const inPO=savedCerts();
   const fresh=CURRENT.filter(c=>!inPO.has(c.cert));
   if(!fresh.length){ toast('These cards are already in a collection'); return; }
-  const p={id:nextPO(),name:pendingName,type:'Pre-graded',status:'draft',created:'Dec 01, 2026',updated:'Dec 01',carrier:'',tracking:'',
+  const now=new Date(), d1=now.toLocaleDateString('en-US',{month:'short',day:'2-digit'});
+  const p={id:nextPO(),name:pendingName,type:'Pre-graded',status:'draft',created:d1+', '+now.getFullYear(),updated:d1,at:Date.now(),carrier:'',tracking:'',
     cards:fresh.map(c=>({desc:c.desc,img:c.img,name:c.name,set:c.set,no:c.number,par:c.variant||'Base',co:c.co,grade:c.grade,cert:c.cert,cost:null,ev:c.value,cl:c.value,conf:c.confidence,lastSale:c.lastSale||null,language:c.language||'English',flag:null}))};
   POS.unshift(p); persist(true,p);
   const done=new Set(fresh.map(c=>c.cert)); scanBatch=scanBatch.filter(x=>!done.has(x.cert));
-  toast(p.name+' saved'); setPending('New Collection'); go('coll',p.id);
+  // the batch moves into the new PO: the current batch empties out
+  CURRENT.splice(0,CURRENT.length,...CURRENT.filter(c=>!done.has(c.cert))); saveCurrent();
+  toast(`${p.name} started · ${fresh.length} card${fresh.length===1?'':'s'} moved to Purchase Orders`); setPending('New Collection'); go('coll',p.id);
 }
 function bindCopySheet(){
   const c=$('#copySheet'); if(c) c.onclick=async()=>{
@@ -2091,20 +2094,16 @@ function home(){
   POS.filter(p=>flags(p).length&&p.status!=='paid').forEach(p=>todos.push({c:'var(--bad)',t:`${flags(p).length} card${flags(p).length>1?'s':''} flagged on ${p.id}`,s:[...new Set(flags(p).map(c=>c.flag))].join(', '),go:'po',p:p.id,b:'Review'}));
   return `
   ${isAdmin()?hero('home',esc(me?me.company:''),'Admin view. Manage vendors from Vendors in the sidebar.'):homeHead()}
-  <div class="seg seg-full" role="group" aria-label="Totals"><button data-ht="all" aria-pressed="${homeTab==='all'}">All Time</button><button data-ht="cur" aria-pressed="${homeTab==='cur'}">Current${CURRENT.length?` <span class="seg-n">${CURRENT.length}</span>`:''}</button></div>
-  ${homeTab==='all'?`<div class="stats two">
-    <button class="stat link-stat" data-go="collection"><span>Total cards</span><b>${allCards().length.toLocaleString('en-US')}</b><small>In your collection</small></button>
-    <button class="stat hot link-stat" data-go="collection"><span>Total CL value</span><b>${money2(sum(allCards(),c=>c.ev))}</b><small>Card Ladder value</small></button>
-  </div>`:`<div class="stats two">
+  ${!CURRENT.length?'':`<div class="stats two">
     <button class="stat link-stat" data-go="current"><span>Current cards</span><b>${CURRENT.length}</b><small>Tap to see the cards</small></button>
     <button class="stat hot link-stat" data-go="current"><span>Current CL value</span><b>${money2(sum(CURRENT,c=>c.value))}</b><small>Card Ladder value</small></button>
   </div>
   <div class="box cur-box"><div class="box-h"><h3>Current batch</h3><div class="sp"></div><button class="btn sm" id="copySheet" ${CURRENT.length?'':'disabled'}>${svg('dl',2)}Copy to Sheet</button></div>
     ${CURRENT.length?CURRENT.map(c=>`<div class="cur-row click" data-cm="${esc(c.cert)}" role="button" tabindex="0"><span class="cur-th">${c.img?`<img src="${c.img}" alt="">`:slabArt({co:c.co,grade:c.grade,name:c.name})}</span><div><p>${esc(c.name)}</p><small>${esc(clDesc(c))}</small></div><span class="gchip sm">${c.co} ${c.grade}</span><b>${money2(c.value)}</b><button class="cl-del" data-curdel="${esc(c.cert)}" aria-label="Remove ${esc(c.name)}" title="Remove card">${TRASH_SVG}</button></div>`).join(''):'<div class="empty">Accept cards on Scan and they collect here.</div>'}
-    <div class="cur-acts"><button class="btn ghost" data-go="scan">${svg('plus',2.4)}Add more cards</button>${CURRENT.length?`<button class="btn ghost cur-clr" data-curclear>${TRASH_SVG}Clear all</button><button class="btn" id="curNC">Save Collection</button>`:''}</div>
-    ${CURRENT.length?`<p class="hint cur-hint">Copy to Sheet puts these ${CURRENT.length} rows on your clipboard for Google Sheets. The cards stay here.</p>`:''}
+    <div class="cur-acts"><button class="btn ghost" data-go="scan">${svg('plus',2.4)}Add more cards</button>${CURRENT.length?`<button class="btn ghost cur-clr" data-curclear>${TRASH_SVG}Clear all</button><button class="btn" id="curNC">Start PO</button>`:''}</div>
+    <p class="hint cur-hint">Start PO moves these ${CURRENT.length} card${CURRENT.length===1?'':'s'} into a new purchase order and empties the batch. Copy to Sheet puts them on your clipboard for Google Sheets.</p>
   </div>`}
-  ${homeTab==='all'?`<div class="box nc2"><div class="nc2-top"><div class="nc-art">${CLIP.scan}</div><div><h3>Start a New Collection</h3><p>Scan slabs, review each card against the buying rules, then save.</p></div></div>
+  ${!CURRENT.length?`<div class="box nc2"><div class="nc2-top"><div class="nc-art">${CLIP.scan}</div><div><h3>Start Card Scan</h3><p>Scan slabs, review each card against the buying rules, then tap Start PO.</p></div></div>
     <div class="nc2-btns"><button class="btn" data-go="scan">${svg('plus',2.4)}Scan cards</button><button class="btn ghost" data-go="submit">Enter manually</button></div></div>`:''}
   ${POS.some(p=>normSt(p.status)!=='draft')?`<div class="box"><div class="box-h"><h3>Your POs</h3><div class="sp"></div><button class="link" data-go="history">See all</button></div><div class="col-list">${POS.filter(p=>normSt(p.status)!=='draft').sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,4).map(poRow).join('')}</div></div>`:''}
   ${IS_LIVE?'':`<div class="reset-link"><button data-reset>${svg('reset',2)}Reset demo</button></div>`}`;
@@ -3169,7 +3168,7 @@ function refreshScan(){
   const sp=$('#sessPO'); if(sp) sp.textContent=nextPO();
   const sn=$('#sessName'); if(sn) sn.textContent=pendingName;
   const sc=savedCerts(); const fresh=scanBatch.filter(x=>x.decision==='confirm'&&!sc.has(x.cert)).length;
-  $('#scFoot').innerHTML=fresh?`<div class="sc-foot"><span>${fresh} accepted</span><button class="btn" id="scOrder">Save Collection</button></div>`:'';
+  $('#scFoot').innerHTML=fresh?`<div class="sc-foot"><span>${fresh} accepted</span><button class="btn" id="scOrder">Start PO</button></div>`:'';
   const o=$('#scOrder'); if(o) o.onclick=createFromScans;
 }
 async function runLookup(x){
@@ -3225,9 +3224,12 @@ function addScan({cert,co,img}){
 function createFromScans(){
   const sc=savedCerts(); const fresh=scanBatch.filter(x=>x.decision==='confirm'&&!sc.has(x.cert)); if(!fresh.length){toast('Accept at least one card');return;}
   const n=+nextPO().split('-').pop();
-  const p={id:'PO-2026-'+n,name:pendingName,type:'Pre-graded',status:'draft',created:'Dec 01, 2026',updated:'Dec 01',carrier:'',tracking:'',
+  const now=new Date(), d1=now.toLocaleDateString('en-US',{month:'short',day:'2-digit'});
+  const p={id:'PO-2026-'+n,name:pendingName,type:'Pre-graded',status:'draft',created:d1+', '+now.getFullYear(),updated:d1,at:Date.now(),carrier:'',tracking:'',
     cards:fresh.map(x=>({desc:x.data.desc,img:x.img,name:x.data.name,set:x.data.set,no:x.data.number,par:x.data.variant||'Base',co:x.data.co,grade:x.data.grade,cert:x.cert,cost:null,ev:x.data.value,cl:x.data.value,conf:x.data.confidence,lastSale:x.data.lastSale||null,language:x.data.language||'English',flag:null}))};
-  POS.unshift(p); persist(true,p); scanBatch=scanBatch.filter(x=>!fresh.includes(x)); toast(p.name+' saved'); setPending('New Collection'); go('coll',p.id);
+  POS.unshift(p); persist(true,p); scanBatch=scanBatch.filter(x=>!fresh.includes(x));
+  const done=new Set(fresh.map(x=>x.cert)); CURRENT.splice(0,CURRENT.length,...CURRENT.filter(c=>!done.has(c.cert))); saveCurrent();
+  toast(`${p.name} started · ${fresh.length} card${fresh.length===1?'':'s'} moved to Purchase Orders`); setPending('New Collection'); go('coll',p.id);
 }
 function bindScanList(){
   const L=$('#scList');
