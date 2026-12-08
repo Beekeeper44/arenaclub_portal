@@ -1105,24 +1105,33 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .iv-tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
 .iv-tile{border-radius:16px;padding:14px 10px;text-align:center;background:color-mix(in srgb,var(--tc) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--tc) 50%,transparent)}
 .iv-tile b{display:block;font-size:28px;font-weight:800;color:var(--tc);font-variant-numeric:tabular-nums;line-height:1.1}.iv-tile span{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.iv-main{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
+.iv-main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+body.route-verify .wrap{max-width:none}
 .iv-res{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;min-height:420px;display:flex;flex-direction:column}
-.iv-res-h{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--dim)}.iv-res-h .search{width:220px}
-.iv-rows{overflow:auto;max-height:62vh}
-.iv-row{display:grid;grid-template-columns:104px 120px 1fr 90px 120px;gap:12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.iv-res-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--dim)}.iv-res-h .search{width:260px}
+.iv-rows{overflow:auto;max-height:calc(100vh - 360px);min-height:300px}
+.iv-row,.iv-head{display:grid;grid-template-columns:110px 130px minmax(260px,1fr) 128px 64px 84px;gap:12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.iv-head{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding-top:8px;padding-bottom:8px;background:var(--panel-2)}.iv-head .r{text-align:right}
+.iv-g{font-size:11.5px;font-weight:700;color:var(--muted)}.iv-at .ok{color:var(--accent);font-weight:700}.iv-at .dim{color:var(--dim)}
+.iv-tabs{display:inline-flex;gap:3px;padding:3px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2)}.iv-tabs button{font:inherit;font-size:12px;font-weight:800;padding:7px 11px;border-radius:9px;border:0;background:none;color:var(--dim);cursor:pointer;white-space:nowrap}.iv-tabs button b{color:var(--text);margin-left:3px}.iv-tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}.iv-tabs button[aria-pressed="true"] b{color:var(--accent-ink)}
+.iv-res{overflow-x:auto}.iv-rows{min-width:700px}.iv-head{min-width:700px}.iv-ok{font-style:normal;color:var(--accent);margin-left:4px}
 .iv-row .iv-pill{font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:999px;text-align:center;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);border:1px solid color-mix(in srgb,var(--tc) 45%,transparent)}
-.iv-d{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.iv-v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.iv-at{text-align:right;color:var(--dim);font-size:11.5px}
+.iv-d{color:var(--text);line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.sp-pill{font-style:normal;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:4px 10px 4px 8px;border-radius:999px;white-space:nowrap;color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,var(--panel));border:1px solid color-mix(in srgb,var(--sc) 60%,transparent)}.sp-pill span{font-size:12px;line-height:1}
+:root[data-theme="light"] .sp-pill{color:color-mix(in srgb,var(--sc) 70%,#000)}
+.iv-row.no{background:color-mix(in srgb,#F87171 9%,transparent)}.iv-v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.iv-at{text-align:right;color:var(--dim);font-size:11.5px}
 .iv-empty{padding:60px 20px;text-align:center;color:var(--dim);font-size:13px}
 .iv-side{display:flex;flex-direction:column;gap:10px;position:sticky;top:12px}
 .iv-seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;border:1px solid var(--line);background:var(--panel-2)}
 .iv-seg button{font:inherit;font-size:12.5px;font-weight:800;padding:9px;border-radius:10px;border:0;background:none;color:var(--dim);cursor:pointer}.iv-seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.iv-in{width:100%;font-size:19px;font-weight:700;padding:15px 16px;border-width:2px}.iv-bulk{width:100%;min-height:150px;resize:vertical;font:inherit}
+.iv-bulkbar{display:flex;align-items:center;justify-content:space-between;gap:10px}.iv-bulkbar span{font-size:13px;font-weight:700;color:var(--muted)}.iv-bulkhint{margin:0;font-size:11.5px}
+.iv-in{width:100%;font-size:19px;font-weight:700;padding:15px 16px;border-width:2px}.iv-bulk{width:100%;min-height:260px;font-size:15px;line-height:1.5;resize:vertical;font:inherit}
 .iv-last{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--dim);border-left:4px solid var(--tc,var(--line));background:color-mix(in srgb,var(--tc,transparent) 10%,var(--panel))}.iv-last b{font-size:17px;color:var(--tc,var(--text))}
 .iv-log{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}.iv-log-h{padding:9px 12px;border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .iv-log-b{max-height:340px;overflow:auto;padding:6px 0}.iv-log-b p{text-align:center;color:var(--dim);font-size:12.5px;padding:24px}
 .iv-log-b div{display:grid;grid-template-columns:10px 1fr auto auto;gap:8px;align-items:center;padding:5px 12px;font-size:12.5px}.iv-log-b i{width:8px;height:8px;border-radius:50%;background:var(--tc)}.iv-log-b em{font-style:normal;color:var(--tc);font-weight:700;font-size:11.5px}.iv-log-b small{color:var(--dim)}
 @media (max-width:1100px){ .iv-main{grid-template-columns:1fr}.iv-side{position:static;order:-1}.iv-tiles{grid-template-columns:repeat(3,1fr)} }
-@media (max-width:600px){ .iv-row{grid-template-columns:90px 1fr 70px;}.iv-row .iv-d,.iv-row .iv-at{display:none}.iv-po .inp{width:120px}.iv-res-h .search{width:150px}.iv-tile b{font-size:22px} }
+@media (max-width:600px){ .iv-tabs button{padding:6px 8px;font-size:11px}.iv-po .inp{width:120px}.iv-res-h .search{width:150px}.iv-tile b{font-size:22px} }
 
 .iv-scanrow{display:flex;gap:8px}.iv-scanrow form{flex:1}.iv-cam{flex:none;display:inline-flex;align-items:center;gap:7px;padding:0 14px!important}.iv-cam svg{width:18px;height:18px;stroke:currentColor}
 .iv-camwin{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/10;border:1px solid var(--line)}.iv-camwin video{width:100%;height:100%;object-fit:cover;display:block}
@@ -1558,15 +1567,22 @@ const IV_T={hi:{l:'$500+',c:'#39FF14'},mid:{l:'$100–$499',c:'#FDE047'},low:{l:
 let IV={po:'',url:'',rows:[],map:{},scans:[],verified:null,loading:false,err:'',mode:'single',q:'',missing:false,clearArm:0,last:null};
 const ivVal=r=>r?(r.comp??r.acComp??r.clEv??null):null;
 const ivTier=v=>v==null?'pass':v>=500?'hi':v>=100?'mid':v>=10?'low':'pass';
+// The sheet decides: a ticked (red) "Pass" checkbox means the card didn't pass; otherwise the bucket block it sits in; else its value.
+const ivRowTier=r=>r?(r.pass?'pass':(r.bucket||ivTier(ivVal(r)))):'nf';
 function ivCounts(){ const c={hi:0,mid:0,low:0,nf:0,pass:0,dupe:0}; IV.scans.forEach(s=>{ c[s.dupe?'dupe':s.tier]++; }); return c; }
-function ivSheetCounts(){ const c={hi:0,mid:0,low:0,pass:0}; IV.rows.forEach(r=>c[ivTier(ivVal(r))]++); return c; }
+// Sport pills: tinted fill, colored outline and text (like the bucket tiles), with an emoji
+const SPORT_ST=[[/foot/i,'🏈','#D08A45'],[/basket/i,'🏀','#F97316'],[/base/i,'⚾','#60A5FA'],[/pok/i,'⚡','#FACC15'],[/hock/i,'🏒','#94A3B8'],[/soccer/i,'⚽','#22C55E'],[/ufc|mma|box/i,'🥊','#EF4444'],[/one\s*piece/i,'🏴‍☠️','#F43F5E'],[/yu-?gi/i,'🃏','#A78BFA'],[/disney|lorcana/i,'✨','#38BDF8'],[/star\s*wars/i,'🌌','#E5E7EB'],[/marvel|dc|hero/i,'🦸','#DC2626'],[/golf/i,'⛳','#84CC16'],[/racing|f1|nascar/i,'🏁','#F59E0B'],[/wrest|wwe/i,'🤼','#E879F9'],[/tcg|magic/i,'🎴','#C084FC']];
+function sportPill(x){ const t=String(x||'').trim(); if(!t) return ''; const m=SPORT_ST.find(([re])=>re.test(t))||[null,'🎯','#9CA3AF']; return `<em class="sp-pill" style="--sc:${m[2]}"><span aria-hidden="true">${m[1]}</span>${esc(t)}</em>`; }
+const ivBulkList=()=>String(IV.bulk||'').split(/[\s,;]+/).map(x=>x.replace(/\D/g,'')).filter(x=>x.length>=6);
+const ivBulkCount=()=>ivBulkList().length;
+function ivSheetCounts(){ const c={hi:0,mid:0,low:0,pass:0}; IV.rows.forEach(r=>c[ivRowTier(r)]++); return c; }
 let ivSaveT=null; function ivSave(){ clearTimeout(ivSaveT); ivSaveT=setTimeout(()=>{ const d={scans:IV.scans.slice(-6000),verified:IV.verified,url:IV.url};
   if(API_MODE&&!IV.test) api('/api/state',{body:{kind:'iv',po:IV.po,data:d}}).catch(e=>toast('Item Verify not saved · '+e.message,7000,'err')); else try{ localStorage.setItem('acv_iv_'+IV.po,JSON.stringify(d)); }catch(e){} },400); }
 // Test PO: fixed certs so the team can practise with a printed barcode sheet (nothing real is read or written)
 const IV_TEST=[['90000001',750,'2023 Prizm Victor Wembanyama Silver PSA 10'],['90000002',520,'2018 Prizm Luka Doncic Silver PSA 9'],['90000011',310,'2020 Optic LaMelo Ball Holo PSA 10'],['90000012',145,'2022 Bowman Chrome Elly De La Cruz Auto'],['90000021',65,'2019 Prizm Zion Williamson PSA 9'],['90000022',18,'Pokemon Pikachu VMAX 044/185 PSA 9'],['90000031',6,'2021 Donruss Base Rookie PSA 8'],['90000032',null,'2022 Topps Chrome Base PSA 9'],['90000041',95,'2021 Prizm Ja Morant PSA 10'],['90000042',230,'Pokemon Charizard ex 199/165 PSA 10'],['90000043',41,'2023 Topps Chrome Rookie PSA 10'],['90000044',610,'2017 Prizm Patrick Mahomes PSA 9']];
 function ivLoadTest(){ IV={...IV,po:'TEST',url:'',rows:IV_TEST.map(([cert,comp,desc])=>({cert,comp,desc})),scans:[],verified:null,loading:false,err:'',missing:false,last:null,test:true}; IV.map={}; IV.rows.forEach(r=>IV.map[r.cert]=r);
   try{ const d=JSON.parse(localStorage.getItem('acv_iv_TEST')||'null'); if(d){ IV.scans=d.scans||[]; IV.verified=d.verified||null; } }catch(e){} render(); toast('Test PO loaded · scan the test barcode sheet'); setTimeout(()=>{ const i=$('#ivIn'); if(i) i.focus(); },50); }
-async function ivLoad(po){ if(/^test$/i.test(String(po||'').trim())) return ivLoadTest(); po=String(po||'').replace(/\D/g,''); if(!po){ toast('Enter a PO number'); return; }
+async function ivLoad(po,fresh){ if(/^test$/i.test(String(po||'').trim())) return ivLoadTest(); po=String(po||'').replace(/\D/g,''); if(!po){ toast('Enter a PO number'); return; }
   IV={...IV,po,url:'',rows:[],map:{},scans:[],verified:null,loading:true,err:'',missing:false,last:null,test:false}; render();
   try{ let j;
     const local=POS.find(p=>opsNo(p)===po&&PO_SHEETS[p.id]);
@@ -1574,7 +1590,8 @@ async function ivLoad(po){ if(/^test$/i.test(String(po||'').trim())) return ivLo
       const demo=['2023 Prizm Victor Wembanyama Silver PSA 10','2020 Optic LaMelo Ball Holo PSA 9','2022 Bowman Chrome Elly De La Cruz Auto','2019 Prizm Zion Williamson PSA 10','Pokemon Charizard ex 199/165 PSA 10','2018 Prizm Luka Doncic PSA 9'], vals=[640,215,150,88,42,25,12,6,320,75];
       const rows=p?p.cards.map(c=>({cert:String(c.cert),desc:c.name||c.desc||'',comp:c.comp??c.cl??null})):Array.from({length:120},(_,i)=>({cert:String(70000000+Number(po)*10+i*13),desc:demo[i%6],comp:i%29===0?null:vals[i%10]}));
       j={url:p&&PO_SHEETS[p.id]||'',rows,demo:!p}; if(!p) toast('Preview: sample sheet (the real Order List loads on the live site)',6000); }
-    else j=await api('/api/sheet?'+(local?'url='+encodeURIComponent(PO_SHEETS[local.id]):'po='+po));
+    else j=await api('/api/sheet?'+(local?'url='+encodeURIComponent(PO_SHEETS[local.id]):'po='+po+(fresh?'&fresh=1':'')));
+    IV.cachedAge=j.cached?j.age:null;
     IV.url=j.url||(local&&PO_SHEETS[local.id])||''; IV.rows=j.rows||[]; if(!IV.rows.length) IV.err=`No cert numbers found on PO ${po}’s sheet${j.found&&j.found.row?' (Order List row '+j.found.row+')':''}`; IV.map={}; IV.rows.forEach(r=>{ if(!IV.map[r.cert]) IV.map[r.cert]=r; });
     let d=null; if(API_MODE){ try{ d=(await api('/api/state?iv='+po)).data; }catch(e){} } else { try{ d=JSON.parse(localStorage.getItem('acv_iv_'+po)||'null'); }catch(e){} }
     if(d){ IV.scans=d.scans||[]; IV.verified=d.verified||null; }
@@ -1582,24 +1599,30 @@ async function ivLoad(po){ if(/^test$/i.test(String(po||'').trim())) return ivLo
   IV.loading=false; render(); setTimeout(()=>{ const i=$('#ivIn'); if(i) i.focus(); },50); }
 function ivScan(raw,quiet){ const cert=String(raw||'').replace(/\D/g,''); if(cert.length<6){ if(!quiet) toast('That doesn’t look like a cert number'); return null; }
   if(!IV.rows.length){ toast('Load a PO first'); return null; }
-  const r=IV.map[cert], dupe=IV.scans.some(s=>s.cert===cert&&!s.dupe), v=ivVal(r), tier=r?ivTier(v):'nf';
+  const r=IV.map[cert], dupe=IV.scans.some(s=>s.cert===cert&&!s.dupe), v=ivVal(r), tier=ivRowTier(r);
   const s={cert,at:Date.now(),by:me?me.name:'',tier,val:v,desc:r?r.desc||'':'',dupe}; IV.scans.push(s); IV.last=s; ivSave(); return s; }
 function ivScanUI(raw){ const s=ivScan(raw); if(!s) return; try{ navigator.vibrate&&navigator.vibrate(s.tier==='nf'||s.dupe?[60,40,60]:30); }catch(e){} refreshIV(); }
 function itemVerify(){
   const c=ivCounts(), sc=ivSheetCounts(), n=IV.rows.length, scanned=new Set(IV.scans.filter(s=>!s.dupe).map(s=>s.cert));
   const missing=IV.rows.filter(r=>!scanned.has(r.cert));
   const head=`<div class="iv-bar"><label class="iv-po"><span>PO #</span><input class="inp" id="ivPo" inputmode="numeric" placeholder="4735" value="${esc(IV.po)}" autocomplete="off"></label><button class="btn" id="ivLoad"${IV.loading?' disabled':''}>${IV.loading?'Loading…':'Load'}</button><button class="btn ghost sm" id="ivTest" title="Practise with 12 test certs and the printed test barcode sheet">Test PO</button>
-    <span class="iv-sum">${IV.err?`<b class="bad">${esc(IV.err)}</b>`:n?`${IV.test?'<b class="ok">TEST PO</b> · ':''}<b>${n}</b> certs loaded · $500+: ${sc.hi} · $100–$499: ${sc.mid} · $10–$99: ${sc.low}${IV.verified?` · <b class="ok">Verified by ${esc(IV.verified.by)} ${esc(msgTime(IV.verified.at))}</b>`:''}`:'Type a PO from the Operations Order List and press Load'}</span>
+    <span class="iv-sum">${IV.err?`<b class="bad">${esc(IV.err)}</b>`:n?`${IV.test?'<b class="ok">TEST PO</b> · ':''}<b>${n}</b> certs loaded · $500+: ${sc.hi} · $100–$499: ${sc.mid} · $10–$99: ${sc.low} · Passed: ${sc.pass}${IV.cachedAge!=null?` · <span class="iv-cache">saved copy, ${IV.cachedAge<60?'just now':Math.round(IV.cachedAge/60)+' min old'} <button class="link" id="ivFresh">Refresh</button></span>`:''}${IV.verified?` · <b class="ok">Verified by ${esc(IV.verified.by)} ${esc(msgTime(IV.verified.at))}</b>`:''}`:'Type a PO from the Operations Order List and press Load'}</span>
     <span class="iv-acts">${IV.url?`<a class="btn sm iv-b gosheet" href="${esc(IV.url)}" target="_blank" rel="noopener">${GS_ICON}Go to Sheet</a>`:''}${n?`<button class="btn sm iv-b ver" id="ivVer">${svg('check',2.4)}${IV.verified?'Verified':'Mark Verified'}</button><button class="btn sm iv-b miss" id="ivMiss" aria-pressed="${IV.missing}">${svg('search',2.2)}Missing${missing.length?` (${missing.length})`:''}</button><button class="btn sm iv-b clr" id="ivClr">${svg('x',2.4)}${IV.clearArm>Date.now()?'Tap again':'Clear PO'}</button>`:''}</span></div>`;
   const tiles=`<div class="iv-tiles">${Object.entries(IV_T).map(([k,t])=>`<div class="iv-tile" style="--tc:${t.c}"><b>${c[k]}</b><span>${t.l}</span></div>`).join('')}</div>`;
-  const list=(IV.missing?missing.map(r=>({cert:r.cert,desc:r.desc,val:ivVal(r),tier:ivTier(ivVal(r)),miss:1})):IV.scans.slice().reverse())
-    .filter(s=>!IV.q||(s.cert+' '+(s.desc||'')).toLowerCase().includes(IV.q.toLowerCase()));
-  const res=`<section class="iv-res"><div class="iv-res-h"><span>${IV.missing?`${missing.length} not scanned yet`:`${IV.scans.length} scan${IV.scans.length===1?'':'s'}`}</span><label class="search sm">${svg('search',2)}<input id="ivQ" placeholder="Search…" value="${esc(IV.q)}"></label></div>
-    <div class="iv-rows" id="ivRows">${list.length?list.slice(0,600).map(s=>{ const t=IV_T[s.dupe?'dupe':s.tier]; return `<div class="iv-row" style="--tc:${t.c}"><span class="iv-pill">${t.l}</span><b class="mono">${esc(s.cert)}</b><span class="iv-d">${esc(s.desc||(s.tier==='nf'?'Not on this PO’s sheet':''))}</span><span class="iv-v">${s.val!=null?money(s.val):'—'}</span><span class="iv-at">${s.miss?'missing':esc(msgTime(s.at))}</span></div>`; }).join(''):`<div class="iv-empty">${IV.missing?'Everything on the sheet has been scanned.':'Results appear here as you scan'}</div>`}</div></section>`;
+  // three views: what's been scanned, everything on the sheet, or what's still missing
+  const view=IV.missing?'missing':(IV.view||'scans'), scanOf={}; IV.scans.forEach(x=>{ if(!x.dupe&&!scanOf[x.cert]) scanOf[x.cert]=x; });
+  const sheetRow=r=>({cert:r.cert,desc:r.desc,val:ivVal(r),tier:ivRowTier(r),row:r,scan:scanOf[r.cert]});
+  const base=view==='missing'?missing.map(r=>Object.assign(sheetRow(r),{miss:1})):view==='all'?IV.rows.map(sheetRow):IV.scans.slice().reverse().map(x=>Object.assign({},x,{row:IV.map[x.cert]}));
+  const list=base.filter(x=>!IV.q||(x.cert+' '+(x.desc||'')+' '+((x.row&&x.row.grader)||'')).toLowerCase().includes(IV.q.toLowerCase()));
+  const tab=(k,l,nn)=>`<button data-ivv="${k}" aria-pressed="${view===k}">${l} <b>${nn}</b></button>`;
+  const res=`<section class="iv-res"><div class="iv-res-h"><div class="seg iv-tabs">${tab('scans','Scanned',IV.scans.length)}${tab('all','All on sheet',n)}${tab('missing','Missing',missing.length)}</div><label class="search sm">${svg('search',2)}<input id="ivQ" placeholder="Search cert, card, grader…" value="${esc(IV.q)}"></label></div>
+    <div class="iv-head"><span>Bucket</span><span>Cert</span><span>Description</span><span>Sport</span><span>Grader</span><span class="r">Comp</span></div>
+    <div class="iv-rows" id="ivRows">${list.length?list.slice(0,1500).map(x=>{ const t=IV_T[x.dupe?'dupe':x.tier], r=x.row||{}; const st=view==='scans'?esc(msgTime(x.at)):x.scan?`<span class="ok">✓ ${esc(new Date(x.scan.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}))}</span>`:'<span class="dim">not scanned</span>';
+      return `<div class="iv-row${r.pass?' no':''}" style="--tc:${t.c}"><span class="iv-pill">${x.dupe?'Dupe':r.pass?'Did not pass':t.l}</span><b class="mono">${esc(x.cert)}${view!=='scans'&&x.scan?' <i class="iv-ok" title="Scanned">✓</i>':''}</b><span class="iv-d">${esc(x.desc||(x.tier==='nf'?'Not on this PO’s sheet':''))}</span><span class="iv-sp">${sportPill(r.sport)}</span><span class="iv-g">${esc(String(r.grader||'').toUpperCase())}</span><span class="iv-v">${r.comp!=null?money(r.comp):r.acComp!=null?money(r.acComp):(x.tier!=='nf'&&x.val!=null&&r.clEv==null?money(x.val):'—')}</span></div>`; }).join('')+(list.length>1500?`<div class="iv-empty">Showing 1,500 of ${list.length} — search to narrow it down</div>`:''):`<div class="iv-empty">${view==='missing'?'Everything on the sheet has been scanned.':view==='all'?'Load a PO to see its sheet':'Results appear here as you scan'}</div>`}</div></section>`;
   const L=IV.last, lt=L&&IV_T[L.dupe?'dupe':L.tier];
   const side=`<aside class="iv-side"><div class="seg iv-seg"><button data-ivm="single" aria-pressed="${IV.mode==='single'}">Single Scan</button><button data-ivm="bulk" aria-pressed="${IV.mode==='bulk'}">Bulk Entry</button></div>
-    ${IV.mode==='single'?`<div class="iv-scanrow"><form id="ivForm"><input class="inp iv-in" id="ivIn" placeholder="Scan or type cert number…" inputmode="numeric" autocomplete="off" autofocus value="${esc(IV.last?IV.last.cert:'')}"></form></div>`:`<textarea class="inp iv-bulk" id="ivBulk" placeholder="Paste cert numbers, one per line"${n?'':' disabled'}></textarea><button class="btn" id="ivBulkGo"${n?'':' disabled'}>Add all</button>`}
-    <div class="iv-last" id="ivLast" ${lt?`style="--tc:${lt.c}"`:''}>${L?`<span class="iv-bk">${L.dupe?'Dupe · '+IV_T[L.tier].l:lt.l}</span><b>${esc(L.cert)}</b><span>${L.tier==='nf'?`Not on PO ${esc(IV.po)}’s sheet`:(L.val!=null?money(L.val):'No value')+(L.desc?' · '+esc(L.desc):'')}</span>`:'<span>Waiting for first scan…</span>'}</div>
+    ${IV.mode==='single'?`<div class="iv-scanrow"><form id="ivForm"><input class="inp iv-in" id="ivIn" placeholder="Scan or type cert number…" inputmode="numeric" autocomplete="off" autofocus value="${esc(IV.last?IV.last.cert:'')}"></form></div>`:`<textarea class="inp iv-bulk" id="ivBulk" placeholder="Scan certs one after another (each scan goes on its own line), or paste a list. Then press Run all."${n?'':' disabled'}>${esc(IV.bulk||'')}</textarea><div class="iv-bulkbar"><span id="ivBulkN">${ivBulkCount()} cert${ivBulkCount()===1?'':'s'} ready</span><button class="btn" id="ivBulkGo"${n?'':' disabled'}>Run all</button></div><p class="hint iv-bulkhint">Scanner Enter adds a new line · ${navigator.platform&&/Mac/.test(navigator.platform)?'⌘':'Ctrl'}+Enter also runs</p>`}
+    <div class="iv-last" id="ivLast" ${lt?`style="--tc:${lt.c}"`:''}>${L?`<span class="iv-bk">${L.dupe?'Dupe · '+IV_T[L.tier].l:lt.l}</span><b>${esc(L.cert)}</b><span>${L.tier==='nf'?`Not on PO ${esc(IV.po)}’s sheet`:(L.tier==='pass'&&IV.map[L.cert]&&IV.map[L.cert].pass?'Did not pass (ticked on the sheet) · ':'')+(L.val!=null?money(L.val):'No value')+(L.desc?' · '+esc(L.desc):'')}</span>`:'<span>Waiting for first scan…</span>'}</div>
     <div class="iv-log"><div class="iv-log-h">Log <b>${IV.scans.length}</b></div><div class="iv-log-b" id="ivLog">${IV.scans.length?IV.scans.slice(-60).reverse().map(s=>{ const t=IV_T[s.dupe?'dupe':s.tier]; return `<div style="--tc:${t.c}"><i></i><span class="mono">${esc(s.cert)}</span><em>${t.l}</em><small>${new Date(s.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</small></div>`; }).join(''):'<p>Scan log will appear here</p>'}</div></div></aside>`;
   return hero('verify','Item Verify','Load a PO from the Operations Order List and scan every cert against its sheet')+head+tiles+`<div class="iv-main">${res}${side}</div>`; }
 // Item Verify camera (inline, in the scan panel): a barcode read fills the cert box and is checked against the PO sheet
@@ -1628,14 +1651,22 @@ async function ivSubmit(raw,fromCam){ const cert=String(raw||'').replace(/\D/g,'
   ivScanUI(cert); const i=$('#ivIn'); if(i){ i.value=cert; if(!fromCam){ i.focus(); i.select(); } } }
 function refreshIV(){ if(route!=='verify') return; const keep=document.activeElement&&document.activeElement.id; const v=$('#view'); const y=window.scrollY; v.innerHTML='<div class="wrap">'+itemVerify()+'</div>'; bindVerify(); window.scrollTo(0,y); const el=keep&&$('#'+keep); if(el){ el.focus(); } }
 function bindVerify(){
-  const po=$('#ivPo'); $('#ivLoad').onclick=()=>ivLoad(po.value); { const t=$('#ivTest'); if(t) t.onclick=ivLoadTest; } po.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); ivLoad(po.value); } };
+  const po=$('#ivPo'); $('#ivLoad').onclick=()=>ivLoad(po.value); { const fr=$('#ivFresh'); if(fr) fr.onclick=()=>ivLoad(IV.po,true); } try{ warmOps(); }catch(e){} { const t=$('#ivTest'); if(t) t.onclick=ivLoadTest; } po.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); ivLoad(po.value); } };
   const q=$('#ivQ'); if(q) q.oninput=()=>{ IV.q=q.value; const pos=q.selectionStart; refreshIV(); const n=$('#ivQ'); n.focus(); n.setSelectionRange(pos,pos); };
   document.querySelectorAll('[data-ivm]').forEach(b=>b.onclick=()=>{ IV.mode=b.dataset.ivm; refreshIV(); const i=$('#ivIn')||$('#ivBulk'); if(i) i.focus(); });
   const f=$('#ivForm'); if(f) f.onsubmit=e=>{ e.preventDefault(); ivSubmit($('#ivIn').value); };
   { const i=$('#ivIn'); if(i) i.onfocus=()=>i.select(); } ivCamAttach();
-  const bg=$('#ivBulkGo'); if(bg) bg.onclick=()=>{ const t=$('#ivBulk').value.split(/[\s,;]+/).filter(Boolean); let k=0; t.forEach(x=>{ if(ivScan(x,true)) k++; }); toast(`${k} cert${k===1?'':'s'} added`); IV.mode='single'; refreshIV(); };
+  const bt=$('#ivBulk'), bg=$('#ivBulkGo');
+  if(bt){ bt.oninput=()=>{ IV.bulk=bt.value; const k=ivBulkCount(); const n2=$('#ivBulkN'); if(n2) n2.textContent=`${k} cert${k===1?'':'s'} ready`; };
+    bt.onkeydown=e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); bg&&bg.click(); } };
+    if(document.activeElement!==bt){ bt.focus(); bt.selectionStart=bt.selectionEnd=bt.value.length; } }
+  if(bg) bg.onclick=()=>{ const t=ivBulkList(); if(!t.length){ toast('Scan or paste some cert numbers first'); return; }
+    const c={hi:0,mid:0,low:0,nf:0,pass:0,dupe:0}; t.forEach(x=>{ const r=ivScan(x,true); if(r) c[r.dupe?'dupe':r.tier]++; });
+    toast(`${t.length} checked · $500+ ${c.hi} · $100–$499 ${c.mid} · $10–$99 ${c.low} · Not found ${c.nf} · Passed ${c.pass}${c.dupe?' · Dupes '+c.dupe:''}`,9000);
+    IV.bulk=''; IV.view='scans'; IV.missing=false; refreshIV(); const b2=$('#ivBulk'); if(b2) b2.focus(); };
   const ver=$('#ivVer'); if(ver) ver.onclick=()=>{ if(IV.verified&&!confirmTwice(ver,'Tap again to undo')) return; IV.verified=IV.verified?null:{at:Date.now(),by:me?me.name:''}; ivSave(); refreshIV(); toast(IV.verified?`PO ${IV.po} marked verified`:'Verified removed'); };
-  const ms=$('#ivMiss'); if(ms) ms.onclick=()=>{ IV.missing=!IV.missing; refreshIV(); };
+  const ms=$('#ivMiss'); if(ms) ms.onclick=()=>{ IV.missing=!IV.missing; if(IV.missing) IV.view='missing'; else IV.view='scans'; refreshIV(); };
+  document.querySelectorAll('[data-ivv]').forEach(b=>b.onclick=()=>{ IV.view=b.dataset.ivv; IV.missing=IV.view==='missing'; refreshIV(); });
   const cl=$('#ivClr'); if(cl) cl.onclick=()=>{ if(IV.clearArm>Date.now()){ IV.scans=[]; IV.verified=null; IV.last=null; IV.clearArm=0; ivSave(); refreshIV(); toast(`PO ${IV.po} scans cleared`); return; } IV.clearArm=Date.now()+3500; refreshIV(); setTimeout(()=>{ if(IV.clearArm&&IV.clearArm<=Date.now()){ IV.clearArm=0; refreshIV(); } },3600); };
   const inp=$('#ivIn'); if(inp&&!document.activeElement.closest('.iv-bar')) inp.focus();
 }
@@ -1740,7 +1771,7 @@ function render(){ try{ watchStatuses(); }catch(e){}
   if((route==='vendors'&&!canVendors())||(route==='users'&&!canVendors())) route='home';
   if(isAdmin()&&((route==='scan'&&adminMode==='buying')||(route==='verify'&&adminMode!=='receiving'))) route='home';
   if(route==='verify'&&!isAdmin()) route='home';
-  drawNav(); $('#title').textContent=TITLES[route]||''; document.body.classList.toggle('clv-mode',route==='clvalue');
+  drawNav(); $('#title').textContent=TITLES[route]||''; document.body.classList.toggle('clv-mode',route==='clvalue'); document.body.classList.toggle('route-verify',route==='verify');
   const v=$('#view');
   const full=(route==='scan'||route==='clvalue')&&scanMode==='camera'&&!(route==='scan'&&isRecv()&&!RECV_PO); v.classList.toggle('full',full);
   if((route==='vendors'&&!canVendors())||(route==='users'&&!canVendors())) route='home';

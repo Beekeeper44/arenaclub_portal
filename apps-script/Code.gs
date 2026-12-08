@@ -25,8 +25,19 @@ function doPost(e) {
     if (!okAuth_(body, secret)) return out_({ error: 'Not allowed: secret does not match' });
     var ss = SpreadsheetApp.openById(body.sheetId);
     var sh = ss.getSheets().filter(function (s) { return String(s.getSheetId()) === String(body.gid); })[0] || ss.getSheets()[0];
-    if (body.action === 'values') return out_({ values: values_(sh), tab: sh.getName() });
+    if (body.action === 'values') {
+      // no tab in the link (e.g. from a sheet chip): use the first tab that has a "Cert Number" header
+      sh = certTab_(ss, body.gid) || sh;
+      return out_({ values: values_(sh), tab: sh.getName() });
+    }
     if (body.action === 'opsfind') return out_(opsfind_(sh, body));
+    if (body.action === 'opsload') { // Item Verify in one call: find the PO's sheet on the Order List, then read it
+      var f = opsfind_(sh, body); if (f.error) return out_(f);
+      var tid = (String(f.url).match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/) || [])[1]; if (!tid) return out_({ error: 'Column H for PO ' + body.po + ' is not a Google Sheet link', row: f.row });
+      var tss = SpreadsheetApp.openById(tid), tg = (String(f.url).match(/[#?&]gid=(\d+)/) || [])[1] || '';
+      var tsh = certTab_(tss, tg) || tss.getSheets()[0];
+      f.values = values_(tsh); f.tab = tsh.getName(); return out_(f);
+    }
     if (body.action === 'log') return out_(log_(ss, body.row || {}));
     if (body.action === 'opslink') { var lk2 = LockService.getScriptLock(); lk2.waitLock(20000); try { return out_(opslink_(sh, body)); } finally { lk2.releaseLock(); } }
     if (body.action === 'opsaccept') { var lk4 = LockService.getScriptLock(); lk4.waitLock(20000); try { return out_(opsaccept_(sh, body)); } finally { lk4.releaseLock(); } }
@@ -166,6 +177,14 @@ function opsaccept_(sh, b) {
   return { ok: true, row: row, link: link, cost: cost, tab: sh.getName() };
 }
 
+// The tab named in the link, else the first tab with a "Cert Number" header.
+function certTab_(ss, gid) {
+  var all = ss.getSheets(), byId = all.filter(function (s) { return gid !== '' && gid != null && String(s.getSheetId()) === String(gid); })[0];
+  if (byId) return byId;
+  return all.filter(function (s) { var n = Math.min(s.getLastRow(), 40), c = Math.min(s.getLastColumn(), 120); if (!n || !c) return false;
+    return s.getRange(1, 1, n, c).getDisplayValues().some(function (r) { return r.some(function (v) { return /^cert number/i.test(String(v).trim()); }); }); })[0] || null;
+}
+
 // Item Verify: find the PO in column B of the Order List and return the buying-sheet link in column H
 // (a typed link, a hyperlink, or a Drive smart chip).
 function opsfind_(sh, b) {
@@ -183,7 +202,19 @@ function opsfind_(sh, b) {
       var vv = c && c.values && c.values[0]; if (vv) { url = vv.hyperlink || ''; (vv.chipRuns || []).forEach(function (x) { var u = x.chip && x.chip.richLinkProperties && x.chip.richLinkProperties.uri; if (!url && u) url = u; }); }
     } catch (e) {}
   }
+  var apiErr = '';
+  if (!url) { // smart chip the Sheets API couldn't read: the chip shows the file's name, so find that file in Drive
+    var name = String(cell.getDisplayValue() || '').trim();
+    if (name) {
+      try {
+        var best = null, it = DriveApp.searchFiles('title = "' + name.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '" and mimeType = "application/vnd.google-apps.spreadsheet" and trashed = false');
+        while (it.hasNext()) { var f = it.next(); if (!best || f.getLastUpdated() > best.getLastUpdated()) best = f; }
+        if (best) url = best.getUrl();
+      } catch (e) { apiErr = String(e && e.message || e); }
+    }
+  }
   var vals = sh.getRange(row, 1, 1, Math.min(sh.getLastColumn(), 20)).getDisplayValues()[0];
+  if (!url && apiErr) return { error: 'PO ' + po + ': couldn\'t open the sheet chip in column H (' + apiErr + ')', row: row };
   return url ? { ok: true, row: row, url: url, vendor: vals[3] || '', tab: sh.getName() } : { error: 'PO ' + po + ' has no sheet link in column H (row ' + row + ')', row: row };
 }
 
@@ -231,3 +262,11 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 
 // Open the /exec URL in a browser to check the deployment is live.
 function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
+
+// Run this once from the editor (pick "authorize" in the function list → Run → Allow) after updating the script,
+// so Google grants every permission the app needs (Sheets, Drive to open sheet chips, outside calls for chips).
+function authorize() {
+  DriveApp.getRootFolder();
+  UrlFetchApp.getRequest('https://sheets.googleapis.com/');
+  Logger.log('Authorized. Now Deploy → Manage deployments → Edit → New version → Deploy.');
+}
