@@ -228,10 +228,11 @@ textarea.inp{min-height:110px;resize:vertical}
 
 /* detail */
 .back{background:none;border:0;color:var(--muted);display:inline-flex;align-items:center;gap:6px;padding:4px 0;margin-bottom:14px;font-size:13px}
-.back{cursor:pointer;transition:color .15s,text-shadow .15s}.back svg{transition:transform .15s}.back:hover,.back:focus-visible{color:#39FF14;text-shadow:0 0 10px rgba(57,255,20,.45)}.back:hover svg{transform:translateX(-3px)}
+.back{cursor:pointer;gap:10px;transition:color .15s}
+.back svg{width:30px;height:30px;padding:7px;box-sizing:border-box;border-radius:50%;border:1px solid var(--line);background:var(--panel);stroke:currentColor;flex:none;transition:border-color .15s,color .15s,box-shadow .15s}
+.back:hover,.back:focus-visible{color:#39FF14}.back:hover svg,.back:focus-visible svg{border-color:#39FF14;box-shadow:0 0 0 1px rgba(57,255,20,.35),0 0 12px rgba(57,255,20,.25)}
 :root[data-theme="light"] .back:hover,:root[data-theme="light"] .back:focus-visible{color:var(--accent);text-shadow:none}
-.back:hover{color:var(--text)}
-.back svg{width:16px;height:16px;stroke:currentColor}
+
 .d-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px}
 .d-head h2{margin:0;font-size:24px;font-weight:800}
 .d-head .sp{flex:1}
