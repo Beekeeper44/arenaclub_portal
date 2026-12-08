@@ -228,6 +228,8 @@ textarea.inp{min-height:110px;resize:vertical}
 
 /* detail */
 .back{background:none;border:0;color:var(--muted);display:inline-flex;align-items:center;gap:6px;padding:4px 0;margin-bottom:14px;font-size:13px}
+.back{cursor:pointer;transition:color .15s,text-shadow .15s}.back svg{transition:transform .15s}.back:hover,.back:focus-visible{color:#39FF14;text-shadow:0 0 10px rgba(57,255,20,.45)}.back:hover svg{transform:translateX(-3px)}
+:root[data-theme="light"] .back:hover,:root[data-theme="light"] .back:focus-visible{color:var(--accent);text-shadow:none}
 .back:hover{color:var(--text)}
 .back svg{width:16px;height:16px;stroke:currentColor}
 .d-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px}
