@@ -208,6 +208,22 @@ module.exports = async (req, res) => {
       await sql`INSERT INTO acv_kv (key, data, updated_at) VALUES (${key}, ${JSON.stringify({ map })}::jsonb, now()) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
       return send(res, 200, { ok: true, msg: { id, v: vid, from: me.id, name, staff, text, at } });
     }
+    else if (b.kind === 'msgdel') { // remove a message: your own, or any message if you're an admin / super admin
+      const id = String(b.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80); if (!id) throw err(400, 'Missing message');
+      const admin = ['super', 'admin'].includes(me.role);
+      if (/^bc_[^_]+$/.test(id) && me.role !== 'vendor') { // a broadcast from "All vendors": remove every vendor's copy
+        const rows = (await sql`SELECT id, from_id FROM acv_msgs WHERE id LIKE ${id + '%'}`).filter(r => r.id === id || r.id.startsWith(id + '_'));
+        if (rows.some(r => r.from_id !== me.id) && !admin) throw err(403, 'You can only remove your own messages');
+        for (const r of rows) await sql`DELETE FROM acv_msgs WHERE id = ${r.id}`;
+        return send(res, 200, { ok: true, removed: rows.length });
+      }
+      const [m] = await sql`SELECT id, from_id, vendor_id FROM acv_msgs WHERE id = ${id}`;
+      if (!m) return send(res, 200, { ok: true, removed: 0 });
+      const mine = m.from_id === me.id;
+      if (me.role === 'vendor' ? !(mine && m.vendor_id === me.id) : !(mine || admin)) throw err(403, 'You can only remove your own messages');
+      await sql`DELETE FROM acv_msgs WHERE id = ${id}`;
+      return send(res, 200, { ok: true, removed: 1 });
+    }
     else if (b.kind === 'msgread') { // how far this person has read a thread
       const vid = me.role !== 'vendor' ? String(b.vendorId || '').slice(0, 60) : me.id, at = Number(b.at) || Date.now();
       const key = 'mr:' + me.id, [cur] = await sql`SELECT data FROM acv_kv WHERE key = ${key}`;

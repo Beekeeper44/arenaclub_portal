@@ -1072,7 +1072,10 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .ch-bub{padding:10px 14px;border-radius:20px;font-size:14.5px;line-height:1.4;word-wrap:break-word;white-space:normal}
 .ch-msg.me .ch-bub{background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:6px}
 .ch-msg.them .ch-bub{background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-bottom-left-radius:6px}
-.ch-at{font-size:10.5px;color:var(--dim);margin:3px 8px 0}
+.ch-at{font-size:10.5px;color:var(--dim);margin:3px 8px 0;display:flex;align-items:center;gap:6px}
+.ch-del{font:inherit;font-size:10.5px;font-weight:700;color:var(--dim);background:none;border:0;padding:2px 4px;border-radius:6px;cursor:pointer;opacity:0;transition:opacity .15s}.ch-msg:hover .ch-del,.ch-del:focus,.ch-del.armed{opacity:1}.ch-del:hover{color:var(--bad)}.ch-del.armed{color:#fff;background:var(--bad)}
+@media (hover:none){.ch-del{opacity:.75}}
+.ch-comp textarea{overflow-y:auto;scrollbar-width:none}.ch-comp textarea::-webkit-scrollbar{display:none}
 .ch-comp{display:flex;gap:10px;align-items:flex-end;padding:12px 14px;border-top:1px solid var(--line);background:var(--panel)}
 .ch-comp textarea{flex:1;resize:none;min-height:44px;max-height:140px;border-radius:22px;padding:11px 16px;line-height:1.35;font:inherit;font-size:14.5px}
 .ch-send{width:46px;height:44px;border-radius:22px;padding:0;display:grid;place-items:center;flex:none}.ch-send svg{width:19px;height:19px;stroke:currentColor}.ch-back svg{stroke:currentColor;width:18px;height:18px}.ch-search svg{stroke:currentColor}
@@ -1105,16 +1108,16 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .iv-tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
 .iv-tile{border-radius:16px;padding:14px 10px;text-align:center;background:color-mix(in srgb,var(--tc) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--tc) 50%,transparent)}
 .iv-tile b{display:block;font-size:28px;font-weight:800;color:var(--tc);font-variant-numeric:tabular-nums;line-height:1.1}.iv-tile span{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.iv-main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.iv-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:14px;align-items:start}
 body.route-verify .wrap{max-width:none}
 .iv-res{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;min-height:420px;display:flex;flex-direction:column}
 .iv-res-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--dim)}.iv-res-h .search{width:260px}
 .iv-rows{overflow:auto;max-height:calc(100vh - 360px);min-height:300px}
-.iv-row,.iv-head{display:grid;grid-template-columns:110px 130px minmax(260px,1fr) 128px 64px 84px;gap:12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.iv-row,.iv-head{display:grid;grid-template-columns:104px 112px minmax(0,1fr) max-content 46px 70px;gap:12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px}
 .iv-head{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding-top:8px;padding-bottom:8px;background:var(--panel-2)}.iv-head .r{text-align:right}
 .iv-g{font-size:11.5px;font-weight:700;color:var(--muted)}.iv-at .ok{color:var(--accent);font-weight:700}.iv-at .dim{color:var(--dim)}
 .iv-tabs{display:inline-flex;gap:3px;padding:3px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2)}.iv-tabs button{font:inherit;font-size:12px;font-weight:800;padding:7px 11px;border-radius:9px;border:0;background:none;color:var(--dim);cursor:pointer;white-space:nowrap}.iv-tabs button b{color:var(--text);margin-left:3px}.iv-tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}.iv-tabs button[aria-pressed="true"] b{color:var(--accent-ink)}
-.iv-res{overflow-x:auto}.iv-rows{min-width:700px}.iv-head{min-width:700px}.iv-ok{font-style:normal;color:var(--accent);margin-left:4px}
+.iv-res{overflow-x:hidden;min-width:0}.iv-main>*{min-width:0}.iv-row .iv-pill{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.iv-row b.mono{overflow-wrap:anywhere}.iv-ok{font-style:normal;color:var(--accent);margin-left:4px}
 .iv-row .iv-pill{font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:999px;text-align:center;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);border:1px solid color-mix(in srgb,var(--tc) 45%,transparent)}
 .iv-d{color:var(--text);line-height:1.35;white-space:normal;overflow-wrap:anywhere}
 .sp-pill{font-style:normal;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:4px 10px 4px 8px;border-radius:999px;white-space:nowrap;color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,var(--panel));border:1px solid color-mix(in srgb,var(--sc) 60%,transparent)}.sp-pill span{font-size:12px;line-height:1}
@@ -1131,6 +1134,12 @@ body.route-verify .wrap{max-width:none}
 .iv-log-b{max-height:340px;overflow:auto;padding:6px 0}.iv-log-b p{text-align:center;color:var(--dim);font-size:12.5px;padding:24px}
 .iv-log-b div{display:grid;grid-template-columns:10px 1fr auto auto;gap:8px;align-items:center;padding:5px 12px;font-size:12.5px}.iv-log-b i{width:8px;height:8px;border-radius:50%;background:var(--tc)}.iv-log-b em{font-style:normal;color:var(--tc);font-weight:700;font-size:11.5px}.iv-log-b small{color:var(--dim)}
 @media (max-width:1100px){ .iv-main{grid-template-columns:1fr}.iv-side{position:static;order:-1}.iv-tiles{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:760px){
+  .iv-head{display:none}
+  .iv-row{grid-template-columns:auto 1fr auto;grid-template-areas:"pill cert comp" "desc desc desc" "sport grade grade";row-gap:6px}
+  .iv-row .iv-pill{grid-area:pill}.iv-row b.mono{grid-area:cert}.iv-row .iv-d{grid-area:desc}.iv-row .iv-sp{grid-area:sport}.iv-row .iv-g{grid-area:grade;align-self:center}.iv-row .iv-v{grid-area:comp}
+  .iv-res-h .search{width:100%}.iv-bar .iv-acts{margin-left:0}
+}
 @media (max-width:600px){ .iv-tabs button{padding:6px 8px;font-size:11px}.iv-po .inp{width:120px}.iv-res-h .search{width:150px}.iv-tile b{font-size:22px} }
 
 .iv-scanrow{display:flex;gap:8px}.iv-scanrow form{flex:1}.iv-cam{flex:none;display:inline-flex;align-items:center;gap:7px;padding:0 14px!important}.iv-cam svg{width:18px;height:18px;stroke:currentColor}
@@ -1657,7 +1666,12 @@ function bindVerify(){
   const f=$('#ivForm'); if(f) f.onsubmit=e=>{ e.preventDefault(); ivSubmit($('#ivIn').value); };
   { const i=$('#ivIn'); if(i) i.onfocus=()=>i.select(); } ivCamAttach();
   const bt=$('#ivBulk'), bg=$('#ivBulkGo');
-  if(bt){ bt.oninput=()=>{ IV.bulk=bt.value; const k=ivBulkCount(); const n2=$('#ivBulkN'); if(n2) n2.textContent=`${k} cert${k===1?'':'s'} ready`; };
+  const bulkNL=()=>{ if(bt.value&&!/\n$/.test(bt.value)){ bt.value+='\n'; } bt.selectionStart=bt.selectionEnd=bt.value.length; bt.scrollTop=bt.scrollHeight; IV.bulk=bt.value; };
+  let bulkT=null;
+  if(bt){ bt.oninput=e=>{ IV.bulk=bt.value; const k=ivBulkCount(); const n2=$('#ivBulkN'); if(n2) n2.textContent=`${k} cert${k===1?'':'s'} ready`;
+      // a scanner that doesn't send Enter: when the typing stops on a full cert, start the next line
+      clearTimeout(bulkT); if(e&&e.inputType!=='insertFromPaste'&&/\d{6,}$/.test(bt.value)&&bt.selectionEnd===bt.value.length) bulkT=setTimeout(bulkNL,350); };
+    bt.onpaste=()=>setTimeout(()=>{ bulkNL(); bt.oninput({}); },0);
     bt.onkeydown=e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); bg&&bg.click(); } };
     if(document.activeElement!==bt){ bt.focus(); bt.selectionStart=bt.selectionEnd=bt.value.length; } }
   if(bg) bg.onclick=()=>{ const t=ivBulkList(); if(!t.length){ toast('Scan or paste some cert numbers first'); return; }
@@ -1711,7 +1725,7 @@ function msgBubbles(vid){ const list=threadMsgs(vid); if(!list.length) return `<
   let out='', lastDay='';
   list.forEach((m,i)=>{ const day=new Date(m.at).toDateString(); if(day!==lastDay){ lastDay=day; out+=`<div class="ch-day">${new Date(m.at).toDateString()===new Date().toDateString()?'Today':new Date(m.at).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</div>`; }
     const mine=m.from===me.id, side=mine?'me':'them', prev=list[i-1], grouped=prev&&prev.from===m.from&&m.at-prev.at<5*60000;
-    out+=`<div class="ch-msg ${side}${grouped?' grp':''}">${!mine&&!grouped?`<span class="ch-who">${esc(m.staff?m.name+' · Arena Club':m.name)}</span>`:''}<div class="ch-bub">${esc(m.text).replace(/\n/g,'<br>')}</div><span class="ch-at">${(vid==='*'||bcGroup(m))?`<span class="ch-bc">${vid==='*'?(m.pending?'':'Sent to '+(m.bc||0)+' vendor'+(m.bc===1?'':'s')):'To all vendors'}</span> `:''}${m.pending?'Sending…':msgTime(m.at)}</span></div>`; });
+    out+=`<div class="ch-msg ${side}${grouped?' grp':''}">${!mine&&!grouped?`<span class="ch-who">${esc(m.staff?m.name+' · Arena Club':m.name)}</span>`:''}<div class="ch-bub">${esc(m.text).replace(/\n/g,'<br>')}</div><span class="ch-at">${canDelMsg(m)?`<button class="ch-del" data-mdel="${esc(m.id)}" aria-label="Remove message">Remove</button> `:''}${(vid==='*'||bcGroup(m))?`<span class="ch-bc">${vid==='*'?(m.pending?'':'Sent to '+(m.bc||0)+' vendor'+(m.bc===1?'':'s')):'To all vendors'}</span> `:''}${m.pending?'Sending…':msgTime(m.at)}</span></div>`; });
   return out; }
 function messages(){
   if(!isStaffMe()){ const vid=me.id;
@@ -1728,6 +1742,15 @@ function messages(){
 function chatPane(vid,title,sub,back){ return `<div class="ch-pane"><header class="ch-head">${back?`<button class="ship-x ch-back" id="chBack" aria-label="Vendor list">${svg('back',2)}</button>`:''}<span class="avatar sm${vid==='*'?' all':''}">${vid==='*'?BC_ICO:esc(title.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span><div><b>${esc(title)}</b><small>${esc(sub)}</small></div></header>
   <div class="ch-body" id="chBody">${msgBubbles(vid)}</div>
   <form class="ch-comp" id="chForm" data-vid="${esc(vid)}"><textarea class="inp" id="chIn" rows="1" placeholder="${vid==='*'?'Message every vendor':'Message '+esc(title)}" aria-label="Message">${esc(msgDraft[vid]||'')}</textarea><button class="btn ch-send" type="submit" aria-label="Send">${svg('send',2.2)||'Send'}</button></form></div>`; }
+// Remove a message: your own, or any message for admins / super admins. Two taps.
+const canDelMsg=m=>!!(me&&!m.pending&&(m.from===me.id||(isStaffMe()&&['super','admin'].includes(roleKey(me)))));
+let msgDelArm=null;
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-mdel]'); if(!b) return; e.preventDefault(); const id=b.dataset.mdel;
+  if(msgDelArm!==id){ msgDelArm=id; document.querySelectorAll('[data-mdel]').forEach(x=>{ x.classList.toggle('armed',x===b); x.textContent=x===b?'Tap again to remove':'Remove'; }); setTimeout(()=>{ if(msgDelArm===id){ msgDelArm=null; const x=document.querySelector(`[data-mdel="${CSS.escape(id)}"]`); if(x){ x.classList.remove('armed'); x.textContent='Remove'; } } },3500); return; }
+  msgDelArm=null; const gone=MSGS.filter(m=>m.id===id||(/^bc_[^_]+$/.test(id)&&m.id.startsWith(id+'_'))); MSGS=MSGS.filter(m=>!gone.includes(m)); if(MSG_SEEN) gone.forEach(m=>MSG_SEEN.delete(m.id)); refreshChat(); drawNav();
+  if(!API_MODE){ try{ localStorage.setItem('acv_msgs',JSON.stringify(MSGS.slice(-500))); }catch(x){} toast('Message removed'); return; }
+  api('/api/state',{body:{kind:'msgdel',id}}).then(j=>toast(j.removed>1?`Removed from ${j.removed} vendor chats`:'Message removed')).catch(x=>{ MSGS=MSGS.concat(gone); refreshChat(); toast('Not removed · '+x.message,7000,'err'); });
+},true);
 function markRead(vid){ if(vid==='*') return; const l=lastMsg(vid); if(!l) return; if((MSG_READ[vid]||0)>=l.at) return; MSG_READ[vid]=l.at; drawNav(); { const h=document.querySelector('.ch-list-h span'); if(h) h.textContent=msgUnread()?msgUnread()+' unread':'All caught up'; document.querySelectorAll(`[data-chat="${vid}"] .ch-th-r em`).forEach(e=>e.remove()); } if(API_MODE) api('/api/state',{body:{kind:'msgread',vendorId:vid,at:l.at}}).catch(()=>{}); }
 function refreshChat(){ // live update without wiping what's being typed
   if(route!=='messages') return; const vid=msgThreadId(); const body=$('#chBody');
