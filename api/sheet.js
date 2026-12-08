@@ -21,7 +21,17 @@ module.exports = async (req, res) => {
   try {
     await init();
     if (!(await currentUser(req))) throw err(401, 'Not signed in');
-    const url = String(req.query.url || '');
+    let url = String(req.query.url || ''), found = null;
+    // ?po=4735 → find that PO on the Operations Order List and follow its column H link to the buying sheet
+    if (!url && req.query.po) {
+      const T = String(process.env.SHEETS_WRITE_URL || '').trim(), S = String(process.env.SHEETS_WRITE_SECRET || '').trim().replace(/^["']|["']$/g, '');
+      if (!T || !S) throw err(500, 'SHEETS_WRITE_URL / SHEETS_WRITE_SECRET are not set');
+      const ops = String(process.env.OPS_SHEET_URL || 'https://docs.google.com/spreadsheets/d/1bg9BZufjr5cXDlKLuRkzOD0KgZbwqzWE0U8Sfwz502U/edit?gid=403292730');
+      const oid = (ops.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/) || [])[1], ogid = (ops.match(/[#?&]gid=(\d+)/) || [])[1] || '';
+      const j = await callScript(T, JSON.stringify({ secret: S, sheetId: oid, gid: ogid, action: 'opsfind', po: String(req.query.po).replace(/\D/g, '').slice(0, 12) }));
+      if (j.error) throw err(/unknown action/i.test(j.error) ? 502 : 404, /unknown action/i.test(j.error) ? 'Update the Apps Script (Code.gs) to look up POs on the Order List' : j.error);
+      url = j.url; found = { row: j.row, vendor: j.vendor || '' };
+    }
     const id = (url.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/) || [])[1];
     if (!id) throw err(400, 'Paste a docs.google.com spreadsheet link');
     const gid = (url.match(/[#?&]gid=(\d+)/) || [])[1] || '0';
@@ -52,7 +62,7 @@ module.exports = async (req, res) => {
     // one block per value bucket: Cert Number N, then Description, CL Last Sale Date, CL Confidence, CL EV, Comp ... AC Comp
     const blocks = H.map((h, i) => /^cert number/i.test(h) ? i : -1).filter(i => i >= 0).map(ci => {
       const find = re => { for (let j = ci + 1; j < Math.min(H.length, ci + 25); j++) { if (/^cert number/i.test(H[j])) break; if (re.test(H[j])) return j; } return -1; };
-      return { ci, grader: ci - 1, comp: find(/^comp$/i), ac: find(/^ac comp$/i), ev: find(/^cl ev/i), date: find(/last sale/i), conf: find(/confidence/i) };
+      return { ci, grader: ci - 1, comp: find(/^comp$/i), ac: find(/^ac comp$/i), ev: find(/^cl ev/i), date: find(/last sale/i), conf: find(/confidence/i), desc: find(/^desc/i) };
     });
     const out = [];
     for (const rw of rows.slice(hi + 1)) for (const b of blocks) {
@@ -60,7 +70,7 @@ module.exports = async (req, res) => {
       if (cert.length < 6) continue;
       out.push({ cert, grader: String(rw[b.grader] || '').trim().toLowerCase(), comp: b.comp >= 0 ? money(rw[b.comp]) : null,
         acComp: b.ac >= 0 ? money(rw[b.ac]) : null, clEv: b.ev >= 0 ? money(rw[b.ev]) : null,
-        lastSale: b.date >= 0 ? String(rw[b.date] || '').trim() || null : null, confidence: b.conf >= 0 ? money(rw[b.conf]) : null });
+        lastSale: b.date >= 0 ? String(rw[b.date] || '').trim() || null : null, confidence: b.conf >= 0 ? money(rw[b.conf]) : null, desc: b.desc >= 0 ? String(rw[b.desc] || '').trim().slice(0, 140) : '' });
     }
     // Purchase cost: the "Grand Total" row under the "SUM of Purchase Cost" column (TCG sheet → CC18, Sports sheet → CF18).
     // Falls back to SHEET_COST_CELL (default CC18) when those labels aren't found.
@@ -75,6 +85,6 @@ module.exports = async (req, res) => {
     }
     const cm = String(process.env.SHEET_COST_CELL || 'CC18').toUpperCase().match(/^([A-Z]+)(\d+)$/);
     if (purchaseCost == null && cm) { const col = [...cm[1]].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1; const rw = rows[+cm[2] - 1]; if (rw) { purchaseCost = money(rw[col]); costAt = cm[0]; } }
-    return send(res, 200, { sheetId: id, gid, count: out.length, rows: out, purchaseCost, costCell: costAt });
+    return send(res, 200, { sheetId: id, gid, url, found, count: out.length, rows: out, purchaseCost, costCell: costAt });
   } catch (e) { return fail(res, e); }
 };

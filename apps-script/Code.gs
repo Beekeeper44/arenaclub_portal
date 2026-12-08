@@ -10,6 +10,7 @@
  * bucket ('500' | '100' | '1') sends new rows to that block: $500+ → E/F, $100–$499 → AA/AB, $1–$99 → AW/AX.
  * Every write ADDS new rows right after the last filled row of that block (fast: 1–2 narrow reads, one write per column group).
  * action 'opscost' fills the Order List's Cost column (E) with the PO's purchase cost.
+ * action 'opsfind' returns the buying-sheet link in column H for a PO number (Item Verify).
  * action 'opsaccept' does opslink + opscost in one call (used when Buying accepts).
  * action 'opslink' puts the PO's sheet link (named after the file) in the Order List's Sheet column (H).
  * action 'opsdate' writes Date Rcv'd (L) / Date Proc (M) on the Operations Order List row whose column B is the PO number.
@@ -25,6 +26,7 @@ function doPost(e) {
     var ss = SpreadsheetApp.openById(body.sheetId);
     var sh = ss.getSheets().filter(function (s) { return String(s.getSheetId()) === String(body.gid); })[0] || ss.getSheets()[0];
     if (body.action === 'values') return out_({ values: values_(sh), tab: sh.getName() });
+    if (body.action === 'opsfind') return out_(opsfind_(sh, body));
     if (body.action === 'log') return out_(log_(ss, body.row || {}));
     if (body.action === 'opslink') { var lk2 = LockService.getScriptLock(); lk2.waitLock(20000); try { return out_(opslink_(sh, body)); } finally { lk2.releaseLock(); } }
     if (body.action === 'opsaccept') { var lk4 = LockService.getScriptLock(); lk4.waitLock(20000); try { return out_(opsaccept_(sh, body)); } finally { lk4.releaseLock(); } }
@@ -162,6 +164,27 @@ function opsaccept_(sh, b) {
   var o = { _row: row }; for (var k in b) o[k] = b[k]; o._row = row;
   var link = b.url ? opslink_(sh, o) : null, cost = (b.cost != null && Number(b.cost) > 0) ? opscost_(sh, o) : null;
   return { ok: true, row: row, link: link, cost: cost, tab: sh.getName() };
+}
+
+// Item Verify: find the PO in column B of the Order List and return the buying-sheet link in column H
+// (a typed link, a hyperlink, or a Drive smart chip).
+function opsfind_(sh, b) {
+  var po = String(b.po || '').replace(/\D/g, ''); if (!po) return { error: 'No PO number' };
+  var row = poRow_(sh, po, b.poCol); if (row < 0) return { error: 'PO ' + po + ' is not in column B of ' + sh.getName() };
+  var col = Number(b.linkCol) || 8, cell = sh.getRange(row, col), url = '';
+  try { var rt = cell.getRichTextValue(); if (rt) { url = rt.getLinkUrl() || ''; if (!url) rt.getRuns().forEach(function (x) { if (!url && x.getLinkUrl()) url = x.getLinkUrl(); }); } } catch (e) {}
+  if (!url) { var f = cell.getFormula(); var m = /HYPERLINK\("([^"]+)"/i.exec(f || ''); if (m) url = m[1]; }
+  if (!url) { var v = cell.getDisplayValue(); if (/docs\.google\.com\/spreadsheets/.test(v)) url = v; }
+  if (!url) { // smart chip: read it through the Sheets API
+    try {
+      var a1 = "'" + sh.getName().replace(/'/g, "''") + "'!" + cell.getA1Notation();
+      var r = UrlFetchApp.fetch('https://sheets.googleapis.com/v4/spreadsheets/' + sh.getParent().getId() + '?ranges=' + encodeURIComponent(a1) + '&fields=sheets.data.rowData.values(hyperlink,chipRuns)', { muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } });
+      var j = JSON.parse(r.getContentText()), c = (((((j.sheets || [])[0] || {}).data || [])[0] || {}).rowData || [])[0];
+      var vv = c && c.values && c.values[0]; if (vv) { url = vv.hyperlink || ''; (vv.chipRuns || []).forEach(function (x) { var u = x.chip && x.chip.richLinkProperties && x.chip.richLinkProperties.uri; if (!url && u) url = u; }); }
+    } catch (e) {}
+  }
+  var vals = sh.getRange(row, 1, 1, Math.min(sh.getLastColumn(), 20)).getDisplayValues()[0];
+  return url ? { ok: true, row: row, url: url, vendor: vals[3] || '', tab: sh.getName() } : { error: 'PO ' + po + ' has no sheet link in column H (row ' + row + ')', row: row };
 }
 
 // Writes a Drive file chip into one cell through the Sheets API (chipRuns + richLinkProperties).

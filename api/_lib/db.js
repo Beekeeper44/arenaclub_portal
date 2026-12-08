@@ -12,7 +12,7 @@ async function init() {
   ready = (async () => {
     // Fast path: everything already set up -> one quick query instead of ~10 (saves time on every cold start).
     try {
-      const [ok] = await sql`SELECT to_regclass('public.acv_imgs') IS NOT NULL AND to_regclass('public.acv_kv') IS NOT NULL AND to_regclass('public.acv_cur') IS NOT NULL AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'acv_users' AND column_name = 'photo') AND EXISTS (SELECT 1 FROM acv_users LIMIT 1) AS ready`;
+      const [ok] = await sql`SELECT to_regclass('public.acv_imgs') IS NOT NULL AND to_regclass('public.acv_kv') IS NOT NULL AND to_regclass('public.acv_cur') IS NOT NULL AND to_regclass('public.acv_msgs') IS NOT NULL AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'acv_users' AND column_name = 'photo') AND EXISTS (SELECT 1 FROM acv_users LIMIT 1) AS ready`;
       if (ok && ok.ready) return;
     } catch (e) { /* first run: fall through and create everything */ }
     await sql`CREATE TABLE IF NOT EXISTS acv_users (
@@ -31,6 +31,10 @@ async function init() {
     await sql`CREATE TABLE IF NOT EXISTS acv_cur (
       user_id text NOT NULL, cert text NOT NULL, data jsonb NOT NULL, pos double precision NOT NULL DEFAULT 0, deleted boolean NOT NULL DEFAULT false,
       updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (user_id, cert))`;
+    // Messages: one thread per vendor account, between that vendor and the Arena Club team.
+    await sql`CREATE TABLE IF NOT EXISTS acv_msgs (
+      id text PRIMARY KEY, vendor_id text NOT NULL, from_id text NOT NULL, from_name text NOT NULL DEFAULT '', from_staff boolean NOT NULL DEFAULT false,
+      body text NOT NULL, at double precision NOT NULL)`;
     await sql`CREATE TABLE IF NOT EXISTS acv_kv (
       key text PRIMARY KEY, data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())`;
     const [{ n }] = await sql`SELECT count(*)::int AS n FROM acv_users`;

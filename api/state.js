@@ -16,7 +16,10 @@ async function loadState(me) {
   if (me.role === 'super') users = await sql`SELECT * FROM acv_users WHERE NOT deleted ORDER BY created_at`;
   else if (me.role === 'admin') users = await sql`SELECT * FROM acv_users WHERE NOT deleted ORDER BY created_at`;
   else users = [me];
-  const kv = await sql`SELECT key, data FROM acv_kv WHERE key IN ('budgets','recv','rules','pwreq',${'dismiss:' + me.id},${'cur:' + me.id})`;
+  const kv = await sql`SELECT key, data FROM acv_kv WHERE key IN ('budgets','recv','rules','pwreq',${'dismiss:' + me.id},${'cur:' + me.id},${'mr:' + me.id})`;
+  const since = Date.now() - 120 * 864e5;
+  const msgs = staff ? await sql`SELECT * FROM acv_msgs WHERE at > ${since} ORDER BY at DESC LIMIT 4000`
+                     : await sql`SELECT * FROM acv_msgs WHERE vendor_id = ${me.id} ORDER BY at DESC LIMIT 1000`;
   const curRows = await sql`SELECT data FROM acv_cur WHERE user_id = ${me.id} AND NOT deleted ORDER BY pos DESC`;
   const [curAny] = await sql`SELECT count(*)::int AS n FROM acv_cur WHERE user_id = ${me.id}`;
   const get = k => (kv.find(r => r.key === k) || {}).data;
@@ -35,6 +38,8 @@ async function loadState(me) {
     pwreqs: ['super', 'admin'].includes(me.role) ? ((get('pwreq') || {}).list || []) : ((get('pwreq') || {}).list || []).filter(r => r.uid === me.id),
     recv: staff ? ((get('recv') || {}).rows || []) : [],
     dismissed: (get('dismiss:' + me.id) || {}).ids || [],
+    msgs: msgs.reverse().map(m => ({ id: m.id, v: m.vendor_id, from: m.from_id, name: m.from_name, staff: !!m.from_staff, text: m.body, at: Number(m.at) })),
+    msgRead: (get('mr:' + me.id) || {}).map || {},
   };
 }
 
@@ -124,10 +129,16 @@ module.exports = async (req, res) => {
       const [p] = staff ? await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(updated_at)),0) t FROM acv_pos`
                         : await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(updated_at)),0) t FROM acv_pos WHERE owner_id = ${me.id}`;
       const [cu] = await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(updated_at)),0) t FROM acv_cur WHERE user_id = ${me.id}`;
-      const [k] = await sql`SELECT coalesce(extract(epoch from max(updated_at)),0) t FROM acv_kv WHERE key IN ('budgets','recv','rules','pwreq',${'dismiss:' + me.id},${'cur:' + me.id})`;
+      const [k] = await sql`SELECT coalesce(extract(epoch from max(updated_at)),0) t FROM acv_kv WHERE key IN ('budgets','recv','rules','pwreq',${'dismiss:' + me.id},${'cur:' + me.id},${'mr:' + me.id})`;
+      const [ms] = staff ? await sql`SELECT count(*)::int n, coalesce(max(at),0) t FROM acv_msgs` : await sql`SELECT count(*)::int n, coalesce(max(at),0) t FROM acv_msgs WHERE vendor_id = ${me.id}`;
       const [u] = staff ? await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(last_login)),0) t FROM acv_users` : [{ n: 0, t: '' }];
       res.setHeader('Cache-Control', 'no-store');
-      return send(res, 200, { v: [p.n, p.t, k.t, u.n, u.t, cu.n, cu.t].join('|') });
+      return send(res, 200, { v: [p.n, p.t, k.t, u.n, u.t, cu.n, cu.t, ms.n, ms.t].join('|') });
+    }
+    if (req.method === 'GET' && req.query && req.query.iv) { // Item Verify progress for one PO (shared by the receiving team)
+      if (me.role === 'vendor') throw err(403, 'Staff only');
+      const [r] = await sql`SELECT data FROM acv_kv WHERE key = ${'iv:' + String(req.query.iv).replace(/\D/g, '').slice(0, 12)}`;
+      return send(res, 200, { data: (r && r.data) || null });
     }
     if (req.method === 'GET') return send(res, 200, await loadState(me));
     if (req.method !== 'POST') throw err(405, 'Use GET or POST');
@@ -146,6 +157,13 @@ module.exports = async (req, res) => {
       if (!isStaff(me)) throw err(403, 'Staff only');
       await sql`INSERT INTO acv_kv (key,data) VALUES ('recv', ${JSON.stringify({ rows: (b.rows || []).slice(0, 100) })}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
     } else if (b.kind === 'users') await saveUsers(me, b.list);
+    else if (b.kind === 'iv') {
+      if (me.role === 'vendor') throw err(403, 'Staff only');
+      const po = String(b.po || '').replace(/\D/g, '').slice(0, 12); if (!po) throw err(400, 'Need a PO number');
+      const d = b.data && typeof b.data === 'object' ? b.data : {}; if (JSON.stringify(d).length > 1500000) throw err(413, 'Too many scans');
+      await sql`INSERT INTO acv_kv (key, data, updated_at) VALUES (${'iv:' + po}, ${JSON.stringify(d)}::jsonb, now()) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+      return send(res, 200, { ok: true });
+    }
     else if (b.kind === 'dismiss') {
       const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).slice(-500);
       await sql`INSERT INTO acv_kv (key,data) VALUES (${'dismiss:' + me.id}, ${JSON.stringify({ ids })}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
@@ -169,6 +187,33 @@ module.exports = async (req, res) => {
         await sql`INSERT INTO acv_kv (key,data) VALUES (${'cur:' + me.id}, ${data}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`; }
       const rows = await sql`SELECT data FROM acv_cur WHERE user_id = ${me.id} AND NOT deleted ORDER BY pos DESC`;
       return send(res, 200, { ok: true, current: rows.map(r => r.data) });
+    }
+    else if (b.kind === 'msg') { // a message in a vendor's thread
+      const text = String(b.text || '').trim().slice(0, 4000);
+      if (!text) throw err(400, 'Empty message');
+      const staff = me.role !== 'vendor';
+      const vid = staff ? String(b.vendorId || '') : me.id;
+      const id = String(b.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || ('m' + Date.now() + Math.random().toString(36).slice(2, 7));
+      const at = Date.now(), name = staff ? (me.name || 'Arena Club') : (me.company || me.name || 'Vendor');
+      if (staff && vid === '*') { // one message to every vendor: a copy lands in each vendor's own chat
+        const vs = await sql`SELECT id FROM acv_users WHERE role = 'vendor' AND NOT deleted AND active`;
+        const g = 'bc_' + id.replace(/^bc_/, '').slice(0, 30);
+        for (const v of vs) await sql`INSERT INTO acv_msgs (id, vendor_id, from_id, from_name, from_staff, body, at) VALUES (${g + '_' + v.id}, ${v.id}, ${me.id}, ${name}, true, ${text}, ${at}) ON CONFLICT (id) DO NOTHING`;
+        return send(res, 200, { ok: true, sent: vs.length, msg: { id: g, v: '*', from: me.id, name, staff: true, text, at, bc: vs.length } });
+      }
+      if (staff) { const [v] = await sql`SELECT id FROM acv_users WHERE id = ${vid} AND role = 'vendor' AND NOT deleted`; if (!v) throw err(404, 'No such vendor'); }
+      await sql`INSERT INTO acv_msgs (id, vendor_id, from_id, from_name, from_staff, body, at) VALUES (${id}, ${vid}, ${me.id}, ${name}, ${staff}, ${text}, ${at}) ON CONFLICT (id) DO NOTHING`;
+      const key = 'mr:' + me.id, [cur] = await sql`SELECT data FROM acv_kv WHERE key = ${key}`;
+      const map = Object.assign({}, (cur && cur.data && cur.data.map) || {}, { [vid]: at });
+      await sql`INSERT INTO acv_kv (key, data, updated_at) VALUES (${key}, ${JSON.stringify({ map })}::jsonb, now()) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+      return send(res, 200, { ok: true, msg: { id, v: vid, from: me.id, name, staff, text, at } });
+    }
+    else if (b.kind === 'msgread') { // how far this person has read a thread
+      const vid = me.role !== 'vendor' ? String(b.vendorId || '').slice(0, 60) : me.id, at = Number(b.at) || Date.now();
+      const key = 'mr:' + me.id, [cur] = await sql`SELECT data FROM acv_kv WHERE key = ${key}`;
+      const map = Object.assign({}, (cur && cur.data && cur.data.map) || {});
+      if ((map[vid] || 0) < at) { map[vid] = at; await sql`INSERT INTO acv_kv (key, data, updated_at) VALUES (${key}, ${JSON.stringify({ map })}::jsonb, now()) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`; }
+      return send(res, 200, { ok: true });
     }
     else if (b.kind === 'podelete') {
       const id = String(b.id || '').slice(0, 60);
