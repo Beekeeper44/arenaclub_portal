@@ -1114,7 +1114,7 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .rj-reasons button[aria-pressed="true"]{border-color:#F87171;background:color-mix(in srgb,#F87171 18%,transparent);color:#F87171}
 .rj-in{border-color:#F87171!important}
 .iv-rows>.iv-row{content-visibility:auto;contain-intrinsic-size:auto 46px}
-.rj-bulk{min-height:200px}.rj-go{background:#F87171!important;color:#2a0606!important;border-color:#F87171!important}
+.rj-bulk{min-height:200px}@keyframes rjNudge{0%,100%{transform:none}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}.rj-nudge{animation:rjNudge .45s;background:color-mix(in srgb,#FFB020 10%,transparent);border-radius:0 10px 10px 0}.rj-go{background:#F87171!important;color:#2a0606!important;border-color:#F87171!important}
 .rj-main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;align-items:start}
 .rj-rail{display:flex;flex-direction:column;gap:10px;position:sticky;top:12px}
 .rj-rail .rj-reasons div.rj-list{flex-direction:column;flex-wrap:nowrap}
@@ -1145,6 +1145,8 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 body.route-verify .wrap{max-width:none}
 .iv-res{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;min-height:420px;display:flex;flex-direction:column}
 .iv-res-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--dim)}.iv-res-h .search{width:260px}
+.iv-row>.cs{background:color-mix(in srgb,var(--accent) 26%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 60%,transparent);border-radius:6px;color:var(--text)}
+.iv-rows .iv-row>b.mono,.iv-rows .iv-row>.iv-d,.iv-rows .iv-row>.iv-v,.iv-rows .iv-row>.iv-g,.iv-rows .iv-row>.iv-sp{cursor:cell;user-select:none;-webkit-user-select:none}
 .iv-rows{overflow:auto;max-height:calc(100vh - 360px);min-height:300px}
 .iv-row,.iv-head{display:grid;grid-template-columns:118px 118px minmax(0,1fr) 150px 64px 92px;gap:12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px}
 .iv-head{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding-top:8px;padding-bottom:8px;background:var(--panel-2)}.iv-head .r{text-align:right}.iv-head .c{text-align:center}
@@ -1724,7 +1726,7 @@ function ivReject(raw){ const cert=String(raw||'').replace(/\D/g,''); if(cert.le
   IV.rejects.push({cert,reason,...dmg,at:Date.now(),by:me?me.name:'',desc:r?r.desc||'':'',val:r?ivVal(r):null,onSheet:!!r});
   try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){} ivSave(); if(!IV.rjBatch) rjRefresh(); return 'ok'; }
 const rjBulkList=()=>String(IV.rjBulk||'').split(/[\s,;]+/).map(x=>x.replace(/\D/g,'')).filter(x=>x.length>=6);
-function rjRunBulk(){ const t=rjBulkList(); if(!t.length){ toast('Scan or paste some cert numbers first'); return; } if(!IV.po){ toast('Load a PO first'); return; } if(!rjReady()){ toast('Pick Front / Back / Both and the damage type first'); return; }
+function rjRunBulk(){ const t=rjBulkList(); if(!t.length){ toast('Scan or paste some cert numbers first'); return; } if(!IV.po){ toast('Load a PO first'); return; } if(!rjReady()){ toast(`Pick ${IV.rejSide?'the damage type':'Front / Back / Both and the damage'} — your ${t.length} cert${t.length===1?'':'s'} stay in the box`); const sb=document.querySelector('.rj-sub'); if(sb){ sb.classList.remove('rj-nudge'); void sb.offsetWidth; sb.classList.add('rj-nudge'); } return; }
   const c={ok:0,dupe:0}; IV.rjBatch=1; try{ t.forEach(x=>{ const r=ivReject(x); if(r) c[r]++; }); }finally{ IV.rjBatch=0; }
   IV.rjBulk=''; rjRefresh(); toast(`${c.ok} rejected · ${rjDamaged()?IV.rejDmg+' · '+(IV.rejSide==='Both'?'Front + Back':IV.rejSide):rjReason()}${c.dupe?` · ${c.dupe} already rejected`:''}`,7000); const b=$('#rjBulk'); if(b) b.focus(); }
 function ivRejectView(){
@@ -1738,9 +1740,9 @@ function rjRail(){
   const cur=rjReason(), ready=rjReady();
   const sub=rjDamaged()?`<div class="rj-sub"><em class="${IV.rejSide?'done':''}"><i>1</i>Side</em><div class="rj-seg">${REJ_SIDES.map(v=>`<button data-rjside="${v}" aria-pressed="${IV.rejSide===v}">${v}</button>`).join('')}</div>
       <em class="${IV.rejDmg?'done':''}"><i>2</i>Damage</em><div class="rj-seg">${REJ_DMG.map(v=>`<button data-rjdmg="${v}" aria-pressed="${IV.rejDmg===v}"${IV.rejSide?'':' disabled style="opacity:.45;cursor:not-allowed"'}>${v}</button>`).join('')}</div>${ready?'':`<p class="rj-need">${IV.rejSide?'Pick the damage type':'Pick the side first'}</p>`}</div>`:'';
-  const on=IV.po&&ready, bk=IV.rjMode==='bulk', bn=rjBulkList().length;
-  const box=bk?`<textarea class="inp iv-bulk rj-in rj-bulk" id="rjBulk" placeholder="${ready?'Scan certs one after another, or paste a list. Then press Reject all.':'Pick side + damage ↓'}"${on?'':' disabled'}>${esc(IV.rjBulk||'')}</textarea><div class="iv-bulkbar"><span id="rjBulkN">${bn} cert${bn===1?'':'s'} ready</span><button class="btn rj-go" id="rjBulkGo"${on?'':' disabled'}>Reject all</button></div><p class="hint iv-bulkhint">Scanner Enter adds a new line · ${navigator.platform&&/Mac/.test(navigator.platform)?'⌘':'Ctrl'}+Enter also runs</p>`
-    :`<form id="rjForm"><input class="inp iv-in rj-in" id="rjIn" placeholder="${ready?'Scan or type cert…':'Pick side + damage ↓'}" inputmode="numeric" autocomplete="off"${on?'':' disabled'}></form>`;
+  const on=!!IV.po, bk=IV.rjMode==='bulk', bn=rjBulkList().length, ph=!IV.po?'Load a PO first':!ready?(IV.rejSide?'Scan now · then pick damage ↓':'Scan now · then pick side + damage ↓'):null;
+  const box=bk?`<textarea class="inp iv-bulk rj-in rj-bulk" id="rjBulk" placeholder="${ph||'Scan certs one after another, or paste a list. Then press Reject all.'}"${on?'':' disabled'}>${esc(IV.rjBulk||'')}</textarea><div class="iv-bulkbar"><span id="rjBulkN">${bn} cert${bn===1?'':'s'} ready</span><button class="btn rj-go" id="rjBulkGo"${on?'':' disabled'}>${ready?'Reject all':IV.rejSide?'Pick damage':'Pick side'}</button></div><p class="hint iv-bulkhint">Scanner Enter adds a new line · ${navigator.platform&&/Mac/.test(navigator.platform)?'⌘':'Ctrl'}+Enter also runs</p>`
+    :`<form id="rjForm"><input class="inp iv-in rj-in" id="rjIn" placeholder="${ph||'Scan or type cert…'}" value="${esc(IV.rjPend||'')}" inputmode="numeric" autocomplete="off"${on?'':' disabled'}></form>`;
   return `<aside class="rj-rail"><div class="seg iv-seg"><button data-rjm="single" aria-pressed="${!bk}">Single Scan</button><button data-rjm="bulk" aria-pressed="${bk}">Bulk Entry</button></div>${box}
     <div class="rj-reasons"><span>Reason</span><div class="rj-list">${REJ_REASONS.map(r=>`<button data-rjr="${esc(r)}" aria-pressed="${cur===r}">${esc(r)}${r==='Damaged slab'&&cur===r&&ready?`<small style="font-size:11px;opacity:.85">${esc(IV.rejDmg)} · ${esc(IV.rejSide)}</small>`:''}</button>${r==='Damaged slab'&&cur===r?sub:''}`).join('')}</div></div>
     <p class="hint" style="margin:0;font-size:12px">Your picks stay selected for the next scans. Certs not on the sheet are logged as “Not on sheet”.</p></aside>`; }
@@ -1750,7 +1752,7 @@ function rjRedrawRail(){ const r=document.querySelector('.rj-rail'); if(!r){ ref
 function rjRefresh(){ const w=$('#rjWrap'); if(route!=='verify'||IV.tab!=='reject'||!w){ refreshIV(); return; } const keep=document.activeElement&&document.activeElement.id;
   const t=document.createElement('div'); t.innerHTML=ivRejectView(); w.replaceWith(t.firstElementChild); const n=(IV.rejects||[]).length, bd=document.querySelector('[data-ict="reject"]'); if(bd) bd.innerHTML='Reject'+(n?` <b>${n}</b>`:''); bindReject(); const el=keep&&$('#'+keep); if(el) el.focus({preventScroll:true}); }
 function bindRail(){
-  const pick=(k,v)=>{ IV[k]=v; rjRedrawRail(); };
+  const pick=(k,v)=>{ IV[k]=v; if(rjReady()&&IV.po){ const pend=IV.rjPend; IV.rjPend=''; if(pend){ const l=pend.split(/[\s,;]+/).filter(x=>x.replace(/\D/g,'').length>=6); IV.rjBatch=1; try{ l.forEach(x=>ivReject(x)); }finally{ IV.rjBatch=0; } rjRefresh(); toast(`${l.length} rejected · ${rjDamaged()?IV.rejDmg+' · '+(IV.rejSide==='Both'?'Front + Back':IV.rejSide):rjReason()}`); return; } if(IV.rjMode==='bulk'&&rjBulkList().length&&k!=='rjMode'){ rjRedrawRail(); return; } } rjRedrawRail(); };
   document.querySelectorAll('[data-rjr]').forEach(b=>b.onclick=()=>pick('rejReason',b.dataset.rjr));
   document.querySelectorAll('[data-rjside]').forEach(b=>b.onclick=()=>pick('rejSide',b.dataset.rjside));
   document.querySelectorAll('[data-rjdmg]').forEach(b=>b.onclick=()=>pick('rejDmg',b.dataset.rjdmg));
@@ -1762,7 +1764,8 @@ function bindRail(){
       bt.onpaste=()=>setTimeout(()=>{ nl(); bt.oninput({}); },0);
       bt.onkeydown=e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); rjRunBulk(); } }; }
     if(bg) bg.onclick=rjRunBulk; }
-  const f=$('#rjForm'); if(f) f.onsubmit=e=>{ e.preventDefault(); const i=$('#rjIn'); const v=i.value; i.value=''; ivReject(v); const n=$('#rjIn'); if(n) n.focus(); };
+  const f=$('#rjForm'); if(f) f.onsubmit=e=>{ e.preventDefault(); const i=$('#rjIn'); const v=i.value; if(!rjReady()){ if(v.replace(/\D/g,'').length<6) return; IV.rjPend=v; toast(`${v.trim()} held · pick ${IV.rejSide?'the damage type':'Front / Back / Both and the damage'} to reject it`,4000); const sb=document.querySelector('.rj-sub'); if(sb){ sb.classList.remove('rj-nudge'); void sb.offsetWidth; sb.classList.add('rj-nudge'); } return; } i.value=''; IV.rjPend=''; ivReject(v); const n=$('#rjIn'); if(n) n.focus(); };
+  { const i=$('#rjIn'); if(i) i.addEventListener('input',()=>{ if(!i.value) IV.rjPend=''; }); }
   { const i=$('#rjIn'); if(i) i.onpaste=e=>{ const t=((e.clipboardData||window.clipboardData)||{getData:()=>''}).getData('text')||''; const list=t.split(/[\s,;]+/).map(x=>x.replace(/\D/g,'')).filter(x=>x.length>=6);
     if(list.length>1){ e.preventDefault(); IV.rjBatch=1; try{ list.forEach(x=>ivReject(x)); }finally{ IV.rjBatch=0; } rjRefresh(); toast(`${list.length} certs rejected · ${rjDamaged()?IV.rejDmg+' · '+IV.rejSide:rjReason()}`); } }; } }
 function bindRejList(){
@@ -1772,12 +1775,27 @@ function bindRejList(){
   const i=$('#rjIn')||$('#rjBulk'); if(i&&!i.disabled&&!document.activeElement.closest('.iv-bar')){ i.focus({preventScroll:true}); if(i.id==='rjBulk') i.selectionStart=i.selectionEnd=i.value.length; } }
 // Drag-select one column in the Items Check list (e.g. just the cert numbers), not whole rows; copying gives one per line.
 const IV_COLS=[['cert','b.mono'],['desc','.iv-d'],['comp','.iv-v'],['grader','.iv-g'],['sport','.iv-sp'],['bucket','.iv-pill']];
-document.addEventListener('mousedown',e=>{ const rows=e.target.closest('.iv-rows'); document.querySelectorAll('.iv-rows[data-selcol]').forEach(x=>{ if(x!==rows) x.removeAttribute('data-selcol'); }); if(!rows) return;
-  const col=IV_COLS.find(([,q])=>e.target.closest('.iv-row>'+q)); if(col) rows.setAttribute('data-selcol',col[0]); else rows.removeAttribute('data-selcol'); },true);
-document.addEventListener('copy',e=>{ const sel=window.getSelection(); if(!sel||sel.isCollapsed) return; const rows=document.querySelector('.iv-rows[data-selcol]'); if(!rows||!rows.contains(sel.anchorNode)) return;
-  const q=(IV_COLS.find(([k])=>k===rows.dataset.selcol)||[])[1]; if(!q) return;
-  const vals=[...rows.querySelectorAll('.iv-row>'+q)].filter(el=>sel.containsNode(el,true)).map(el=>el.textContent.replace(/✓/g,'').trim()).filter(Boolean);
-  if(vals.length){ e.clipboardData.setData('text/plain',vals.join('\n')); e.preventDefault(); } });
+// Custom column selection: drag down a column (e.g. Cert) to highlight just those cells; ⌘/Ctrl+C copies them one per line.
+const CS={rows:null,q:null,a:-1,b:-1,down:false,y:0,t:null};
+const csCells=()=>CS.rows?[...CS.rows.querySelectorAll('.iv-row>'+CS.q)]:[];
+const csPaint=()=>{ document.querySelectorAll('.iv-row>.cs').forEach(x=>x.classList.remove('cs')); if(!CS.rows||!CS.rows.isConnected||CS.a<0) return; const c=csCells(), lo=Math.min(CS.a,CS.b), hi=Math.max(CS.a,CS.b); for(let i=lo;i<=hi&&i<c.length;i++) c[i].classList.add('cs'); };
+const csClear=()=>{ CS.rows=null; CS.a=CS.b=-1; csPaint(); };
+const csVals=()=>{ if(!CS.rows||!CS.rows.isConnected||CS.a<0) return []; const c=csCells(), lo=Math.min(CS.a,CS.b), hi=Math.max(CS.a,CS.b); return c.slice(lo,hi+1).map(el=>el.textContent.replace(/✓/g,'').trim()).filter(Boolean); };
+const csIndexAt=(x,y)=>{ const rs=[...CS.rows.querySelectorAll('.iv-row')]; if(!rs.length) return -1; const el=document.elementFromPoint(x,y), row=el&&el.closest('.iv-row');
+  if(row&&CS.rows.contains(row)) return rs.indexOf(row); const bx=CS.rows.getBoundingClientRect(); return y<bx.top+4?Math.max(0,CS.b-1):y>bx.bottom-4?Math.min(rs.length-1,CS.b+1):CS.b; };
+document.addEventListener('mousedown',e=>{ if(e.button!==0) return; const rows=e.target.closest('.iv-rows'); const col=rows&&IV_COLS.find(([,q])=>e.target.closest('.iv-row>'+q));
+  if(!col){ if(!e.target.closest('.cs')) csClear(); return; }
+  e.preventDefault(); try{ window.getSelection().removeAllRanges(); }catch(_){} if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)) document.activeElement.blur();
+  const rs=[...rows.querySelectorAll('.iv-row')], i=rs.indexOf(e.target.closest('.iv-row'));
+  if(e.shiftKey&&CS.rows===rows&&CS.q===col[1]&&CS.a>=0){ CS.b=i; } else { CS.rows=rows; CS.q=col[1]; CS.a=CS.b=i; }
+  CS.down=true; CS.y=e.clientY; csPaint();
+  clearInterval(CS.t); CS.t=setInterval(()=>{ if(!CS.down||!CS.rows) return; const bx=CS.rows.getBoundingClientRect(); const d=CS.y<bx.top+30?-(bx.top+30-CS.y):CS.y>bx.bottom-30?CS.y-(bx.bottom-30):0; if(d){ CS.rows.scrollTop+=Math.max(-40,Math.min(40,d)); const j=csIndexAt(bx.left+bx.width/2,Math.max(bx.top+5,Math.min(bx.bottom-5,CS.y))); if(j>=0&&j!==CS.b){ CS.b=j; csPaint(); } } },40); },true);
+document.addEventListener('mousemove',e=>{ if(!CS.down||!CS.rows) return; e.preventDefault(); CS.y=e.clientY; const j=csIndexAt(e.clientX,e.clientY); if(j>=0&&j!==CS.b){ CS.b=j; csPaint(); } });
+document.addEventListener('mouseup',()=>{ if(!CS.down) return; CS.down=false; clearInterval(CS.t); const n=csVals().length; if(n>1) toast(`${n} selected · ${/Mac/.test(navigator.platform||'')?'⌘':'Ctrl'}+C to copy`,2500); });
+const csCopy=async()=>{ const v=csVals(); if(!v.length) return false; const t=v.join('\n'); try{ await navigator.clipboard.writeText(t); }catch(_){ const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(__){} ta.remove(); } toast(`Copied ${v.length} ${CS.q==='b.mono'?'cert'+(v.length===1?'':'s'):'value'+(v.length===1?'':'s')}`); return true; };
+document.addEventListener('keydown',e=>{ if(!CS.rows||CS.a<0) return; const ae=document.activeElement; if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)) return;
+  if((e.metaKey||e.ctrlKey)&&(e.key==='c'||e.key==='C')){ if(csVals().length){ e.preventDefault(); csCopy(); } } else if(e.key==='Escape') csClear(); });
+document.addEventListener('copy',e=>{ const ae=document.activeElement; if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)) return; const v=csVals(); if(v.length){ e.clipboardData.setData('text/plain',v.join('\n')); e.preventDefault(); } });
 function refreshIV(){ if(route!=='verify') return; const keep=document.activeElement&&document.activeElement.id; const v=$('#view'); const y=window.scrollY; v.innerHTML='<div class="wrap">'+itemVerify()+'</div>'; bindVerify(); window.scrollTo(0,y); const el=keep&&$('#'+keep); if(el){ el.focus(); } }
 function bindVerify(){
   document.querySelectorAll('[data-ict]').forEach(b=>b.onclick=()=>{ IV.tab=b.dataset.ict; refreshIV(); });
