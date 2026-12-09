@@ -1110,8 +1110,11 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .rj-acts{display:flex;gap:8px}
 .rj-reasons{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px}.rj-reasons>span{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
 .rj-reasons div{display:flex;flex-wrap:wrap;gap:6px}.rj-reasons button{font:inherit;font-size:12.5px;font-weight:700;padding:8px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer}
+.rj-reasons button:active{transform:scale(.97)}.rj-reasons button{transition:none}
 .rj-reasons button[aria-pressed="true"]{border-color:#F87171;background:color-mix(in srgb,#F87171 18%,transparent);color:#F87171}
 .rj-in{border-color:#F87171!important}
+.iv-rows>.iv-row{content-visibility:auto;contain-intrinsic-size:auto 46px}
+.rj-bulk{min-height:200px}.rj-go{background:#F87171!important;color:#2a0606!important;border-color:#F87171!important}
 .rj-main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;align-items:start}
 .rj-rail{display:flex;flex-direction:column;gap:10px;position:sticky;top:12px}
 .rj-rail .rj-reasons div.rj-list{flex-direction:column;flex-wrap:nowrap}
@@ -1516,7 +1519,8 @@ try{ const saved=JSON.parse(localStorage.getItem('acv_new_pos')||'[]'); if(Array
 POS.forEach(p=>p.status=normSt(p.status));
 
 const $=s=>document.querySelector(s);
-const money=n=>n==null?'—':'$'+Math.round(n).toLocaleString('en-US');
+const NF0=new Intl.NumberFormat('en-US'), TF_HM=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'});
+const money=n=>n==null?'—':'$'+NF0.format(Math.round(n));
 const sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0);
 const cost=p=>sum(p.cards,c=>c.cost);
 const ev=p=>sum(p.cards,c=>+(c.cl??c.ev??0));
@@ -1715,34 +1719,57 @@ const rjLabel=x=>x.reason==='Damaged slab'&&x.dmg?`${x.dmg} · ${x.side==='Both'
 function ivReject(raw){ const cert=String(raw||'').replace(/\D/g,''); if(cert.length<6){ toast('That doesn’t look like a cert number'); return; }
   if(!IV.po){ toast('Load a PO first'); return; }
   if(!rjReady()){ toast('Pick Front / Back / Both and the damage type first'); return; }
-  IV.rejects=IV.rejects||[]; if(IV.rejects.some(x=>x.cert===cert)){ toast(`${cert} is already rejected`); return; }
+  IV.rejects=IV.rejects||[]; if(IV.rejects.some(x=>x.cert===cert)){ if(!IV.rjBatch) toast(`${cert} is already rejected`); return 'dupe'; }
   const r=IV.map[cert]; const reason=IV.rejReason||(r?REJ_REASONS[0]:'Not on sheet'); const dmg=reason==='Damaged slab'?{side:IV.rejSide,dmg:IV.rejDmg}:{};
   IV.rejects.push({cert,reason,...dmg,at:Date.now(),by:me?me.name:'',desc:r?r.desc||'':'',val:r?ivVal(r):null,onSheet:!!r});
-  try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){} ivSave(); refreshIV(); }
+  try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){} ivSave(); if(!IV.rjBatch) rjRefresh(); return 'ok'; }
+const rjBulkList=()=>String(IV.rjBulk||'').split(/[\s,;]+/).map(x=>x.replace(/\D/g,'')).filter(x=>x.length>=6);
+function rjRunBulk(){ const t=rjBulkList(); if(!t.length){ toast('Scan or paste some cert numbers first'); return; } if(!IV.po){ toast('Load a PO first'); return; } if(!rjReady()){ toast('Pick Front / Back / Both and the damage type first'); return; }
+  const c={ok:0,dupe:0}; IV.rjBatch=1; try{ t.forEach(x=>{ const r=ivReject(x); if(r) c[r]++; }); }finally{ IV.rjBatch=0; }
+  IV.rjBulk=''; rjRefresh(); toast(`${c.ok} rejected · ${rjDamaged()?IV.rejDmg+' · '+(IV.rejSide==='Both'?'Front + Back':IV.rejSide):rjReason()}${c.dupe?` · ${c.dupe} already rejected`:''}`,7000); const b=$('#rjBulk'); if(b) b.focus(); }
 function ivRejectView(){
   const R=(IV.rejects||[]).slice().reverse(), n=IV.rows.length, val=R.reduce((a,x)=>a+(+x.val||0),0), off=R.filter(x=>!x.onSheet).length;
   const tiles=`<div class="iv-tiles rej">${[['Rejected',R.length,'#F87171'],['Value rejected',money(val),'#FFB020'],['Not on sheet',off,'#A78BFA']].map(([l,v,c])=>`<div class="iv-tile" style="--tc:${c}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
   const list=`<section class="iv-res"><div class="iv-res-h"><span>${R.length} reject${R.length===1?'':'s'}${IV.po?` on PO ${esc(IV.po)}`:''}</span>${R.length?`<span class="rj-acts"><button class="btn sm ghost" id="rjCopy">${svg('dl',2)}Copy list</button><button class="btn sm iv-b clr" id="rjClr">${svg('x',2.4)}${IV.rjArm>Date.now()?'Tap again':'Clear rejects'}</button></span>`:''}</div>
     <div class="iv-head rj"><span>Reason</span><span>Cert</span><span>Description</span><span class="r">Comp</span><span class="r">By</span><span></span></div>
-    <div class="iv-rows">${R.length?R.map(x=>`<div class="iv-row rj" style="--tc:#F87171"><span class="iv-pill">${esc(rjLabel(x))}</span><b class="mono">${esc(x.cert)}</b><span class="iv-d">${esc(x.desc||(x.onSheet?'':'Not on this PO’s sheet'))}</span><span class="iv-v">${x.val!=null?money(x.val):'—'}</span><span class="iv-at">${esc((x.by||'').split(' ')[0])} · ${esc(new Date(x.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}))}</span><button class="cl-del" data-rjdel="${esc(x.cert)}" aria-label="Undo reject ${esc(x.cert)}" title="Undo">${TRASH_SVG}</button></div>`).join(''):`<div class="iv-empty">${IV.po?'Scan a cert to reject it':'Load a PO, then scan the certs you’re rejecting'}</div>`}</div></section>`;
+    <div class="iv-rows">${R.length?R.map(x=>`<div class="iv-row rj" style="--tc:#F87171"><span class="iv-pill">${esc(rjLabel(x))}</span><b class="mono">${esc(x.cert)}</b><span class="iv-d">${esc(x.desc||(x.onSheet?'':'Not on this PO’s sheet'))}</span><span class="iv-v">${x.val!=null?money(x.val):'—'}</span><span class="iv-at">${esc((x.by||'').split(' ')[0])} · ${esc(TF_HM.format(new Date(x.at)))}</span><button class="cl-del" data-rjdel="${esc(x.cert)}" aria-label="Undo reject ${esc(x.cert)}" title="Undo">${TRASH_SVG}</button></div>`).join(''):`<div class="iv-empty">${IV.po?'Scan a cert to reject it':'Load a PO, then scan the certs you’re rejecting'}</div>`}</div></section>`;
+  return `<div id="rjWrap">${tiles}<div class="rj-main">${rjRail()}${list}</div></div>`; }
+function rjRail(){
   const cur=rjReason(), ready=rjReady();
   const sub=rjDamaged()?`<div class="rj-sub"><em class="${IV.rejSide?'done':''}"><i>1</i>Side</em><div class="rj-seg">${REJ_SIDES.map(v=>`<button data-rjside="${v}" aria-pressed="${IV.rejSide===v}">${v}</button>`).join('')}</div>
       <em class="${IV.rejDmg?'done':''}"><i>2</i>Damage</em><div class="rj-seg">${REJ_DMG.map(v=>`<button data-rjdmg="${v}" aria-pressed="${IV.rejDmg===v}"${IV.rejSide?'':' disabled style="opacity:.45;cursor:not-allowed"'}>${v}</button>`).join('')}</div>${ready?'':`<p class="rj-need">${IV.rejSide?'Pick the damage type':'Pick the side first'}</p>`}</div>`:'';
-  const side=`<aside class="rj-rail"><form id="rjForm"><input class="inp iv-in rj-in" id="rjIn" placeholder="${ready?'Scan or type cert…':'Pick side + damage ↓'}" inputmode="numeric" autocomplete="off"${IV.po&&ready?'':' disabled'}></form>
+  const on=IV.po&&ready, bk=IV.rjMode==='bulk', bn=rjBulkList().length;
+  const box=bk?`<textarea class="inp iv-bulk rj-in rj-bulk" id="rjBulk" placeholder="${ready?'Scan certs one after another, or paste a list. Then press Reject all.':'Pick side + damage ↓'}"${on?'':' disabled'}>${esc(IV.rjBulk||'')}</textarea><div class="iv-bulkbar"><span id="rjBulkN">${bn} cert${bn===1?'':'s'} ready</span><button class="btn rj-go" id="rjBulkGo"${on?'':' disabled'}>Reject all</button></div><p class="hint iv-bulkhint">Scanner Enter adds a new line · ${navigator.platform&&/Mac/.test(navigator.platform)?'⌘':'Ctrl'}+Enter also runs</p>`
+    :`<form id="rjForm"><input class="inp iv-in rj-in" id="rjIn" placeholder="${ready?'Scan or type cert…':'Pick side + damage ↓'}" inputmode="numeric" autocomplete="off"${on?'':' disabled'}></form>`;
+  return `<aside class="rj-rail"><div class="seg iv-seg"><button data-rjm="single" aria-pressed="${!bk}">Single Scan</button><button data-rjm="bulk" aria-pressed="${bk}">Bulk Entry</button></div>${box}
     <div class="rj-reasons"><span>Reason</span><div class="rj-list">${REJ_REASONS.map(r=>`<button data-rjr="${esc(r)}" aria-pressed="${cur===r}">${esc(r)}${r==='Damaged slab'&&cur===r&&ready?`<small style="font-size:11px;opacity:.85">${esc(IV.rejDmg)} · ${esc(IV.rejSide)}</small>`:''}</button>${r==='Damaged slab'&&cur===r?sub:''}`).join('')}</div></div>
-    <p class="hint" style="margin:0;font-size:12px">Your picks stay selected for the next scans. Certs not on the sheet are logged as “Not on sheet”.</p></aside>`;
-  return tiles+`<div class="rj-main">${side}${list}</div>`; }
+    <p class="hint" style="margin:0;font-size:12px">Your picks stay selected for the next scans. Certs not on the sheet are logged as “Not on sheet”.</p></aside>`; }
 function bindReject(){
-  document.querySelectorAll('[data-rjr]').forEach(b=>b.onclick=()=>{ IV.rejReason=b.dataset.rjr; refreshIV(); const i=$('#rjIn'); if(i&&!i.disabled) i.focus(); });
-  document.querySelectorAll('[data-rjside]').forEach(b=>b.onclick=()=>{ IV.rejSide=b.dataset.rjside; refreshIV(); const i=$('#rjIn'); if(i&&!i.disabled) i.focus(); });
-  document.querySelectorAll('[data-rjdmg]').forEach(b=>b.onclick=()=>{ IV.rejDmg=b.dataset.rjdmg; refreshIV(); const i=$('#rjIn'); if(i&&!i.disabled) i.focus(); });
+  bindRail(); bindRejList(); }
+function rjRedrawRail(){ const r=document.querySelector('.rj-rail'); if(!r){ refreshIV(); return; } r.outerHTML=rjRail(); bindRail(); const i=$('#rjIn')||$('#rjBulk'); if(i&&!i.disabled){ i.focus({preventScroll:true}); if(i.id==='rjBulk') i.selectionStart=i.selectionEnd=i.value.length; } }
+function rjRefresh(){ const w=$('#rjWrap'); if(route!=='verify'||IV.tab!=='reject'||!w){ refreshIV(); return; } const keep=document.activeElement&&document.activeElement.id;
+  const t=document.createElement('div'); t.innerHTML=ivRejectView(); w.replaceWith(t.firstElementChild); const n=(IV.rejects||[]).length, bd=document.querySelector('[data-ict="reject"]'); if(bd) bd.innerHTML='Reject'+(n?` <b>${n}</b>`:''); bindReject(); const el=keep&&$('#'+keep); if(el) el.focus({preventScroll:true}); }
+function bindRail(){
+  const pick=(k,v)=>{ IV[k]=v; rjRedrawRail(); };
+  document.querySelectorAll('[data-rjr]').forEach(b=>b.onclick=()=>pick('rejReason',b.dataset.rjr));
+  document.querySelectorAll('[data-rjside]').forEach(b=>b.onclick=()=>pick('rejSide',b.dataset.rjside));
+  document.querySelectorAll('[data-rjdmg]').forEach(b=>b.onclick=()=>pick('rejDmg',b.dataset.rjdmg));
+  document.querySelectorAll('[data-rjm]').forEach(b=>b.onclick=()=>pick('rjMode',b.dataset.rjm));
+  { const bt=$('#rjBulk'), bg=$('#rjBulkGo'); let T=null;
+    if(bt){ const nl=()=>{ if(bt.value&&!/\n$/.test(bt.value)) bt.value+='\n'; bt.selectionStart=bt.selectionEnd=bt.value.length; bt.scrollTop=bt.scrollHeight; IV.rjBulk=bt.value; };
+      bt.oninput=e=>{ IV.rjBulk=bt.value; const k=rjBulkList().length, n=$('#rjBulkN'); if(n) n.textContent=`${k} cert${k===1?'':'s'} ready`;
+        clearTimeout(T); if(e&&e.inputType!=='insertFromPaste'&&/\d{6,}$/.test(bt.value)&&bt.selectionEnd===bt.value.length) T=setTimeout(nl,350); };
+      bt.onpaste=()=>setTimeout(()=>{ nl(); bt.oninput({}); },0);
+      bt.onkeydown=e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); rjRunBulk(); } }; }
+    if(bg) bg.onclick=rjRunBulk; }
   const f=$('#rjForm'); if(f) f.onsubmit=e=>{ e.preventDefault(); const i=$('#rjIn'); const v=i.value; i.value=''; ivReject(v); const n=$('#rjIn'); if(n) n.focus(); };
   { const i=$('#rjIn'); if(i) i.onpaste=e=>{ const t=((e.clipboardData||window.clipboardData)||{getData:()=>''}).getData('text')||''; const list=t.split(/[\s,;]+/).map(x=>x.replace(/\D/g,'')).filter(x=>x.length>=6);
-    if(list.length>1){ e.preventDefault(); list.forEach(x=>ivReject(x)); toast(`${list.length} certs rejected · ${rjDamaged()?IV.rejDmg+' · '+IV.rejSide:rjReason()}`); } }; }
-  document.querySelectorAll('[data-rjdel]').forEach(b=>b.onclick=()=>{ IV.rejects=(IV.rejects||[]).filter(x=>x.cert!==b.dataset.rjdel); ivSave(); refreshIV(); toast('Reject undone'); });
+    if(list.length>1){ e.preventDefault(); IV.rjBatch=1; try{ list.forEach(x=>ivReject(x)); }finally{ IV.rjBatch=0; } rjRefresh(); toast(`${list.length} certs rejected · ${rjDamaged()?IV.rejDmg+' · '+IV.rejSide:rjReason()}`); } }; } }
+function bindRejList(){
+  document.querySelectorAll('[data-rjdel]').forEach(b=>b.onclick=()=>{ IV.rejects=(IV.rejects||[]).filter(x=>x.cert!==b.dataset.rjdel); ivSave(); rjRefresh(); toast('Reject undone'); });
   const cp=$('#rjCopy'); if(cp) cp.onclick=async()=>{ const t=['Cert\tReason\tDescription\tComp\tBy\tTime'].concat((IV.rejects||[]).map(x=>[x.cert,rjLabel(x),x.desc||'',x.val??'',x.by||'',new Date(x.at).toLocaleString('en-US')].join('\t'))).join('\n'); try{ await navigator.clipboard.writeText(t); toast('Reject list copied — paste into a sheet'); }catch(e){ toast('Copy failed'); } };
-  const cl=$('#rjClr'); if(cl) cl.onclick=()=>{ if(IV.rjArm>Date.now()){ IV.rejects=[]; IV.rjArm=0; ivSave(); refreshIV(); toast('Rejects cleared'); return; } IV.rjArm=Date.now()+3500; refreshIV(); setTimeout(()=>{ if(IV.rjArm&&IV.rjArm<=Date.now()){ IV.rjArm=0; refreshIV(); } },3600); };
-  const i=$('#rjIn'); if(i&&!document.activeElement.closest('.iv-bar')) i.focus(); }
+  const cl=$('#rjClr'); if(cl) cl.onclick=()=>{ if(IV.rjArm>Date.now()){ IV.rejects=[]; IV.rjArm=0; ivSave(); rjRefresh(); toast('Rejects cleared'); return; } IV.rjArm=Date.now()+3500; rjRefresh(); setTimeout(()=>{ if(IV.rjArm&&IV.rjArm<=Date.now()){ IV.rjArm=0; rjRefresh(); } },3600); };
+  const i=$('#rjIn')||$('#rjBulk'); if(i&&!i.disabled&&!document.activeElement.closest('.iv-bar')){ i.focus({preventScroll:true}); if(i.id==='rjBulk') i.selectionStart=i.selectionEnd=i.value.length; } }
 // Drag-select one column in the Items Check list (e.g. just the cert numbers), not whole rows; copying gives one per line.
 const IV_COLS=[['cert','b.mono'],['desc','.iv-d'],['comp','.iv-v'],['grader','.iv-g'],['sport','.iv-sp'],['bucket','.iv-pill']];
 document.addEventListener('mousedown',e=>{ const rows=e.target.closest('.iv-rows'); document.querySelectorAll('.iv-rows[data-selcol]').forEach(x=>{ if(x!==rows) x.removeAttribute('data-selcol'); }); if(!rows) return;
