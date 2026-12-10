@@ -1679,13 +1679,14 @@ function bindConfirm(){ const b=$('#rjConfirm'); if(!b||b.disabled) return; b.on
   finally{ rjCostBusy=false; rjCostSync(); } }; }
 async function rjWrite(){ const p=rjPlan(), all=[...new Set((IV.rejects||[]).filter(x=>x.onSheet).map(x=>x.cert))];
   // every Confirm sends the whole picture again (ticks, costs, notes, Issues tab) so nothing depends on what an earlier write did
-  const j=await api('/api/sheet-write',{body:{action:'pocost',url:IV.url,og:p.og,diff:p.diff,passOn:all,passOff:p.off,notes:p.notes,damages:p.dmg}});
+  const j=await api('/api/sheet-write',{body:{action:'pocost',url:IV.url,po:IV.po,og:p.og,diff:p.diff,passOn:all,passOff:p.off,notes:p.notes,damages:(p.dmg.length||IV.dmgSent!=null)?p.dmg:null}});
   if(all.length&&!j.pass) throw new Error('the sheet writer is out of date — paste the latest Code.gs and deploy a new version');
   if(j.pass&&j.pass.error) throw new Error(j.pass.error);
   IV.ogSent=p.key; IV.notesSent=p.nk; IV.dmgSent=p.dk; IV.passSent=all; IV.confAt=Date.now(); ivSave();
   const nf=(j.pass&&j.pass.notFound)||[], tk=j.pass?j.pass.ticked:0;
+  if(j.ops&&j.ops.error) toast('Order List Sheet Cost not written · '+j.ops.error,9000,'err');
   if(nf.length) toast(`Not found on the sheet, not ticked: ${nf.slice(0,6).join(', ')}${nf.length>6?' …':''}`,10000,'err');
-  toast(`Written to PO ${IV.po}’s sheet · ${tk} Pass box${tk===1?'':'es'} ticked${j.pass&&j.pass.unticked?` · ${j.pass.unticked} unticked`:''}${j.damages&&j.damages.tab?` · ${j.damages.tab} tab`:''}${j.og!=null?' · OG cost & price diff':''}`,7000);
+  toast(`Written to PO ${IV.po}’s sheet · ${tk} Pass box${tk===1?'':'es'} ticked${j.pass&&j.pass.unticked?` · ${j.pass.unticked} unticked`:''}${j.damages&&j.damages.tab?` · ${j.damages.tab} tab`:''}${j.og!=null?' · OG cost & price diff':''}${j.ops&&j.ops.ok?` · Order List Sheet Cost ${money(j.ops.sheetCost)}`:''}`,7000);
   return j; }
 // Last step of Items Check (with or without rejects): write any pending rejects, then Complete Processing → Payment Due (app + admin + Order List Date Proc)
 const ivPO=()=>IV.po&&POS.find(x=>opsNo(x)===IV.po);
@@ -1708,7 +1709,7 @@ function ivNotifyVendor(p){ if(!p) return false; const vid=p.owner||((USERS||[])
 function bindDone(){ const b=$('#ivDone'); if(!b) return; b.onclick=async()=>{ const need=rjNeeds().length;
   if(!confirmTwice(b,need?`${need} reject${need===1?'':'s'} without a reason — tap again to finish`:`Tap again → Payment Due for PO ${IV.po}`)) return;
   b.disabled=true; b.lastChild.textContent='Finishing…';
-  try{ if((IV.rejects||[]).length&&rjPlan().due){ if(!IV.url) throw new Error('this PO has no sheet link'); await rjWrite(); } }catch(e){ toast('Rejects not written · '+e.message,8000,'err'); b.disabled=false; b.lastChild.textContent='Complete Processing'; return; }
+  try{ if(IV.url&&rjPlan().due) await rjWrite(); else if((IV.rejects||[]).length&&!IV.url) throw new Error('this PO has no sheet link'); }catch(e){ toast('Rejects not written · '+e.message,8000,'err'); b.disabled=false; b.lastChild.textContent='Complete Processing'; return; }
   const p=ivPO();
   if(p){ const st=normSt(p.status); if(st!=='processing') setStatus(p,'processing'); setStatus(p,'released'); }
   else { const stub={id:'ops-'+IV.po,opsNo:IV.po,name:'PO '+IV.po}; try{ opsDate(stub,'proc'); }catch(e){} try{ opsReceived(stub,'payment_due'); }catch(e){} }

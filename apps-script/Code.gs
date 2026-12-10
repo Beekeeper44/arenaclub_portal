@@ -14,6 +14,7 @@
  * action 'opsaccept' does opslink + opscost in one call (used when Buying accepts).
  * action 'opslink' puts the PO's sheet link (named after the file) in the Order List's Sheet column (H).
  * action 'opsdate' writes Date Rcv'd (L) / Date Proc (M) on the Operations Order List row whose column B is the PO number.
+ * action 'opssheetcost' writes the Order List's "Sheet Cost" (F, dark gray) after rejects, reds "$ Diff" (G), fills an empty "Cost" (E).
  * action 'pocost' writes OG COST (CB21 label / CC21 $) and PRICE DIFF (CB22 label / CC22 $) on the PO's sheet after rejects,
  *   ticks the Pass checkbox (red row) of every rejected cert in its bucket block, and rewrites the PO sheet's "Issues" tab.
  * action 'log' adds a row (time, PO, event, who) to an "ACV Log" tab — step changes and packages received.
@@ -41,6 +42,7 @@ function doPost(e) {
       f.values = values_(tsh); f.tab = tsh.getName(); return out_(f);
     }
     if (body.action === 'log') return out_(log_(ss, body.row || {}));
+    if (body.action === 'opssheetcost') { var lk6 = LockService.getScriptLock(); lk6.waitLock(20000); try { return out_(opssheetcost_(sh, body)); } finally { lk6.releaseLock(); } }
     if (body.action === 'pocost') { var lk5 = LockService.getScriptLock(); lk5.waitLock(20000); try { return out_(pocost_(certTab_(ss, body.gid) || sh, body, ss)); } finally { lk5.releaseLock(); } }
     if (body.action === 'opslink') { var lk2 = LockService.getScriptLock(); lk2.waitLock(20000); try { return out_(opslink_(sh, body)); } finally { lk2.releaseLock(); } }
     if (body.action === 'opsaccept') { var lk4 = LockService.getScriptLock(); lk4.waitLock(20000); try { return out_(opsaccept_(sh, body)); } finally { lk4.releaseLock(); } }
@@ -346,6 +348,21 @@ function passTab_(sh, want, left) {
   res.left = Object.keys(set); return res;
 }
 
+// Operations Order List after rejects: "Sheet Cost" (F) = purchase cost after rejects in dark gray; "$ Diff" (G, a formula) gets red text;
+// "Cost" (E) gets the OG cost only when it's empty (never replaces a typed cost).
+function opssheetcost_(sh, b) {
+  var po = String(b.po || '').replace(/\D/g, ''), cost = Number(b.cost); if (!po || !(cost >= 0)) return { error: 'Need a PO number and a cost' };
+  var row = poRow_(sh, po, b.poCol); if (row < 0) return { error: 'PO ' + po + ' is not in column B of ' + sh.getName() };
+  var head = sh.getRange(1, 1, Math.min(5, sh.getLastRow()), Math.min(sh.getLastColumn(), 40)).getDisplayValues(), fc = -1, gc = -1, ec = -1;
+  head.forEach(function (r) { r.forEach(function (v, c) { var t = String(v).trim(); if (fc < 0 && /^sheet cost$/i.test(t)) fc = c + 1; if (gc < 0 && /^\$?\s*diff/i.test(t)) gc = c + 1; if (ec < 0 && /^cost$/i.test(t)) ec = c + 1; }); });
+  if (fc < 0) fc = 6; if (gc < 0) gc = fc + 1; if (ec < 0) ec = 5;
+  sh.getRange(row, fc).setValue(cost).setNumberFormat('$#,##0').setFontColor('#666666');
+  sh.getRange(row, gc).setFontColor('#ff0000');
+  var res = { ok: true, row: row, sheetCost: cost, col: fc };
+  if (b.og != null && Number(b.og) > 0) { var e = sh.getRange(row, ec); if (String(e.getDisplayValue()).trim() === '') { e.setValue(Number(b.og)).setNumberFormat('$#,##0.00').setNote('Cost set by AC Vendors (purchase cost before rejects) · ' + new Date().toLocaleString()); res.costFilled = true; } }
+  return res;
+}
+
 // One row per event (step changes, packages received) on an "ACV Log" tab, created on first use.
 function log_(ss, r) {
   var lg = ss.getSheetByName('ACV Log');
@@ -357,7 +374,7 @@ function log_(ss, r) {
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 // Open the /exec URL in a browser to check the deployment is live.
-function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-3", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
+function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-4", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
 
 // Run this once from the editor (pick "authorize" in the function list → Run → Allow) after updating the script,
 // so Google grants every permission the app needs (Sheets, Drive to open sheet chips, outside calls for chips).
