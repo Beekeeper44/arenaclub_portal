@@ -1153,7 +1153,7 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 body.route-verify .wrap{max-width:none}
 .iv-res{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;min-height:420px;display:flex;flex-direction:column}
 .iv-res-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--dim)}.iv-res-h .search{width:260px}
-.iv-row>.cs{background:Highlight!important;color:HighlightText!important;box-shadow:none;border-radius:2px}
+.iv-row>.cs{background:#4F7499!important;color:#fff!important;box-shadow:none;border-radius:2px}
 .iv-row>b.mono{justify-self:center!important;text-align:center;padding:1px 2px;border-radius:2px}
 .rj-reasons.off .rj-list>button{opacity:.55}.iv-row.need{background:color-mix(in srgb,#FFB020 5%,transparent)}
 .iv-rows .iv-row>b.mono,.iv-rows .iv-row>.iv-d,.iv-rows .iv-row>.iv-v,.iv-rows .iv-row>.iv-g,.iv-rows .iv-row>.iv-sp{cursor:text;user-select:none;-webkit-user-select:none}
@@ -1806,11 +1806,18 @@ function bindRejList(){
 // Drag-select one column in the Items Check list (e.g. just the cert numbers), not whole rows; copying gives one per line.
 const IV_COLS=[['cert','b.mono'],['desc','.iv-d'],['comp','.iv-v'],['grader','.iv-g'],['sport','.iv-sp'],['bucket','.iv-pill']];
 // Custom column selection: drag down a column (e.g. Cert) to highlight just those cells; ⌘/Ctrl+C copies them one per line.
-const CS={rows:null,q:null,a:-1,b:-1,down:false,y:0,t:null};
+const CS={rows:null,q:null,a:-1,b:-1,down:false,y:0,t:null,keys:null};
+const csKey=r=>{ const c=r&&r.querySelector('b.mono'); return c?c.textContent.trim():''; };
 const csCells=()=>CS.rows?[...CS.rows.querySelectorAll('.iv-row>'+CS.q)]:[];
-const csPaint=()=>{ document.querySelectorAll('.iv-row>.cs').forEach(x=>x.classList.remove('cs')); if(!CS.rows||!CS.rows.isConnected||CS.a<0) return; const c=csCells(), lo=Math.min(CS.a,CS.b), hi=Math.max(CS.a,CS.b); for(let i=lo;i<=hi&&i<c.length;i++) c[i].classList.add('cs'); };
-const csClear=()=>{ CS.rows=null; CS.a=CS.b=-1; csPaint(); };
-const csVals=()=>{ if((!CS.rows||!CS.rows.isConnected)&&IV.tab==='reject'&&rjSel().size) return [...rjSel()]; if(!CS.rows||!CS.rows.isConnected||CS.a<0) return []; const c=csCells(), lo=Math.min(CS.a,CS.b), hi=Math.max(CS.a,CS.b); return c.slice(lo,hi+1).map(el=>el.textContent.replace(/✓/g,'').trim()).filter(Boolean); };
+const csPaint=()=>{ document.querySelectorAll('.iv-row>.cs').forEach(x=>x.classList.remove('cs')); if(!CS.rows||!CS.rows.isConnected||CS.a<0) return; const rs=[...CS.rows.querySelectorAll('.iv-row')], lo=Math.min(CS.a,CS.b), hi=Math.max(CS.a,CS.b); CS.keys=[];
+  for(let i=lo;i<=hi&&i<rs.length;i++){ const c=rs[i].querySelector(':scope>'+CS.q); if(c) c.classList.add('cs'); CS.keys.push(csKey(rs[i])); } };
+// the list re-renders (sync, scans) — put the highlight back on the same certs until the user clicks off
+const csRestore=()=>{ if(!CS.keys||!CS.keys.length||CS.down) return; if(CS.rows&&CS.rows.isConnected&&CS.rows.querySelector('.iv-row>.cs')) return;
+  const set=new Set(CS.keys); for(const rows of document.querySelectorAll('.iv-rows')){ const rs=[...rows.querySelectorAll('.iv-row')]; const ix=rs.map((r,i)=>set.has(csKey(r))?i:-1).filter(i=>i>=0); if(!ix.length) continue;
+    CS.rows=rows; CS.a=ix[0]; CS.b=ix[ix.length-1]; rs.forEach(r=>{ if(set.has(csKey(r))){ const c=r.querySelector(':scope>'+CS.q); if(c) c.classList.add('cs'); } }); CS.a=ix[0]; CS.b=ix[ix.length-1]; CS.only=set; return; } };
+{ let raf=0; new MutationObserver(()=>{ if(!CS.keys||raf) return; raf=requestAnimationFrame(()=>{ raf=0; csRestore(); }); }).observe(document.body,{childList:true,subtree:true}); }
+const csClear=()=>{ CS.rows=null; CS.a=CS.b=-1; CS.keys=null; CS.only=null; csPaint(); };
+const csVals=()=>{ if((!CS.rows||!CS.rows.isConnected)&&IV.tab==='reject'&&rjSel().size) return [...rjSel()]; if(!CS.rows||!CS.rows.isConnected||CS.a<0) return []; if(CS.only){ return [...CS.rows.querySelectorAll('.iv-row')].filter(r=>CS.only.has(csKey(r))).map(r=>{ const c=r.querySelector(':scope>'+CS.q); return c?c.textContent.replace(/✓/g,'').trim():''; }).filter(Boolean); } const c=csCells(), lo=Math.min(CS.a,CS.b), hi=Math.max(CS.a,CS.b); return c.slice(lo,hi+1).map(el=>el.textContent.replace(/✓/g,'').trim()).filter(Boolean); };
 const csIndexAt=(x,y)=>{ const rs=[...CS.rows.querySelectorAll('.iv-row')]; if(!rs.length) return -1; const el=document.elementFromPoint(x,y), row=el&&el.closest('.iv-row');
   if(row&&CS.rows.contains(row)) return rs.indexOf(row); const bx=CS.rows.getBoundingClientRect(); return y<bx.top+4?Math.max(0,CS.b-1):y>bx.bottom-4?Math.min(rs.length-1,CS.b+1):CS.b; };
 document.addEventListener('mousedown',e=>{ if(e.button!==0||e.target.closest('.rj-pick,#rjPop')) return; const rows=e.target.closest('.iv-rows'); const col=rows&&IV_COLS.find(([,q])=>e.target.closest('.iv-row>'+q));
@@ -1818,15 +1825,15 @@ document.addEventListener('mousedown',e=>{ if(e.button!==0||e.target.closest('.r
   e.preventDefault(); try{ window.getSelection().removeAllRanges(); }catch(_){} if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)) document.activeElement.blur();
   const rs=[...rows.querySelectorAll('.iv-row')], i=rs.indexOf(e.target.closest('.iv-row'));
   if(e.shiftKey&&CS.rows===rows&&CS.q===col[1]&&CS.a>=0){ CS.b=i; } else { CS.rows=rows; CS.q=col[1]; CS.a=CS.b=i; }
-  CS.down=true; CS.y=e.clientY; csPaint();
+  CS.only=null; CS.down=true; CS.y=e.clientY; csPaint();
   clearInterval(CS.t); CS.t=setInterval(()=>{ if(!CS.down||!CS.rows) return; const bx=CS.rows.getBoundingClientRect(); const d=CS.y<bx.top+30?-(bx.top+30-CS.y):CS.y>bx.bottom-30?CS.y-(bx.bottom-30):0; if(d){ CS.rows.scrollTop+=Math.max(-40,Math.min(40,d)); const j=csIndexAt(bx.left+bx.width/2,Math.max(bx.top+5,Math.min(bx.bottom-5,CS.y))); if(j>=0&&j!==CS.b){ CS.b=j; csPaint(); } } },40); },true);
 document.addEventListener('mousemove',e=>{ if(!CS.down||!CS.rows) return; e.preventDefault(); CS.y=e.clientY; const j=csIndexAt(e.clientX,e.clientY); if(j>=0&&j!==CS.b){ CS.b=j; csPaint(); } });
-document.addEventListener('mouseup',()=>{ if(!CS.down) return; CS.down=false; clearInterval(CS.t); if(rjSyncSel()) return; const n=csVals().length; if(n>1) toast(`${n} selected · ${/Mac/.test(navigator.platform||'')?'⌘':'Ctrl'}+C to copy`,2500); });
+document.addEventListener('mouseup',()=>{ if(!CS.down) return; CS.down=false; clearInterval(CS.t); if(rjSyncSel()){ CS.keys=null; return; } const n=csVals().length; if(n>1) toast(`${n} selected · ${/Mac/.test(navigator.platform||'')?'⌘':'Ctrl'}+C to copy`,2500); });
 const csCopy=async()=>{ const v=csVals(); if(!v.length) return false; const t=v.join('\n'); try{ await navigator.clipboard.writeText(t); }catch(_){ const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(__){} ta.remove(); } toast(`Copied ${v.length} ${CS.q==='b.mono'?'cert'+(v.length===1?'':'s'):'value'+(v.length===1?'':'s')}`); return true; };
-document.addEventListener('keydown',e=>{ if(!(CS.rows&&CS.a>=0)&&!(IV.tab==='reject'&&rjSel().size&&route==='verify')) return; const ae=document.activeElement; if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)) return;
+document.addEventListener('keydown',e=>{ if(!(CS.rows&&CS.a>=0)&&!(IV.tab==='reject'&&rjSel().size&&route==='verify')) return; const ae=document.activeElement; if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.selectionStart!==ae.selectionEnd) return;
   if((e.metaKey||e.ctrlKey)&&(e.key==='c'||e.key==='C')){ if(csVals().length){ e.preventDefault(); csCopy(); } } else if(e.key==='Escape') csClear(); });
-document.addEventListener('copy',e=>{ const ae=document.activeElement; if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)) return; const v=csVals(); if(v.length){ e.clipboardData.setData('text/plain',v.join('\n')); e.preventDefault(); } });
-function refreshIV(){ if(route!=='verify') return; const keep=document.activeElement&&document.activeElement.id; const v=$('#view'); const y=window.scrollY; v.innerHTML='<div class="wrap">'+itemVerify()+'</div>'; bindVerify(); window.scrollTo(0,y); const el=keep&&$('#'+keep); if(el){ el.focus(); } }
+document.addEventListener('copy',e=>{ const ae=document.activeElement; if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.selectionStart!==ae.selectionEnd) return; const v=csVals(); if(v.length){ e.clipboardData.setData('text/plain',v.join('\n')); e.preventDefault(); } });
+function refreshIV(){ if(route!=='verify') return; const keep=document.activeElement&&document.activeElement.id; const v=$('#view'); const y=window.scrollY; v.innerHTML='<div class="wrap">'+itemVerify()+'</div>'; bindVerify(); window.scrollTo(0,y); const el=keep&&$('#'+keep); if(el&&!CS.keys){ el.focus(); } }
 function bindVerify(){
   document.querySelectorAll('[data-ict]').forEach(b=>b.onclick=()=>{ IV.tab=b.dataset.ict; refreshIV(); });
   if(IV.tab==='reject'){ const po=$('#ivPo'); $('#ivLoad').onclick=()=>ivLoad(po.value); po.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); ivLoad(po.value); } }; { const t=$('#ivTest'); if(t) t.onclick=ivLoadTest; } bindReject(); return; }
