@@ -54,4 +54,4 @@ Rows paste at Grading Company: column **E** ($500+), **AA** ($100–$499), **AW*
 
 `vendor/tess/` is Tesseract.js 5.1.1 (Apache-2.0, see `vendor/tess/LICENSE-tesseract.js`) with the English model. When a slab barcode can’t be read, the app reads the cert number from the label with it.
 
-- `PO_COST_CELLS` (optional, default `CB21,CC21,CB22,CC22`): where Items Check → Reject (on "Confirm · write to sheet") writes OG COST / PRICE DIFF on the PO sheet. Rejects also tick the cert's Pass box (red row), comment each bucket's "SUM of Total Cards" cell, and keep a "Damages" tab (Cert, Description, Comp, Sport, Rejection, Rejection Date, Rejected By). Needs the latest Code.gs (action `pocost`).
+- `PO_COST_CELLS` (optional, default `CB21,CC21,CB22,CC22`): where Items Check → Reject (on "Confirm · write to sheet") writes OG COST / PRICE DIFF on the PO sheet. Rejects also tick the cert's Pass box (red row), comment each bucket's "SUM of Total Cards" cell, and keep an "Issues" tab (Cert, Description, Comp, Sport, Rejection, Rejection Date, Rejected By). Needs the latest Code.gs (action `pocost`).

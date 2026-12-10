@@ -15,7 +15,7 @@
  * action 'opslink' puts the PO's sheet link (named after the file) in the Order List's Sheet column (H).
  * action 'opsdate' writes Date Rcv'd (L) / Date Proc (M) on the Operations Order List row whose column B is the PO number.
  * action 'pocost' writes OG COST (CB21 label / CC21 $) and PRICE DIFF (CB22 label / CC22 $) on the PO's sheet after rejects,
- *   ticks the Pass checkbox (red row) of every rejected cert in its bucket block, and rewrites the PO sheet's "Damages" tab.
+ *   ticks the Pass checkbox (red row) of every rejected cert in its bucket block, and rewrites the PO sheet's "Issues" tab.
  * action 'log' adds a row (time, PO, event, who) to an "ACV Log" tab — step changes and packages received.
  * The browser can call this directly with a 30-minute signed pass from the site (sig/exp), so the secret never leaves Vercel.
  */
@@ -271,13 +271,13 @@ function pocost_(sh, b, ss) {
   if (b.damages && ss) res.damages = damagesTab_(ss, b.damages);
   return res;
 }
-// "Damages" tab on the PO sheet: one row per rejected cert, rewritten from the app's reject list each time it changes
+// "Issues" tab on the PO sheet: one row per rejected cert, rewritten from the app's reject list each time it changes
 function damagesTab_(ss, rows) {
   var head = ['Cert', 'Description', 'Comp', 'Sport', 'Rejection', 'Rejection Date', 'Rejected By'];
-  // never overwrite a "Damages" tab the team keeps by hand: if its header isn't ours, use "Damages (App)"
+  // never overwrite an "Issues" tab the team keeps by hand: if its header isn't ours, use "Issues (App)"
   var mine = function (sh) { return sh && (sh.getLastRow() === 0 || String(sh.getRange(1, 1, 1, head.length).getDisplayValues()[0].join('|')) === head.join('|')); };
-  var t = ss.getSheetByName('Damages'), name = 'Damages';
-  if (t && !mine(t)) { name = 'Damages (App)'; t = ss.getSheetByName(name); if (t && !mine(t)) return { error: 'Tab "' + name + '" has other columns, not touched' }; }
+  var t = ss.getSheetByName('Issues'), name = 'Issues';
+  if (t && !mine(t)) { name = 'Issues (App)'; t = ss.getSheetByName(name); if (t && !mine(t)) return { error: 'Tab "' + name + '" has other columns, not touched' }; }
   if (!t) t = ss.insertSheet(name);
   t.getRange(1, 1, 1, head.length).setValues([head]).setBackground('#d93025').setFontColor('#ffffff').setFontWeight('bold');
   t.setFrozenRows(1);
@@ -306,35 +306,44 @@ function bucketNotes_(sh, notes) {
   return { set: done };
 }
 function passMark_(sh, on, off) {
-  var lastR = sh.getLastRow(), lastC = Math.min(sh.getLastColumn(), 200), top = sh.getRange(1, 1, Math.min(lastR, 30), lastC).getDisplayValues(), hr = -1;
-  for (var r = 0; r < top.length && hr < 0; r++) if (top[r].some(function (v) { return /^cert number/i.test(String(v).trim()); })) hr = r;
-  if (hr < 0) return { error: 'No "Cert Number" header on ' + sh.getName() };
+  var want = {}; on.forEach(function (x) { want[String(x).replace(/\D/g, '')] = true; }); off.forEach(function (x) { var k = String(x).replace(/\D/g, ''); if (!(k in want)) want[k] = false; });
+  var out = { ticked: 0, unticked: 0, tabs: [], notFound: [] }, left = Object.keys(want);
+  // the PO's cert tab first, then any other tab with a "Cert Number" header
+  var tabs = [sh].concat(sh.getParent().getSheets().filter(function (t) { return t.getSheetId() !== sh.getSheetId(); }));
+  for (var i = 0; i < tabs.length && left.length; i++) { var r = passTab_(tabs[i], want, left); if (r.hit) { out.ticked += r.ticked; out.unticked += r.unticked; out.tabs.push(tabs[i].getName()); } left = r.left; }
+  out.notFound = left.filter(function (k) { return want[k]; });
+  return out;
+}
+function passTab_(sh, want, left) {
+  var res = { hit: false, ticked: 0, unticked: 0, left: left };
+  var lastR = sh.getLastRow(), lastC = Math.min(sh.getLastColumn(), 260); if (lastR < 2 || lastC < 2) return res;
+  var top = sh.getRange(1, 1, Math.min(lastR, 40), lastC).getDisplayValues(), hr = -1;
+  for (var r = 0; r < top.length && hr < 0; r++) if (top[r].some(function (v) { return /^cert\s*(number|#)/i.test(String(v).trim()); })) hr = r;
+  if (hr < 0) return res;
   var H = top[hr], blocks = [];
-  H.forEach(function (h, i) { if (!/^cert number/i.test(String(h).trim())) return; var pass = -1, desc = -1;
-    for (var k = i - 1; k >= Math.max(0, i - 4); k--) if (/^pass(ed)?$/i.test(String(H[k]).trim())) { pass = k; break; }
+  H.forEach(function (h, i) { if (!/^cert\s*(number|#)/i.test(String(h).trim())) return; var pass = -1, desc = -1;
+    for (var k = i - 1; k >= Math.max(0, i - 5); k--) if (/^pass/i.test(String(H[k]).trim())) { pass = k; break; }
     for (var j = i + 1; j < Math.min(H.length, i + 4); j++) if (/^desc/i.test(String(H[j]).trim())) { desc = j; break; }
     blocks.push({ ci: i, pass: pass, desc: desc }); });
-  var n = lastR - hr - 1; if (n <= 0) return { ticked: 0, unticked: 0 };
-  // does the sheet already red-out rows by itself (conditional formatting on the Pass/description columns)?
-  var cf = sh.getConditionalFormatRules().some(function (rule) { return rule.getRanges().some(function (rg) { return blocks.some(function (bk) { return bk.desc >= 0 && rg.getColumn() <= bk.desc + 1 && rg.getLastColumn() >= bk.desc + 1; }); }); });
-  var want = {}; on.forEach(function (x) { want[x.replace(/\D/g, '')] = true; }); off.forEach(function (x) { var k = x.replace(/\D/g, ''); if (!(k in want)) want[k] = false; });
-  var ticked = 0, unticked = 0, missing = Object.keys(want).filter(function (k) { return want[k]; });
+  var n = lastR - hr - 1; if (n <= 0) return res;
+  var set = {}; left.forEach(function (k) { set[k] = 1; });
   blocks.forEach(function (bk) {
     if (bk.pass < 0) return;
     var certs = sh.getRange(hr + 2, bk.ci + 1, n, 1).getDisplayValues();
-    certs.forEach(function (cv, k) { var key = String(cv[0]).replace(/\D/g, ''); if (!key || !(key in want)) return;
+    certs.forEach(function (cv, k) { var key = String(cv[0]).replace(/\D/g, ''); if (!key || !set[key]) return;
       var row = hr + 2 + k, pc = sh.getRange(row, bk.pass + 1), on1 = want[key];
       if (pc.getDataValidation() == null) pc.insertCheckboxes();
-      pc.setValue(on1);
-      if (!cf) { // no rule on this sheet: colour it like the team does by hand
+      if (on1) pc.check(); else pc.uncheck();
+      { // colour it like the team does by hand: Pass → Cert pink, cert number red, description red
         sh.getRange(row, bk.pass + 1, 1, bk.ci - bk.pass + 1).setBackground(on1 ? '#f4cccc' : null);
         sh.getRange(row, bk.ci + 1).setFontColor(on1 ? '#e06666' : null);
+        sh.getRange(row, bk.pass + 1).setFontColor(on1 ? '#d93025' : null);
         if (bk.desc >= 0) sh.getRange(row, bk.desc + 1).setBackground(on1 ? '#cc0000' : null);
       }
-      if (on1) { ticked++; missing = missing.filter(function (m) { return m !== key; }); } else unticked++;
+      delete set[key]; res.hit = true; if (on1) res.ticked++; else res.unticked++;
     });
   });
-  return { ticked: ticked, unticked: unticked, notFound: missing, colouredBy: cf ? 'sheet rule' : 'script' };
+  res.left = Object.keys(set); return res;
 }
 
 // One row per event (step changes, packages received) on an "ACV Log" tab, created on first use.
@@ -348,7 +357,7 @@ function log_(ss, r) {
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 // Open the /exec URL in a browser to check the deployment is live.
-function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
+function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-3", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
 
 // Run this once from the editor (pick "authorize" in the function list → Run → Allow) after updating the script,
 // so Google grants every permission the app needs (Sheets, Drive to open sheet chips, outside calls for chips).
