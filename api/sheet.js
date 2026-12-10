@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
     const poN = String(req.query.po || '').replace(/\D/g, '').slice(0, 12), fresh = req.query.fresh === '1';
     // Item Verify keeps a copy of each PO's sheet for 10 minutes (instant reloads); "Refresh" reads it again
     if (!url && poN && !fresh) {
-      const [c] = await sql`SELECT data, extract(epoch from updated_at) t FROM acv_kv WHERE key = ${'ivsheet4:' + poN}`;
+      const [c] = await sql`SELECT data, extract(epoch from updated_at) t FROM acv_kv WHERE key = ${'ivsheet5:' + poN}`;
       if (c && c.data && Date.now() / 1000 - Number(c.t) < 600) return send(res, 200, { ...c.data, cached: true, age: Math.round(Date.now() / 1000 - Number(c.t)) });
     }
     // ?po=4735 → find that PO on the Operations Order List and follow its column H link to the buying sheet
@@ -78,7 +78,7 @@ module.exports = async (req, res) => {
         if (/\$?500\+?/.test(v) && !/\$?100/.test(v)) bucket = 'hi'; else if (/\$?100.*499/.test(v)) bucket = 'mid'; else if (/\$?10\b.*99|\$10-\$99/.test(v)) bucket = 'low';
       }
       let pass = -1; for (let k = ci - 1; k >= Math.max(0, ci - 4); k--) if (/^pass(ed)?$/i.test(H[k])) { pass = k; break; }
-      return { ci, grader: ci - 1, comp: find(/^comp$/i), ac: find(/^ac comp$/i), ev: find(/^cl ev/i), date: find(/last sale/i), conf: find(/confidence/i), desc: find(/^desc/i), sport: find(/^(sport|category)$/i), bucket, pass };
+      return { ci, grader: ci - 1, comp: find(/^comp$/i), ac: find(/^ac comp$/i), ev: find(/^cl ev/i), date: find(/last sale/i), conf: find(/confidence/i), desc: find(/^desc/i), sport: find(/^(sport|category)\b/i), bucket, pass };
     });
     const out = [];
     for (const rw of rows.slice(hi + 1)) for (const b of blocks) {
@@ -115,7 +115,7 @@ module.exports = async (req, res) => {
       break;
     }
     const result = { sheetId: id, gid, url, found, count: out.length, rows: out, purchaseCost, costCell: costAt, buckets };
-    if (poN && !req.query.url) await sql`INSERT INTO acv_kv (key, data, updated_at) VALUES (${'ivsheet4:' + poN}, ${JSON.stringify(result)}::jsonb, now()) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`.catch(() => {});
+    if (poN && !req.query.url) await sql`INSERT INTO acv_kv (key, data, updated_at) VALUES (${'ivsheet5:' + poN}, ${JSON.stringify(result)}::jsonb, now()) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`.catch(() => {});
     return send(res, 200, result);
   } catch (e) { return fail(res, e); }
 };

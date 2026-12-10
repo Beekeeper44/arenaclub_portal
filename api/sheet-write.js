@@ -56,16 +56,18 @@ module.exports = async (req, res) => {
       const og = b.og == null ? null : Number(b.og), diff = Number(b.diff) || 0; if (og != null && !(og >= 0)) throw err(400, 'Bad OG cost');
       const cells = String(process.env.PO_COST_CELLS || 'CB21,CC21,CB22,CC22').split(',').map(x => x.trim().toUpperCase());
       const certs = a => (Array.isArray(a) ? a : []).map(x => String(x).replace(/\D/g, '')).filter(x => x.length >= 6).slice(0, 3000);
-      const j = await callScript(target, JSON.stringify({ secret, sheetId, gid, action: 'pocost', og: og == null ? null : Math.round(og * 100) / 100, diff: Math.round(diff * 100) / 100, cells, passOn: certs(b.passOn), passOff: certs(b.passOff), buckets: b.buckets && typeof b.buckets === 'object' ? Object.fromEntries(Object.entries(b.buckets).slice(0, 3000).filter(([k, v]) => ['hi', 'mid', 'low'].includes(v)).map(([k, v]) => [String(k).replace(/\D/g, ''), v])) : null, damages: Array.isArray(b.damages) ? b.damages.slice(0, 3000).map(r => ({ cert: String(r.cert || '').replace(/\D/g, ''), desc: String(r.desc || '').slice(0, 300), comp: r.comp == null || r.comp === '' ? '' : Number(r.comp) || 0, sport: String(r.sport || '').slice(0, 60), reason: String(r.reason || '').slice(0, 80), bucket: String(r.bucket || '').slice(0, 20), date: Number(r.date) || '', by: String(r.by || '').slice(0, 120) })) : null, notes: b.notes && typeof b.notes === 'object' ? Object.fromEntries(['hi', 'mid', 'low'].filter(k => b.notes[k] != null).map(k => [k, String(b.notes[k]).slice(0, 300)])) : null }));
-      if (j.error && /unknown action/i.test(j.error)) throw err(502, 'Update the Apps Script (Code.gs) so it can write OG COST / PRICE DIFF');
-      if (j.error) throw err(400, 'Sheet: ' + j.error);
-      // Operations Order List: "Sheet Cost" (F) for this PO = cost after rejects
       const po = String(b.po || '').replace(/\D/g, '').slice(0, 12);
+      // Operations Order List "Sheet Cost" (F) runs at the same time as the PO sheet write
+      let opsP = null;
       if (po && og != null) {
         const ops = String(process.env.OPS_SHEET_URL || 'https://docs.google.com/spreadsheets/d/1bg9BZufjr5cXDlKLuRkzOD0KgZbwqzWE0U8Sfwz502U/edit?gid=403292730');
         const oid = (ops.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/) || [])[1], ogid = (ops.match(/[#?&]gid=(\d+)/) || [])[1] || '';
-        try { j.ops = await callScript(target, JSON.stringify({ secret, sheetId: oid, gid: ogid, action: 'opssheetcost', po, cost: Math.round((og - diff) * 100) / 100, og })); } catch (e) { j.ops = { error: e.message }; }
+        opsP = callScript(target, JSON.stringify({ secret, sheetId: oid, gid: ogid, action: 'opssheetcost', po, cost: Math.round((og - diff) * 100) / 100, og })).catch(e => ({ error: e.message }));
       }
+      const j = await callScript(target, JSON.stringify({ secret, sheetId, gid, action: 'pocost', og: og == null ? null : Math.round(og * 100) / 100, diff: Math.round(diff * 100) / 100, cells, passOn: certs(b.passOn), passOff: certs(b.passOff), buckets: b.buckets && typeof b.buckets === 'object' ? Object.fromEntries(Object.entries(b.buckets).slice(0, 3000).filter(([k, v]) => ['hi', 'mid', 'low'].includes(v)).map(([k, v]) => [String(k).replace(/\D/g, ''), v])) : null, damages: Array.isArray(b.damages) ? b.damages.slice(0, 3000).map(r => ({ cert: String(r.cert || '').replace(/\D/g, ''), desc: String(r.desc || '').slice(0, 300), comp: r.comp == null || r.comp === '' ? '' : Number(r.comp) || 0, sport: String(r.sport || '').slice(0, 60), reason: String(r.reason || '').slice(0, 80), bucket: String(r.bucket || '').slice(0, 20), date: Number(r.date) || '', by: String(r.by || '').slice(0, 120) })) : null, notes: b.notes && typeof b.notes === 'object' ? Object.fromEntries(['hi', 'mid', 'low'].filter(k => b.notes[k] != null).map(k => [k, String(b.notes[k]).slice(0, 300)])) : null }));
+      if (j.error && /unknown action/i.test(j.error)) throw err(502, 'Update the Apps Script (Code.gs) so it can write OG COST / PRICE DIFF');
+      if (j.error) throw err(400, 'Sheet: ' + j.error);
+      if (opsP) j.ops = await opsP;
       return send(res, 200, j);
     }
     if (b.action === 'log') { // one row on the sheet's "ACV Log" tab

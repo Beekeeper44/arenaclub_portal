@@ -42,7 +42,7 @@ function doPost(e) {
       f.values = values_(tsh); f.tab = tsh.getName(); return out_(f);
     }
     if (body.action === 'log') return out_(log_(ss, body.row || {}));
-    if (body.action === 'opssheetcost') { var lk6 = LockService.getScriptLock(); lk6.waitLock(20000); try { return out_(opssheetcost_(sh, body)); } finally { lk6.releaseLock(); } }
+    if (body.action === 'opssheetcost') return out_(opssheetcost_(sh, body)); // one row, no script lock, so it runs alongside the PO sheet write
     if (body.action === 'pocost') { var lk5 = LockService.getScriptLock(); lk5.waitLock(20000); try { return out_(pocost_(certTab_(ss, body.gid) || sh, body, ss)); } finally { lk5.releaseLock(); } }
     if (body.action === 'opslink') { var lk2 = LockService.getScriptLock(); lk2.waitLock(20000); try { return out_(opslink_(sh, body)); } finally { lk2.releaseLock(); } }
     if (body.action === 'opsaccept') { var lk4 = LockService.getScriptLock(); lk4.waitLock(20000); try { return out_(opsaccept_(sh, body)); } finally { lk4.releaseLock(); } }
@@ -280,12 +280,15 @@ function damagesTab_(ss, rows) {
   var mine = function (sh) { if (!sh) return false; if (sh.getLastRow() === 0) return true; var h = sh.getRange(1, 1, 1, head.length).getDisplayValues()[0]; return h.join('|') === head.join('|') || h.slice(0, old.length).join('|') === old.join('|'); };
   var t = ss.getSheetByName('Issues'), name = 'Issues';
   if (t && !mine(t)) { name = 'Issues (App)'; t = ss.getSheetByName(name); if (t && !mine(t)) return { error: 'Tab "' + name + '" has other columns, not touched' }; }
-  if (!t) t = ss.insertSheet(name);
+  var fresh = !t; if (!t) t = ss.insertSheet(name);
+  var hadHead = !fresh && t.getRange(1, 1, 1, head.length).getDisplayValues()[0].join('|') === head.join('|');
   t.getRange(1, 1, 1, head.length).setValues([head]).setBackground('#d93025').setFontColor('#ffffff').setFontWeight('bold');
   t.setFrozenRows(1);
-  [110, 100, 438, 100, 100, 274, 160, 140].forEach(function (w, i) { t.setColumnWidth(i + 1, w); });
-  t.getRange(1, 1, Math.max(t.getMaxRows(), 2), head.length).setHorizontalAlignment('center').setVerticalAlignment('middle');
-  t.setRowHeight(1, 28);
+  if (!hadHead) { // first time only: widths, centring, row heights
+    [110, 100, 438, 100, 100, 274, 160, 140].forEach(function (w, i) { t.setColumnWidth(i + 1, w); });
+    t.getRange(1, 1, Math.max(t.getMaxRows(), 2), head.length).setHorizontalAlignment('center').setVerticalAlignment('middle');
+    t.setRowHeight(1, 28); t.setRowHeights(2, Math.min(Math.max(t.getMaxRows() - 1, 1), 1000), 24);
+  }
   var last = t.getLastRow(); if (last > 1) t.getRange(2, 1, last - 1, head.length).clearContent();
   var data = rows.map(function (r) { return [String(r.cert || ''), r.bucket || '', r.desc || '', r.comp == null || r.comp === '' ? '' : Number(r.comp), r.sport || '', r.reason || 'Needs reason', r.date ? new Date(r.date) : '', r.by || '']; });
   if (data.length) {
@@ -293,7 +296,6 @@ function damagesTab_(ss, rows) {
     t.getRange(2, 1, data.length, head.length).setValues(data);
     t.getRange(2, 4, data.length, 1).setNumberFormat('$#,##0.00');
     t.getRange(2, 7, data.length, 1).setNumberFormat('m/d/yyyy h:mm am/pm');
-    t.setRowHeights(2, data.length, 24);
   }
   return { rows: data.length, tab: name };
 }
@@ -318,8 +320,8 @@ function passMark_(sh, on, off, bks) {
   var tabs = [sh].concat(sh.getParent().getSheets().filter(function (t) { return t.getSheetId() !== sh.getSheetId(); }));
   var keys = Object.keys(want), seen = {};
   out.looked = [];
-  for (var i = 0; i < tabs.length; i++) { var r = passTab_(tabs[i], want, keys, bks); if (r.blocks.length) out.looked.push(tabs[i].getName() + ': ' + r.blocks.join(', ')); if (r.hit) { out.ticked += r.ticked; out.unticked += r.unticked; out.tabs.push(tabs[i].getName() + ' (' + (r.ticked + r.unticked) + ')'); r.found.forEach(function (k) { seen[k] = 1; }); } }
-  out.notFound = keys.filter(function (k) { return want[k] && !seen[k]; });
+  for (var i = 0; i < tabs.length; i++) { if (i > 0) { keys = keys.filter(function (k) { return !seen[k]; }); if (!keys.length) break; } var r = passTab_(tabs[i], want, keys, bks); if (r.blocks.length) out.looked.push(tabs[i].getName() + ': ' + r.blocks.join(', ')); if (r.hit) { out.ticked += r.ticked; out.unticked += r.unticked; out.tabs.push(tabs[i].getName() + ' (' + (r.ticked + r.unticked) + ')'); r.found.forEach(function (k) { seen[k] = 1; }); } }
+  out.notFound = Object.keys(want).filter(function (k) { return want[k] && !seen[k]; });
   return out;
 }
 function passTab_(sh, want, keys, bks) {
@@ -341,6 +343,7 @@ function passTab_(sh, want, keys, bks) {
     blocks.push({ hr: hr, ci: ci, pass: pass, desc: desc, bucket: bucket }); }); });
   if (!blocks.length) return res;
   var set = {}; keys.forEach(function (k) { set[k] = 1; });
+  var B = { on: { box: [], pink: [], cert: [], pass: [], desc: [] }, off: { box: [], pink: [], cert: [], pass: [], desc: [] } };
   var colL = function (c) { var s = '', n = c + 1; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
   blocks.forEach(function (bk) {
     res.blocks.push((bk.bucket ? ({ hi: '$500+', mid: '$100-$499', low: '$10-$99' })[bk.bucket] + ' ' : '') + colL(bk.ci) + (bk.hr + 1) + (bk.pass >= 0 ? '/Pass ' + colL(bk.pass) : '/no Pass'));
@@ -350,17 +353,18 @@ function passTab_(sh, want, keys, bks) {
     certs.forEach(function (cv, k) { var key = String(cv[0]).replace(/\D/g, ''); if (!key || !set[key]) return;
       if (bks && bks[key] && bk.bucket && bks[key] !== bk.bucket) return; // look for the cert in its own bucket's block
       if (fx[k][0] || pf[k][0]) return; // a row filled by formula (a view of another tab): leave it
-      var row = bk.hr + 2 + k, pc = sh.getRange(row, bk.pass + 1), on1 = want[key];
-      if (pc.getDataValidation() == null) pc.insertCheckboxes();
-      if (on1) pc.check(); else pc.uncheck();
-      // colour it like the team does by hand: Pass → Cert pink, cert number red, description red
-      sh.getRange(row, bk.pass + 1, 1, bk.ci - bk.pass + 1).setBackground(on1 ? '#f4cccc' : null);
-      sh.getRange(row, bk.ci + 1).setFontColor(on1 ? '#e06666' : null);
-      sh.getRange(row, bk.pass + 1).setFontColor(on1 ? '#d93025' : null);
-      if (bk.desc >= 0) sh.getRange(row, bk.desc + 1).setBackground(on1 ? '#cc0000' : null);
+      var row = bk.hr + 2 + k, on1 = want[key], P = colL(bk.pass) + row, C = colL(bk.ci) + row;
+      var L = on1 ? B.on : B.off; L.box.push(P); L.pink.push(colL(bk.pass) + row + ':' + C); L.cert.push(C); L.pass.push(P); if (bk.desc >= 0) L.desc.push(colL(bk.desc) + row);
       res.found.push(key); res.hit = true; if (on1) res.ticked++; else res.unticked++;
     });
   });
+  // every tick and colour in a handful of calls (not one call per cell)
+  var go = function (l, f) { if (l.length) f(sh.getRangeList(l)); };
+  go(B.on.box, function (r) { r.check(); }); go(B.off.box, function (r) { r.uncheck(); });
+  go(B.on.pink, function (r) { r.setBackground('#f4cccc'); }); go(B.off.pink, function (r) { r.setBackground(null); });
+  go(B.on.cert, function (r) { r.setFontColor('#e06666'); }); go(B.off.cert, function (r) { r.setFontColor(null); });
+  go(B.on.pass, function (r) { r.setFontColor('#d93025'); }); go(B.off.pass, function (r) { r.setFontColor(null); });
+  go(B.on.desc, function (r) { r.setBackground('#cc0000'); }); go(B.off.desc, function (r) { r.setBackground(null); });
   return res;
 }
 
@@ -390,7 +394,7 @@ function log_(ss, r) {
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 // Open the /exec URL in a browser to check the deployment is live.
-function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-7", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
+function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-8", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
 
 // Run this once from the editor (pick "authorize" in the function list → Run → Allow) after updating the script,
 // so Google grants every permission the app needs (Sheets, Drive to open sheet chips, outside calls for chips).
