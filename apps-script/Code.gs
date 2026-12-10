@@ -283,6 +283,9 @@ function damagesTab_(ss, rows) {
   if (!t) t = ss.insertSheet(name);
   t.getRange(1, 1, 1, head.length).setValues([head]).setBackground('#d93025').setFontColor('#ffffff').setFontWeight('bold');
   t.setFrozenRows(1);
+  [110, 438, 100, 100, 274, 160, 140].forEach(function (w, i) { t.setColumnWidth(i + 1, w); });
+  t.getRange(1, 1, Math.max(t.getMaxRows(), 2), head.length).setHorizontalAlignment('center').setVerticalAlignment('middle');
+  t.setRowHeight(1, 28);
   var last = t.getLastRow(); if (last > 1) t.getRange(2, 1, last - 1, head.length).clearContent();
   var data = rows.map(function (r) { return [String(r.cert || ''), r.desc || '', r.comp == null || r.comp === '' ? '' : Number(r.comp), r.sport || '', r.reason || 'Needs reason', r.date ? new Date(r.date) : '', r.by || '']; });
   if (data.length) {
@@ -290,6 +293,7 @@ function damagesTab_(ss, rows) {
     t.getRange(2, 1, data.length, head.length).setValues(data);
     t.getRange(2, 3, data.length, 1).setNumberFormat('$#,##0.00');
     t.getRange(2, 6, data.length, 1).setNumberFormat('m/d/yyyy h:mm am/pm');
+    t.setRowHeights(2, data.length, 24);
   }
   return { rows: data.length, tab: name };
 }
@@ -312,12 +316,13 @@ function passMark_(sh, on, off) {
   var out = { ticked: 0, unticked: 0, tabs: [], notFound: [] }, left = Object.keys(want);
   // the PO's cert tab first, then any other tab with a "Cert Number" header
   var tabs = [sh].concat(sh.getParent().getSheets().filter(function (t) { return t.getSheetId() !== sh.getSheetId(); }));
-  for (var i = 0; i < tabs.length && left.length; i++) { var r = passTab_(tabs[i], want, left); if (r.hit) { out.ticked += r.ticked; out.unticked += r.unticked; out.tabs.push(tabs[i].getName()); } left = r.left; }
-  out.notFound = left.filter(function (k) { return want[k]; });
+  var keys = Object.keys(want), seen = {};
+  for (var i = 0; i < tabs.length; i++) { var r = passTab_(tabs[i], want, keys); if (r.hit) { out.ticked += r.ticked; out.unticked += r.unticked; out.tabs.push(tabs[i].getName() + ' (' + (r.ticked + r.unticked) + ')'); r.found.forEach(function (k) { seen[k] = 1; }); } }
+  out.notFound = keys.filter(function (k) { return want[k] && !seen[k]; });
   return out;
 }
 function passTab_(sh, want, left) {
-  var res = { hit: false, ticked: 0, unticked: 0, left: left };
+  var res = { hit: false, ticked: 0, unticked: 0, left: left, found: [] };
   var lastR = sh.getLastRow(), lastC = Math.min(sh.getLastColumn(), 260); if (lastR < 2 || lastC < 2) return res;
   var top = sh.getRange(1, 1, Math.min(lastR, 40), lastC).getDisplayValues(), hr = -1;
   for (var r = 0; r < top.length && hr < 0; r++) if (top[r].some(function (v) { return /^cert\s*(number|#)/i.test(String(v).trim()); })) hr = r;
@@ -331,8 +336,9 @@ function passTab_(sh, want, left) {
   var set = {}; left.forEach(function (k) { set[k] = 1; });
   blocks.forEach(function (bk) {
     if (bk.pass < 0) return;
-    var certs = sh.getRange(hr + 2, bk.ci + 1, n, 1).getDisplayValues();
+    var rg = sh.getRange(hr + 2, bk.ci + 1, n, 1), certs = rg.getDisplayValues(), fx = rg.getFormulas(), pf = sh.getRange(hr + 2, bk.pass + 1, n, 1).getFormulas();
     certs.forEach(function (cv, k) { var key = String(cv[0]).replace(/\D/g, ''); if (!key || !set[key]) return;
+      if (fx[k][0] || pf[k][0]) return; // a row filled by formula (a view of another tab): leave it
       var row = hr + 2 + k, pc = sh.getRange(row, bk.pass + 1), on1 = want[key];
       if (pc.getDataValidation() == null) pc.insertCheckboxes();
       if (on1) pc.check(); else pc.uncheck();
@@ -342,7 +348,7 @@ function passTab_(sh, want, left) {
         sh.getRange(row, bk.pass + 1).setFontColor(on1 ? '#d93025' : null);
         if (bk.desc >= 0) sh.getRange(row, bk.desc + 1).setBackground(on1 ? '#cc0000' : null);
       }
-      delete set[key]; res.hit = true; if (on1) res.ticked++; else res.unticked++;
+      res.found.push(key); res.hit = true; if (on1) res.ticked++; else res.unticked++;
     });
   });
   res.left = Object.keys(set); return res;
@@ -374,7 +380,7 @@ function log_(ss, r) {
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 // Open the /exec URL in a browser to check the deployment is live.
-function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-4", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
+function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-5", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
 
 // Run this once from the editor (pick "authorize" in the function list → Run → Allow) after updating the script,
 // so Google grants every permission the app needs (Sheets, Drive to open sheet chips, outside calls for chips).

@@ -1686,7 +1686,8 @@ async function rjWrite(){ const p=rjPlan(), all=[...new Set((IV.rejects||[]).fil
   const nf=(j.pass&&j.pass.notFound)||[], tk=j.pass?j.pass.ticked:0;
   if(j.ops&&j.ops.error) toast('Order List Sheet Cost not written · '+j.ops.error,9000,'err');
   if(nf.length) toast(`Not found on the sheet, not ticked: ${nf.slice(0,6).join(', ')}${nf.length>6?' …':''}`,10000,'err');
-  toast(`Written to PO ${IV.po}’s sheet · ${tk} Pass box${tk===1?'':'es'} ticked${j.pass&&j.pass.unticked?` · ${j.pass.unticked} unticked`:''}${j.damages&&j.damages.tab?` · ${j.damages.tab} tab`:''}${j.og!=null?' · OG cost & price diff':''}${j.ops&&j.ops.ok?` · Order List Sheet Cost ${money(j.ops.sheetCost)}`:''}`,7000);
+  if(all.length&&!tk) toast(`No Pass box ticked on PO ${IV.po}’s sheet — the certs were not found in a Cert Number column`,10000,'err');
+  toast(`Written to PO ${IV.po}’s sheet · ${tk} Pass box${tk===1?'':'es'} ticked${j.pass&&j.pass.tabs&&j.pass.tabs.length?' on '+j.pass.tabs.join(', '):''}${j.pass&&j.pass.unticked?` · ${j.pass.unticked} unticked`:''}${j.damages&&j.damages.tab?` · ${j.damages.tab} tab`:''}${j.og!=null?' · OG cost & price diff':''}${j.ops&&j.ops.ok?` · Order List Sheet Cost ${money(j.ops.sheetCost)}`:''}`,7000);
   return j; }
 // Last step of Items Check (with or without rejects): write any pending rejects, then Complete Processing → Payment Due (app + admin + Order List Date Proc)
 const ivPO=()=>IV.po&&POS.find(x=>opsNo(x)===IV.po);
