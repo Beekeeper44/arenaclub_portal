@@ -1105,7 +1105,7 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .ic-tabs button{font:inherit;font-size:13px;font-weight:800;padding:9px 18px;border-radius:10px;border:0;background:none;color:var(--dim);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .ic-tabs button b{font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;background:var(--bad-soft);color:var(--bad)}
 .ic-tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}.ic-tabs button[data-ict="reject"][aria-pressed="true"]{background:#F87171;color:#2a0606}.ic-tabs button[aria-pressed="true"] b{background:rgba(0,0,0,.18);color:inherit}
-.iv-tiles.rej{grid-template-columns:repeat(3,1fr)}
+.iv-tiles.rej{grid-template-columns:repeat(4,1fr)}
 .iv-row.rj,.iv-head.rj{grid-template-columns:170px 120px minmax(0,1fr) 76px 120px 34px}
 .rj-acts{display:flex;gap:8px}
 .rj-reasons{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px}.rj-reasons>span{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
@@ -1146,6 +1146,8 @@ body.route-verify .wrap{max-width:none}
 .iv-res{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;min-height:420px;display:flex;flex-direction:column}
 .iv-res-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--dim)}.iv-res-h .search{width:260px}
 .iv-row>.cs{background:color-mix(in srgb,var(--accent) 26%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 60%,transparent);border-radius:6px;color:var(--text)}
+.iv-row>b.mono{justify-self:stretch!important;text-align:center;padding:5px 4px;border-radius:6px}
+.rj-reasons.off .rj-list>button{opacity:.55}.iv-row.need{background:color-mix(in srgb,#FFB020 5%,transparent)}
 .iv-rows .iv-row>b.mono,.iv-rows .iv-row>.iv-d,.iv-rows .iv-row>.iv-v,.iv-rows .iv-row>.iv-g,.iv-rows .iv-row>.iv-sp{cursor:cell;user-select:none;-webkit-user-select:none}
 .iv-rows{overflow:auto;max-height:calc(100vh - 360px);min-height:300px}
 .iv-row,.iv-head{display:grid;grid-template-columns:118px 118px minmax(0,1fr) 150px 64px 92px;gap:12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px}
@@ -1718,61 +1720,63 @@ const rjReason=()=>IV.rejReason||REJ_REASONS[0];
 const rjDamaged=()=>rjReason()==='Damaged slab';
 const rjReady=()=>!rjDamaged()||(IV.rejSide&&IV.rejDmg);
 const rjLabel=x=>x.reason==='Damaged slab'&&x.dmg?`${x.dmg} · ${x.side==='Both'?'Front + Back':x.side}`:x.reason;
-function ivReject(raw){ const cert=String(raw||'').replace(/\D/g,''); if(cert.length<6){ toast('That doesn’t look like a cert number'); return; }
+// Reject flow: scan → certs land on the right (highlighted) → pick a reason → it applies to the highlighted certs.
+const rjSel=()=>IV.rjSel instanceof Set?IV.rjSel:(IV.rjSel=new Set());
+const rjNeeds=()=>(IV.rejects||[]).filter(x=>!x.reason);
+function ivReject(raw){ const cert=String(raw||'').replace(/\D/g,''); if(cert.length<6){ if(!IV.rjBatch) toast('That doesn’t look like a cert number'); return; }
   if(!IV.po){ toast('Load a PO first'); return; }
-  if(!rjReady()){ toast('Pick Front / Back / Both and the damage type first'); return; }
-  IV.rejects=IV.rejects||[]; if(IV.rejects.some(x=>x.cert===cert)){ if(!IV.rjBatch) toast(`${cert} is already rejected`); return 'dupe'; }
-  const r=IV.map[cert]; const reason=IV.rejReason||(r?REJ_REASONS[0]:'Not on sheet'); const dmg=reason==='Damaged slab'?{side:IV.rejSide,dmg:IV.rejDmg}:{};
-  IV.rejects.push({cert,reason,...dmg,at:Date.now(),by:me?me.name:'',desc:r?r.desc||'':'',val:r?ivVal(r):null,onSheet:!!r});
+  IV.rejects=IV.rejects||[]; if(IV.rejects.some(x=>x.cert===cert)){ if(!IV.rjBatch) toast(`${cert} is already in the list`); rjSel().add(cert); return 'dupe'; }
+  const r=IV.map[cert]; IV.rejects.push({cert,reason:r?null:'Not on sheet',at:Date.now(),by:me?me.name:'',desc:r?r.desc||'':'',val:r?ivVal(r):null,onSheet:!!r});
+  if(!IV.rjFresh){ IV.rjFresh=1; rjSel().clear(); } rjSel().add(cert);
   try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){} ivSave(); if(!IV.rjBatch) rjRefresh(); return 'ok'; }
-const rjBulkList=()=>String(IV.rjBulk||'').split(/[\s,;]+/).map(x=>x.replace(/\D/g,'')).filter(x=>x.length>=6);
-function rjRunBulk(){ const t=rjBulkList(); if(!t.length){ toast('Scan or paste some cert numbers first'); return; } if(!IV.po){ toast('Load a PO first'); return; } if(!rjReady()){ toast(`Pick ${IV.rejSide?'the damage type':'Front / Back / Both and the damage'} — your ${t.length} cert${t.length===1?'':'s'} stay in the box`); const sb=document.querySelector('.rj-sub'); if(sb){ sb.classList.remove('rj-nudge'); void sb.offsetWidth; sb.classList.add('rj-nudge'); } return; }
-  const c={ok:0,dupe:0}; IV.rjBatch=1; try{ t.forEach(x=>{ const r=ivReject(x); if(r) c[r]++; }); }finally{ IV.rjBatch=0; }
-  IV.rjBulk=''; rjRefresh(); toast(`${c.ok} rejected · ${rjDamaged()?IV.rejDmg+' · '+(IV.rejSide==='Both'?'Front + Back':IV.rejSide):rjReason()}${c.dupe?` · ${c.dupe} already rejected`:''}`,7000); const b=$('#rjBulk'); if(b) b.focus(); }
+function rjAddMany(list){ if(!list.length) return; const c={ok:0,dupe:0}; IV.rjBatch=1; try{ list.forEach(x=>{ const r=ivReject(x); if(r) c[r]++; }); }finally{ IV.rjBatch=0; } rjRefresh(); if(list.length>1) toast(`${c.ok} added${c.dupe?` · ${c.dupe} already in the list`:''} · pick a reason`,4000); }
+function rjApply(){ const sel=rjSel(), R=IV.rejReason; if(!R) return; if(!sel.size){ toast('Highlight certs on the right first — drag down the Cert column'); return; }
+  if(R==='Damaged slab'&&!(IV.rejSide&&IV.rejDmg)){ rjRedrawRail(); return; }
+  const lab=R==='Damaged slab'?`${IV.rejDmg} · ${IV.rejSide==='Both'?'Front + Back':IV.rejSide}`:R; let n=0;
+  (IV.rejects||[]).forEach(x=>{ if(sel.has(x.cert)){ x.reason=R; if(R==='Damaged slab'){ x.side=IV.rejSide; x.dmg=IV.rejDmg; } else { delete x.side; delete x.dmg; } n++; } });
+  IV.rejReason=IV.rejSide=IV.rejDmg=null; IV.rjFresh=0; sel.clear(); const left=rjNeeds(); left.forEach(x=>sel.add(x.cert));
+  ivSave(); rjRefresh(); toast(`${n} cert${n===1?'':'s'} → ${lab}${left.length?` · ${left.length} still need a reason`:''}`); }
 function ivRejectView(){
-  const R=(IV.rejects||[]).slice().reverse(), n=IV.rows.length, val=R.reduce((a,x)=>a+(+x.val||0),0), off=R.filter(x=>!x.onSheet).length;
-  const tiles=`<div class="iv-tiles rej">${[['Rejected',R.length,'#F87171'],['Value rejected',money(val),'#FFB020'],['Not on sheet',off,'#A78BFA']].map(([l,v,c])=>`<div class="iv-tile" style="--tc:${c}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
-  const list=`<section class="iv-res"><div class="iv-res-h"><span>${R.length} reject${R.length===1?'':'s'}${IV.po?` on PO ${esc(IV.po)}`:''}</span>${R.length?`<span class="rj-acts"><button class="btn sm ghost" id="rjCopy">${svg('dl',2)}Copy list</button><button class="btn sm iv-b clr" id="rjClr">${svg('x',2.4)}${IV.rjArm>Date.now()?'Tap again':'Clear rejects'}</button></span>`:''}</div>
+  const R=(IV.rejects||[]).slice().reverse(), val=R.reduce((a,x)=>a+(+x.val||0),0), off=R.filter(x=>!x.onSheet).length, need=R.filter(x=>!x.reason).length, sel=rjSel();
+  const tiles=`<div class="iv-tiles rej">${[['In the list',R.length,'#F87171'],['Needs a reason',need,'#FFB020'],['Value',money(val),'#FFB020'],['Not on sheet',off,'#A78BFA']].map(([l,v,c])=>`<div class="iv-tile" style="--tc:${c}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+  const list=`<section class="iv-res"><div class="iv-res-h"><span>${R.length} cert${R.length===1?'':'s'}${IV.po?` on PO ${esc(IV.po)}`:''}${sel.size?` · <b style="color:var(--accent)">${sel.size} highlighted</b>`:''}</span>${R.length?`<span class="rj-acts">${need?`<button class="btn sm ghost" id="rjSelNeed">Highlight ${need} without reason</button>`:''}<button class="btn sm ghost" id="rjCopy">${svg('dl',2)}Copy list</button><button class="btn sm iv-b clr" id="rjClr">${svg('x',2.4)}${IV.rjArm>Date.now()?'Tap again':'Clear list'}</button></span>`:''}</div>
     <div class="iv-head rj"><span>Reason</span><span>Cert</span><span>Description</span><span class="r">Comp</span><span class="r">By</span><span></span></div>
-    <div class="iv-rows">${R.length?R.map(x=>`<div class="iv-row rj" style="--tc:#F87171"><span class="iv-pill">${esc(rjLabel(x))}</span><b class="mono">${esc(x.cert)}</b><span class="iv-d">${esc(x.desc||(x.onSheet?'':'Not on this PO’s sheet'))}</span><span class="iv-v">${x.val!=null?money(x.val):'—'}</span><span class="iv-at">${esc((x.by||'').split(' ')[0])} · ${esc(TF_HM.format(new Date(x.at)))}</span><button class="cl-del" data-rjdel="${esc(x.cert)}" aria-label="Undo reject ${esc(x.cert)}" title="Undo">${TRASH_SVG}</button></div>`).join(''):`<div class="iv-empty">${IV.po?'Scan a cert to reject it':'Load a PO, then scan the certs you’re rejecting'}</div>`}</div></section>`;
+    <div class="iv-rows">${R.length?R.map(x=>`<div class="iv-row rj${x.reason?'':' need'}" style="--tc:${x.reason?'#F87171':'#FFB020'}"><span class="iv-pill">${x.reason?esc(rjLabel(x)):'Needs reason'}</span><b class="mono${sel.has(x.cert)?' cs':''}">${esc(x.cert)}</b><span class="iv-d">${esc(x.desc||(x.onSheet?'':'Not on this PO’s sheet'))}</span><span class="iv-v">${x.val!=null?money(x.val):'—'}</span><span class="iv-at">${esc((x.by||'').split(' ')[0])} · ${esc(TF_HM.format(new Date(x.at)))}</span><button class="cl-del" data-rjdel="${esc(x.cert)}" aria-label="Remove ${esc(x.cert)}" title="Remove">${TRASH_SVG}</button></div>`).join(''):`<div class="iv-empty">${IV.po?'Scan certs on the left — they show up here':'Load a PO, then scan the certs you’re rejecting'}</div>`}</div></section>`;
   return `<div id="rjWrap">${tiles}<div class="rj-main">${rjRail()}${list}</div></div>`; }
 function rjRail(){
-  const cur=rjReason(), ready=rjReady();
-  const sub=rjDamaged()?`<div class="rj-sub"><em class="${IV.rejSide?'done':''}"><i>1</i>Side</em><div class="rj-seg">${REJ_SIDES.map(v=>`<button data-rjside="${v}" aria-pressed="${IV.rejSide===v}">${v}</button>`).join('')}</div>
-      <em class="${IV.rejDmg?'done':''}"><i>2</i>Damage</em><div class="rj-seg">${REJ_DMG.map(v=>`<button data-rjdmg="${v}" aria-pressed="${IV.rejDmg===v}"${IV.rejSide?'':' disabled style="opacity:.45;cursor:not-allowed"'}>${v}</button>`).join('')}</div>${ready?'':`<p class="rj-need">${IV.rejSide?'Pick the damage type':'Pick the side first'}</p>`}</div>`:'';
-  const on=!!IV.po, bk=IV.rjMode==='bulk', bn=rjBulkList().length, ph=!IV.po?'Load a PO first':!ready?(IV.rejSide?'Scan now · then pick damage ↓':'Scan now · then pick side + damage ↓'):null;
-  const box=bk?`<textarea class="inp iv-bulk rj-in rj-bulk" id="rjBulk" placeholder="${ph||'Scan certs one after another, or paste a list. Then press Reject all.'}"${on?'':' disabled'}>${esc(IV.rjBulk||'')}</textarea><div class="iv-bulkbar"><span id="rjBulkN">${bn} cert${bn===1?'':'s'} ready</span><button class="btn rj-go" id="rjBulkGo"${on?'':' disabled'}>${ready?'Reject all':IV.rejSide?'Pick damage':'Pick side'}</button></div><p class="hint iv-bulkhint">Scanner Enter adds a new line · ${navigator.platform&&/Mac/.test(navigator.platform)?'⌘':'Ctrl'}+Enter also runs</p>`
-    :`<form id="rjForm"><input class="inp iv-in rj-in" id="rjIn" placeholder="${ph||'Scan or type cert…'}" value="${esc(IV.rjPend||'')}" inputmode="numeric" autocomplete="off"${on?'':' disabled'}></form>`;
+  const cur=IV.rejReason, n=rjSel().size, on=!!IV.po, bk=IV.rjMode==='bulk';
+  const sub=cur==='Damaged slab'?`<div class="rj-sub"><em class="${IV.rejSide?'done':''}"><i>1</i>Side</em><div class="rj-seg">${REJ_SIDES.map(v=>`<button data-rjside="${v}" aria-pressed="${IV.rejSide===v}">${v}</button>`).join('')}</div>
+      <em class="${IV.rejDmg?'done':''}"><i>2</i>Damage</em><div class="rj-seg">${REJ_DMG.map(v=>`<button data-rjdmg="${v}" aria-pressed="${IV.rejDmg===v}"${IV.rejSide?'':' disabled style="opacity:.45;cursor:not-allowed"'}>${v}</button>`).join('')}</div><p class="rj-need">${IV.rejSide?'Pick the damage to apply':'Pick the side first'}</p></div>`:'';
+  const box=bk?`<textarea class="inp iv-bulk rj-in rj-bulk" id="rjBulk" placeholder="${on?'Scan certs one after another or paste a list — each one shows up on the right':'Load a PO first'}"${on?'':' disabled'}></textarea><p class="hint iv-bulkhint">Each scan goes straight into the list</p>`
+    :`<form id="rjForm"><input class="inp iv-in rj-in" id="rjIn" placeholder="${on?'Scan or type cert…':'Load a PO first'}" inputmode="numeric" autocomplete="off"${on?'':' disabled'}></form>`;
   return `<aside class="rj-rail"><div class="seg iv-seg"><button data-rjm="single" aria-pressed="${!bk}">Single Scan</button><button data-rjm="bulk" aria-pressed="${bk}">Bulk Entry</button></div>${box}
-    <div class="rj-reasons"><span>Reason</span><div class="rj-list">${REJ_REASONS.map(r=>`<button data-rjr="${esc(r)}" aria-pressed="${cur===r}">${esc(r)}${r==='Damaged slab'&&cur===r&&ready?`<small style="font-size:11px;opacity:.85">${esc(IV.rejDmg)} · ${esc(IV.rejSide)}</small>`:''}</button>${r==='Damaged slab'&&cur===r?sub:''}`).join('')}</div></div>
-    <p class="hint" style="margin:0;font-size:12px">Your picks stay selected for the next scans. Certs not on the sheet are logged as “Not on sheet”.</p></aside>`; }
-function bindReject(){
-  bindRail(); bindRejList(); }
-function rjRedrawRail(){ const r=document.querySelector('.rj-rail'); if(!r){ refreshIV(); return; } r.outerHTML=rjRail(); bindRail(); const i=$('#rjIn')||$('#rjBulk'); if(i&&!i.disabled){ i.focus({preventScroll:true}); if(i.id==='rjBulk') i.selectionStart=i.selectionEnd=i.value.length; } }
-function rjRefresh(){ const w=$('#rjWrap'); if(route!=='verify'||IV.tab!=='reject'||!w){ refreshIV(); return; } const keep=document.activeElement&&document.activeElement.id;
-  const t=document.createElement('div'); t.innerHTML=ivRejectView(); w.replaceWith(t.firstElementChild); const n=(IV.rejects||[]).length, bd=document.querySelector('[data-ict="reject"]'); if(bd) bd.innerHTML='Reject'+(n?` <b>${n}</b>`:''); bindReject(); const el=keep&&$('#'+keep); if(el) el.focus({preventScroll:true}); }
+    <div class="rj-reasons${n?'':' off'}"><span>${n?`Reason for <b style="color:var(--accent)">${n} highlighted</b>`:'Reason · highlight certs first'}</span><div class="rj-list">${REJ_REASONS.map(r=>`<button data-rjr="${esc(r)}" aria-pressed="${cur===r}">${esc(r)}</button>${r==='Damaged slab'&&cur===r?sub:''}`).join('')}</div></div>
+    <p class="hint" style="margin:0;font-size:12px">New scans are highlighted. Drag down the Cert column (or Shift-click) to highlight others, then click a reason.</p></aside>`; }
+function bindReject(){ bindRail(); bindRejList(); }
+function rjRedrawRail(nf){ const r=document.querySelector('.rj-rail'); if(!r){ refreshIV(); return; } const keep=document.activeElement&&document.activeElement.id; r.outerHTML=rjRail(); bindRail(); if(nf) return; const i=(keep&&$('#'+keep))||$('#rjIn')||$('#rjBulk'); if(i&&!i.disabled&&/rjIn|rjBulk/.test(i.id)) i.focus({preventScroll:true}); }
+function rjRefresh(){ const w=$('#rjWrap'); if(route!=='verify'||IV.tab!=='reject'||!w){ refreshIV(); return; } const keep=document.activeElement&&document.activeElement.id; const sc=w.querySelector('.iv-rows'), st=sc?sc.scrollTop:0;
+  const t=document.createElement('div'); t.innerHTML=ivRejectView(); w.replaceWith(t.firstElementChild); const n=(IV.rejects||[]).length, bd=document.querySelector('[data-ict="reject"]'); if(bd) bd.innerHTML='Reject'+(n?` <b>${n}</b>`:''); const sc2=$('#rjWrap .iv-rows'); if(sc2) sc2.scrollTop=st; bindReject(); const el=keep&&$('#'+keep); if(el) el.focus({preventScroll:true}); }
+// selection in the reject list comes from the column drag (CS) → mirror it into rjSel
+function rjSyncSel(){ if(!CS.rows||!CS.rows.closest||!CS.rows.closest('#rjWrap')) return false; const rs=[...CS.rows.querySelectorAll('.iv-row')], lo=Math.min(CS.a,CS.b), hi=Math.max(CS.a,CS.b), s=rjSel(); s.clear(); IV.rjFresh=0;
+  rs.slice(lo,hi+1).forEach(r=>{ const c=r.querySelector('b.mono'); if(c) s.add(c.textContent.trim()); });
+  CS.rows.querySelectorAll('.iv-row>b.mono').forEach(c=>c.classList.toggle('cs',s.has(c.textContent.trim()))); rjRedrawRail(true); if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)) document.activeElement.blur(); const h=document.querySelector('#rjWrap .iv-res-h>span'); if(h){ const b=h.querySelector('b'); if(b) b.textContent=s.size+' highlighted'; else if(s.size) h.insertAdjacentHTML('beforeend',` · <b style="color:var(--accent)">${s.size} highlighted</b>`); } return true; }
 function bindRail(){
-  const pick=(k,v)=>{ IV[k]=v; if(rjReady()&&IV.po){ const pend=IV.rjPend; IV.rjPend=''; if(pend){ const l=pend.split(/[\s,;]+/).filter(x=>x.replace(/\D/g,'').length>=6); IV.rjBatch=1; try{ l.forEach(x=>ivReject(x)); }finally{ IV.rjBatch=0; } rjRefresh(); toast(`${l.length} rejected · ${rjDamaged()?IV.rejDmg+' · '+(IV.rejSide==='Both'?'Front + Back':IV.rejSide):rjReason()}`); return; } if(IV.rjMode==='bulk'&&rjBulkList().length&&k!=='rjMode'){ rjRedrawRail(); return; } } rjRedrawRail(); };
-  document.querySelectorAll('[data-rjr]').forEach(b=>b.onclick=()=>pick('rejReason',b.dataset.rjr));
-  document.querySelectorAll('[data-rjside]').forEach(b=>b.onclick=()=>pick('rejSide',b.dataset.rjside));
-  document.querySelectorAll('[data-rjdmg]').forEach(b=>b.onclick=()=>pick('rejDmg',b.dataset.rjdmg));
-  document.querySelectorAll('[data-rjm]').forEach(b=>b.onclick=()=>pick('rjMode',b.dataset.rjm));
-  { const bt=$('#rjBulk'), bg=$('#rjBulkGo'); let T=null;
-    if(bt){ const nl=()=>{ if(bt.value&&!/\n$/.test(bt.value)) bt.value+='\n'; bt.selectionStart=bt.selectionEnd=bt.value.length; bt.scrollTop=bt.scrollHeight; IV.rjBulk=bt.value; };
-      bt.oninput=e=>{ IV.rjBulk=bt.value; const k=rjBulkList().length, n=$('#rjBulkN'); if(n) n.textContent=`${k} cert${k===1?'':'s'} ready`;
-        clearTimeout(T); if(e&&e.inputType!=='insertFromPaste'&&/\d{6,}$/.test(bt.value)&&bt.selectionEnd===bt.value.length) T=setTimeout(nl,350); };
-      bt.onpaste=()=>setTimeout(()=>{ nl(); bt.oninput({}); },0);
-      bt.onkeydown=e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); rjRunBulk(); } }; }
-    if(bg) bg.onclick=rjRunBulk; }
-  const f=$('#rjForm'); if(f) f.onsubmit=e=>{ e.preventDefault(); const i=$('#rjIn'); const v=i.value; if(!rjReady()){ if(v.replace(/\D/g,'').length<6) return; IV.rjPend=v; toast(`${v.trim()} held · pick ${IV.rejSide?'the damage type':'Front / Back / Both and the damage'} to reject it`,4000); const sb=document.querySelector('.rj-sub'); if(sb){ sb.classList.remove('rj-nudge'); void sb.offsetWidth; sb.classList.add('rj-nudge'); } return; } i.value=''; IV.rjPend=''; ivReject(v); const n=$('#rjIn'); if(n) n.focus(); };
-  { const i=$('#rjIn'); if(i) i.addEventListener('input',()=>{ if(!i.value) IV.rjPend=''; }); }
-  { const i=$('#rjIn'); if(i) i.onpaste=e=>{ const t=((e.clipboardData||window.clipboardData)||{getData:()=>''}).getData('text')||''; const list=t.split(/[\s,;]+/).map(x=>x.replace(/\D/g,'')).filter(x=>x.length>=6);
-    if(list.length>1){ e.preventDefault(); IV.rjBatch=1; try{ list.forEach(x=>ivReject(x)); }finally{ IV.rjBatch=0; } rjRefresh(); toast(`${list.length} certs rejected · ${rjDamaged()?IV.rejDmg+' · '+IV.rejSide:rjReason()}`); } }; } }
+  document.querySelectorAll('[data-rjr]').forEach(b=>b.onclick=()=>{ const r=b.dataset.rjr; if(!rjSel().size){ toast('Highlight certs on the right first — drag down the Cert column'); return; } if(r==='Damaged slab'){ IV.rejReason=IV.rejReason==='Damaged slab'?null:r; IV.rejSide=IV.rejDmg=null; rjRedrawRail(); return; } IV.rejReason=r; rjApply(); });
+  document.querySelectorAll('[data-rjside]').forEach(b=>b.onclick=()=>{ IV.rejSide=b.dataset.rjside; rjRedrawRail(); });
+  document.querySelectorAll('[data-rjdmg]').forEach(b=>b.onclick=()=>{ IV.rejDmg=b.dataset.rjdmg; rjApply(); });
+  document.querySelectorAll('[data-rjm]').forEach(b=>b.onclick=()=>{ IV.rjMode=b.dataset.rjm; rjRedrawRail(); });
+  const grab=t=>t.split(/[\s,;]+/).map(x=>x.replace(/\D/g,'')).filter(x=>x.length>=6);
+  const bt=$('#rjBulk'); if(bt){ let T=null; const take=all=>{ const v=bt.value, cut=all?v.length:v.lastIndexOf('\n')+1; if(cut<=0) return; const l=grab(v.slice(0,cut)); bt.value=v.slice(cut); if(l.length) rjAddMany(l); };
+    bt.oninput=e=>{ clearTimeout(T); if(/\n/.test(bt.value)) take(false); else if(/\d{6,}$/.test(bt.value)) T=setTimeout(()=>take(true),350); };
+    bt.onpaste=()=>setTimeout(()=>take(true),0); }
+  const f=$('#rjForm'); if(f) f.onsubmit=e=>{ e.preventDefault(); const i=$('#rjIn'); const v=i.value; i.value=''; const l=grab(v); if(l.length) rjAddMany(l); else if(v.trim()) toast('That doesn’t look like a cert number'); };
+  { const i=$('#rjIn'); if(i) i.onpaste=e=>{ const t=((e.clipboardData||window.clipboardData)||{getData:()=>''}).getData('text')||''; const l=grab(t); if(l.length>1){ e.preventDefault(); rjAddMany(l); } }; } }
 function bindRejList(){
-  document.querySelectorAll('[data-rjdel]').forEach(b=>b.onclick=()=>{ IV.rejects=(IV.rejects||[]).filter(x=>x.cert!==b.dataset.rjdel); ivSave(); rjRefresh(); toast('Reject undone'); });
-  const cp=$('#rjCopy'); if(cp) cp.onclick=async()=>{ const t=['Cert\tReason\tDescription\tComp\tBy\tTime'].concat((IV.rejects||[]).map(x=>[x.cert,rjLabel(x),x.desc||'',x.val??'',x.by||'',new Date(x.at).toLocaleString('en-US')].join('\t'))).join('\n'); try{ await navigator.clipboard.writeText(t); toast('Reject list copied — paste into a sheet'); }catch(e){ toast('Copy failed'); } };
-  const cl=$('#rjClr'); if(cl) cl.onclick=()=>{ if(IV.rjArm>Date.now()){ IV.rejects=[]; IV.rjArm=0; ivSave(); rjRefresh(); toast('Rejects cleared'); return; } IV.rjArm=Date.now()+3500; rjRefresh(); setTimeout(()=>{ if(IV.rjArm&&IV.rjArm<=Date.now()){ IV.rjArm=0; rjRefresh(); } },3600); };
-  const i=$('#rjIn')||$('#rjBulk'); if(i&&!i.disabled&&!document.activeElement.closest('.iv-bar')){ i.focus({preventScroll:true}); if(i.id==='rjBulk') i.selectionStart=i.selectionEnd=i.value.length; } }
+  document.querySelectorAll('[data-rjdel]').forEach(b=>b.onclick=()=>{ IV.rejects=(IV.rejects||[]).filter(x=>x.cert!==b.dataset.rjdel); rjSel().delete(b.dataset.rjdel); ivSave(); rjRefresh(); toast('Removed'); });
+  const sn=$('#rjSelNeed'); if(sn) sn.onclick=()=>{ const s=rjSel(); s.clear(); IV.rjFresh=0; rjNeeds().forEach(x=>s.add(x.cert)); rjRefresh(); };
+  const cp=$('#rjCopy'); if(cp) cp.onclick=async()=>{ const t=['Cert\tReason\tDescription\tComp\tBy\tTime'].concat((IV.rejects||[]).map(x=>[x.cert,x.reason?rjLabel(x):'Needs reason',x.desc||'',x.val??'',x.by||'',new Date(x.at).toLocaleString('en-US')].join('\t'))).join('\n'); try{ await navigator.clipboard.writeText(t); toast('Reject list copied — paste into a sheet'); }catch(e){ toast('Copy failed'); } };
+  const cl=$('#rjClr'); if(cl) cl.onclick=()=>{ if(IV.rjArm>Date.now()){ IV.rejects=[]; rjSel().clear(); IV.rjArm=0; ivSave(); rjRefresh(); toast('List cleared'); return; } IV.rjArm=Date.now()+3500; rjRefresh(); setTimeout(()=>{ if(IV.rjArm&&IV.rjArm<=Date.now()){ IV.rjArm=0; rjRefresh(); } },3600); };
+  const i=$('#rjIn')||$('#rjBulk'); if(i&&!i.disabled&&!document.activeElement.closest('.iv-bar')&&!document.activeElement.closest('.rj-rail')) i.focus({preventScroll:true}); }
 // Drag-select one column in the Items Check list (e.g. just the cert numbers), not whole rows; copying gives one per line.
 const IV_COLS=[['cert','b.mono'],['desc','.iv-d'],['comp','.iv-v'],['grader','.iv-g'],['sport','.iv-sp'],['bucket','.iv-pill']];
 // Custom column selection: drag down a column (e.g. Cert) to highlight just those cells; ⌘/Ctrl+C copies them one per line.
@@ -1780,7 +1784,7 @@ const CS={rows:null,q:null,a:-1,b:-1,down:false,y:0,t:null};
 const csCells=()=>CS.rows?[...CS.rows.querySelectorAll('.iv-row>'+CS.q)]:[];
 const csPaint=()=>{ document.querySelectorAll('.iv-row>.cs').forEach(x=>x.classList.remove('cs')); if(!CS.rows||!CS.rows.isConnected||CS.a<0) return; const c=csCells(), lo=Math.min(CS.a,CS.b), hi=Math.max(CS.a,CS.b); for(let i=lo;i<=hi&&i<c.length;i++) c[i].classList.add('cs'); };
 const csClear=()=>{ CS.rows=null; CS.a=CS.b=-1; csPaint(); };
-const csVals=()=>{ if(!CS.rows||!CS.rows.isConnected||CS.a<0) return []; const c=csCells(), lo=Math.min(CS.a,CS.b), hi=Math.max(CS.a,CS.b); return c.slice(lo,hi+1).map(el=>el.textContent.replace(/✓/g,'').trim()).filter(Boolean); };
+const csVals=()=>{ if((!CS.rows||!CS.rows.isConnected)&&IV.tab==='reject'&&rjSel().size) return [...rjSel()]; if(!CS.rows||!CS.rows.isConnected||CS.a<0) return []; const c=csCells(), lo=Math.min(CS.a,CS.b), hi=Math.max(CS.a,CS.b); return c.slice(lo,hi+1).map(el=>el.textContent.replace(/✓/g,'').trim()).filter(Boolean); };
 const csIndexAt=(x,y)=>{ const rs=[...CS.rows.querySelectorAll('.iv-row')]; if(!rs.length) return -1; const el=document.elementFromPoint(x,y), row=el&&el.closest('.iv-row');
   if(row&&CS.rows.contains(row)) return rs.indexOf(row); const bx=CS.rows.getBoundingClientRect(); return y<bx.top+4?Math.max(0,CS.b-1):y>bx.bottom-4?Math.min(rs.length-1,CS.b+1):CS.b; };
 document.addEventListener('mousedown',e=>{ if(e.button!==0) return; const rows=e.target.closest('.iv-rows'); const col=rows&&IV_COLS.find(([,q])=>e.target.closest('.iv-row>'+q));
@@ -1791,9 +1795,9 @@ document.addEventListener('mousedown',e=>{ if(e.button!==0) return; const rows=e
   CS.down=true; CS.y=e.clientY; csPaint();
   clearInterval(CS.t); CS.t=setInterval(()=>{ if(!CS.down||!CS.rows) return; const bx=CS.rows.getBoundingClientRect(); const d=CS.y<bx.top+30?-(bx.top+30-CS.y):CS.y>bx.bottom-30?CS.y-(bx.bottom-30):0; if(d){ CS.rows.scrollTop+=Math.max(-40,Math.min(40,d)); const j=csIndexAt(bx.left+bx.width/2,Math.max(bx.top+5,Math.min(bx.bottom-5,CS.y))); if(j>=0&&j!==CS.b){ CS.b=j; csPaint(); } } },40); },true);
 document.addEventListener('mousemove',e=>{ if(!CS.down||!CS.rows) return; e.preventDefault(); CS.y=e.clientY; const j=csIndexAt(e.clientX,e.clientY); if(j>=0&&j!==CS.b){ CS.b=j; csPaint(); } });
-document.addEventListener('mouseup',()=>{ if(!CS.down) return; CS.down=false; clearInterval(CS.t); const n=csVals().length; if(n>1) toast(`${n} selected · ${/Mac/.test(navigator.platform||'')?'⌘':'Ctrl'}+C to copy`,2500); });
+document.addEventListener('mouseup',()=>{ if(!CS.down) return; CS.down=false; clearInterval(CS.t); if(rjSyncSel()) return; const n=csVals().length; if(n>1) toast(`${n} selected · ${/Mac/.test(navigator.platform||'')?'⌘':'Ctrl'}+C to copy`,2500); });
 const csCopy=async()=>{ const v=csVals(); if(!v.length) return false; const t=v.join('\n'); try{ await navigator.clipboard.writeText(t); }catch(_){ const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(__){} ta.remove(); } toast(`Copied ${v.length} ${CS.q==='b.mono'?'cert'+(v.length===1?'':'s'):'value'+(v.length===1?'':'s')}`); return true; };
-document.addEventListener('keydown',e=>{ if(!CS.rows||CS.a<0) return; const ae=document.activeElement; if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)) return;
+document.addEventListener('keydown',e=>{ if(!(CS.rows&&CS.a>=0)&&!(IV.tab==='reject'&&rjSel().size&&route==='verify')) return; const ae=document.activeElement; if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)) return;
   if((e.metaKey||e.ctrlKey)&&(e.key==='c'||e.key==='C')){ if(csVals().length){ e.preventDefault(); csCopy(); } } else if(e.key==='Escape') csClear(); });
 document.addEventListener('copy',e=>{ const ae=document.activeElement; if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)) return; const v=csVals(); if(v.length){ e.clipboardData.setData('text/plain',v.join('\n')); e.preventDefault(); } });
 function refreshIV(){ if(route!=='verify') return; const keep=document.activeElement&&document.activeElement.id; const v=$('#view'); const y=window.scrollY; v.innerHTML='<div class="wrap">'+itemVerify()+'</div>'; bindVerify(); window.scrollTo(0,y); const el=keep&&$('#'+keep); if(el){ el.focus(); } }
