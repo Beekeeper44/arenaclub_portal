@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
     const poN = String(req.query.po || '').replace(/\D/g, '').slice(0, 12), fresh = req.query.fresh === '1';
     // Item Verify keeps a copy of each PO's sheet for 10 minutes (instant reloads); "Refresh" reads it again
     if (!url && poN && !fresh) {
-      const [c] = await sql`SELECT data, extract(epoch from updated_at) t FROM acv_kv WHERE key = ${'ivsheet3:' + poN}`;
+      const [c] = await sql`SELECT data, extract(epoch from updated_at) t FROM acv_kv WHERE key = ${'ivsheet4:' + poN}`;
       if (c && c.data && Date.now() / 1000 - Number(c.t) < 600) return send(res, 200, { ...c.data, cached: true, age: Math.round(Date.now() / 1000 - Number(c.t)) });
     }
     // ?po=4735 → find that PO on the Operations Order List and follow its column H link to the buying sheet
@@ -101,8 +101,21 @@ module.exports = async (req, res) => {
     }
     const cm = String(process.env.SHEET_COST_CELL || 'CC18').toUpperCase().match(/^([A-Z]+)(\d+)$/);
     if (purchaseCost == null && cm) { const col = [...cm[1]].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1; const rw = rows[+cm[2] - 1]; if (rw) { purchaseCost = money(rw[col]); costAt = cm[0]; } }
-    const result = { sheetId: id, gid, url, found, count: out.length, rows: out, purchaseCost, costCell: costAt };
-    if (poN && !req.query.url) await sql`INSERT INTO acv_kv (key, data, updated_at) VALUES (${'ivsheet3:' + poN}, ${JSON.stringify(result)}::jsonb, now()) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`.catch(() => {});
+    // Operations table: "SUM of Total Comp Value" / "SUM of Purchase Cost" per bucket → each rejected card's purchase cost = comp × (cost ÷ comp) of its bucket
+    const buckets = {};
+    for (let r = 0; r < Math.min(rows.length, 200); r++) {
+      const cc = rows[r].findIndex(c => /^sum of total comp/i.test(String(c).trim())), pc = rows[r].findIndex(c => /^sum of purchase/i.test(String(c).trim()));
+      if (cc < 0 || pc < 0) continue;
+      for (let r2 = r + 1; r2 < Math.min(rows.length, r + 12); r2++) {
+        const lab = rows[r2].slice(0, cc).map(c => String(c).replace(/\s+/g, '')).join('|');
+        if (/grandtotal/i.test(lab)) break;
+        const k = /\$?500\+/.test(lab) ? 'hi' : /\$?100-\$?499/.test(lab) ? 'mid' : /\$?10-\$?99/.test(lab) ? 'low' : null;
+        if (k) buckets[k] = { comp: money(rows[r2][cc]) || 0, cost: money(rows[r2][pc]) || 0 };
+      }
+      break;
+    }
+    const result = { sheetId: id, gid, url, found, count: out.length, rows: out, purchaseCost, costCell: costAt, buckets };
+    if (poN && !req.query.url) await sql`INSERT INTO acv_kv (key, data, updated_at) VALUES (${'ivsheet4:' + poN}, ${JSON.stringify(result)}::jsonb, now()) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`.catch(() => {});
     return send(res, 200, result);
   } catch (e) { return fail(res, e); }
 };

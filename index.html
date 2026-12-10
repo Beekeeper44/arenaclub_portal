@@ -1126,6 +1126,8 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .rj-reasons kbd{font:700 10px/1 var(--mono,monospace);min-width:18px;height:18px;display:inline-grid;place-items:center;border-radius:5px;border:1px solid color-mix(in srgb,#FFB020 50%,var(--line));color:#FFB020;margin-left:auto;padding:0 4px}
 .rj-reasons .rj-seg button kbd{margin-left:6px}
 .rj-reasons .rj-seg.rj-glow button:not(:disabled){border-color:#FFB020;box-shadow:0 0 0 2px color-mix(in srgb,#FFB020 20%,transparent)}
+.rj-conf.go{background:var(--accent)!important;color:#06140a!important;border-color:var(--accent)!important;font-weight:800}.rj-conf.done{background:color-mix(in srgb,var(--accent) 12%,transparent)!important;color:var(--accent)!important;border:1px solid var(--accent)!important;opacity:1!important}.rj-conf:disabled:not(.done){background:var(--panel-2)!important;color:var(--muted)!important;border:1px solid var(--line)!important}
+.rj-og{font-size:12px;color:var(--muted);margin-left:auto;margin-right:12px}.rj-og b{color:var(--text)}.rj-og i{font-style:normal;color:var(--accent);margin-left:6px}
 .rj-pop-h{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding:2px 4px}.rj-pop-h b{color:var(--text);letter-spacing:0;font-size:13px;margin-left:4px}
 .rj-pop-l{display:flex;flex-direction:column;gap:5px}.rj-pop button{font:inherit;font-size:13px;font-weight:700;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;display:flex;justify-content:space-between}
 .rj-pop button:hover:not(:disabled){border-color:#F87171;color:#F87171}.rj-pop button[aria-pressed="true"]{background:color-mix(in srgb,#F87171 16%,transparent);border-color:#F87171;color:#F87171}.rj-pop button:disabled{opacity:.4;cursor:not-allowed}
@@ -1640,6 +1642,39 @@ const TITLES={clvalue:'CL Value',rules:'Rules',users:'Users',vendors:'Vendors',c
 const IV_T={hi:{l:'$500+',c:'#39FF14'},mid:{l:'$100–$499',c:'#FDE047'},low:{l:'$10–$99',c:'#60A5FA'},nf:{l:'Not Found',c:'#A78BFA'},pass:{l:'Passed',c:'#F87171'},dupe:{l:'Dupes',c:'#FFB020'}};
 let IV={po:'',url:'',rows:[],map:{},scans:[],verified:null,loading:false,err:'',mode:'single',q:'',missing:false,clearArm:0,last:null};
 const ivVal=r=>r?(r.comp??r.acComp??r.clEv??null):null;
+// purchase $ of one card = its comp × (purchase cost ÷ comp value) of its bucket on the sheet's Operations table
+const ivRate=r=>{ const B=IV.pcB||{}, b=r&&(r.bucket||(ivVal(r)>=500?'hi':ivVal(r)>=100?'mid':'low')), x=b&&B[b]; if(x&&x.comp>0&&x.cost>0) return x.cost/x.comp;
+  const tc=Object.values(B).reduce((a,y)=>a+(y.comp||0),0), tp=Object.values(B).reduce((a,y)=>a+(y.cost||0),0); return tc>0&&tp>0?tp/tc:(IV.pc&&IV.rows.length?IV.pc/Math.max(1,IV.rows.reduce((a,y)=>a+(+ivVal(y)||0),0)):1); };
+const rjCost=x=>{ if(x.cost!=null) return +x.cost||0; const r=IV.map&&IV.map[x.cert]; if(!r) return 0; const v=+ivVal(r)||0; return Math.round(v*ivRate(r)*100)/100; };
+const rjDiff=()=>Math.round((IV.rejects||[]).reduce((a,x)=>a+rjCost(x),0)*100)/100;
+// After every change to the reject list: PO sheet gets OG COST / PRICE DIFF, and each rejected cert's Pass box ticked (red row); un-rejected → unticked
+// bucket comments for the Operations table: "6 DMG, 102 TOTAL, 1 MISSING"
+const RJ_ABBR={'Damaged slab':'DMG','Wrong card':'WRONG CARD','Grade mismatch':'GRADE MISMATCH','Suspect / fake':'SUSPECT','Other':'OTHER'};
+function rjNotes(){ const bk=r=>r.bucket||(ivVal(r)>=500?'hi':ivVal(r)>=100?'mid':'low'), scanned=new Set((IV.scans||[]).map(x=>x.cert)), rej=new Map((IV.rejects||[]).filter(x=>x.onSheet).map(x=>[x.cert,x])), out={};
+  ['hi','mid','low'].forEach(k=>{ const rows=IV.rows.filter(r=>bk(r)===k); if(!rows.length) return; const cnt={};
+    rows.forEach(r=>{ const x=rej.get(r.cert); if(x){ const a=x.reason?RJ_ABBR[x.reason]||x.reason.toUpperCase():'REJECTED'; cnt[a]=(cnt[a]||0)+1; } });
+    const total=rows.filter(r=>scanned.has(r.cert)).length, missing=rows.filter(r=>!scanned.has(r.cert)&&!rej.has(r.cert)&&!r.pass).length;
+    out[k]=Object.entries(cnt).map(([a,n])=>`${n} ${a}`).concat([`${total} TOTAL`],missing?[`${missing} MISSING`]:[]).join(', '); });
+  return out; }
+const rjDamages=()=>(IV.rejects||[]).slice().sort((a,b)=>a.at-b.at).map(x=>{ const r=IV.map&&IV.map[x.cert]; return {cert:x.cert,desc:x.desc||(r&&r.desc)||'',comp:x.val??(r?ivVal(r):null),sport:x.sport||(r&&r.sport)||'',reason:x.reason?(x.reason==='Damaged slab'&&x.dmg?`Damaged · ${x.dmg} · ${x.side==='Both'?'Front + Back':x.side}`:x.reason):'Needs reason',date:x.at,by:'Arena Club'}; });
+// Nothing is written until "Confirm" is pressed: then the PO sheet gets OG COST / PRICE DIFF, Pass ticks (red rows), bucket comments and the Damages tab
+let rjCostBusy=false;
+function rjPlan(){ const og=IV.og, diff=rjDiff(), key=og+'|'+diff, sent=new Set(IV.passSent||[]), want=new Set((IV.rejects||[]).filter(x=>x.onSheet).map(x=>x.cert));
+  const on=[...want].filter(c=>!sent.has(c)), off=[...sent].filter(c=>!want.has(c)), costDue=og!=null&&IV.ogSent!==key, notes=rjNotes(), nk=JSON.stringify(notes), notesDue=nk!==IV.notesSent&&Object.keys(notes).length>0, dmg=rjDamages(), dk=JSON.stringify(dmg), dmgDue=dk!==IV.dmgSent&&(dmg.length>0||IV.dmgSent!=null);
+  return {og,diff,key,sent,on,off,costDue,notes,nk,notesDue,dmg,dk,dmgDue,due:costDue||on.length||off.length||notesDue||dmgDue}; }
+function rjCostSync(){ const b=$('#rjConfirm'); if(b&&!rjCostBusy) b.outerHTML=rjConfirmBtn(); bindConfirm(); }
+function rjConfirmBtn(){ if(IV.test) return `<button class="btn sm rj-conf" id="rjConfirm" disabled title="Test PO — nothing is written">Confirm · test PO</button>`; const n=(IV.rejects||[]).length, need=rjNeeds().length, p=rjPlan();
+  if(!n&&!p.due) return `<button class="btn sm rj-conf" id="rjConfirm" disabled>Confirm</button>`;
+  if(!p.due) return `<button class="btn sm rj-conf done" id="rjConfirm" disabled>✓ On sheet${IV.confAt?' · '+esc(TF_HM.format(new Date(IV.confAt))):''}</button>`;
+  return `<button class="btn sm rj-conf go" id="rjConfirm"${need?` title="${need} still need a reason"`:''}>${svg('check',2.4)}Confirm · write to sheet</button>`; }
+function bindConfirm(){ const b=$('#rjConfirm'); if(!b||b.disabled) return; b.onclick=async()=>{ if(rjCostBusy) return; const need=rjNeeds().length;
+  if(need&&!confirmTwice(b,`${need} without a reason — tap again to write anyway`)) return; if(!IV.url){ toast('This PO has no sheet link'); return; }
+  const p=rjPlan(); rjCostBusy=true; b.disabled=true; b.textContent='Writing to sheet…';
+  try{ const j=await api('/api/sheet-write',{body:{action:'pocost',url:IV.url,og:p.costDue?p.og:null,diff:p.diff,passOn:p.on,passOff:p.off,notes:p.notesDue?p.notes:null,damages:p.dmgDue?p.dmg:null}});
+    if(p.costDue) IV.ogSent=p.key; if(p.notesDue) IV.notesSent=p.nk; if(p.dmgDue) IV.dmgSent=p.dk; p.on.forEach(c=>p.sent.add(c)); p.off.forEach(c=>p.sent.delete(c)); IV.passSent=[...p.sent]; IV.confAt=Date.now(); ivSave();
+    const nf=j.pass&&j.pass.notFound&&j.pass.notFound.length; toast(`Written to PO ${IV.po}’s sheet${p.on.length?` · ${p.on.length} ticked`:''}${p.off.length?` · ${p.off.length} unticked`:''}${j.damages&&j.damages.tab?` · ${j.damages.tab} tab`:''}${nf?` · ${nf} not found in a bucket`:''}`,6000);
+  }catch(e){ toast('Sheet not updated · '+e.message,8000,'err'); }
+  finally{ rjCostBusy=false; rjCostSync(); } }; }
 const ivTier=v=>v==null?'pass':v>=500?'hi':v>=100?'mid':v>=10?'low':'pass';
 // The sheet decides: a ticked (red) "Pass" checkbox means the card didn't pass; otherwise the bucket block it sits in; else its value.
 const ivRowTier=r=>r?(r.pass?'pass':(r.bucket||ivTier(ivVal(r)))):'nf';
@@ -1650,11 +1685,11 @@ function sportPill(x){ const t=String(x||'').trim(); if(!t) return ''; const m=S
 const ivBulkList=()=>String(IV.bulk||'').split(/[\s,;]+/).map(x=>x.replace(/\D/g,'')).filter(x=>x.length>=6);
 const ivBulkCount=()=>ivBulkList().length;
 function ivSheetCounts(){ const c={hi:0,mid:0,low:0,pass:0}; IV.rows.forEach(r=>c[ivRowTier(r)]++); return c; }
-let ivSaveT=null; function ivSave(){ clearTimeout(ivSaveT); ivSaveT=setTimeout(()=>{ const d={scans:IV.scans.slice(-6000),verified:IV.verified,url:IV.url,rejects:(IV.rejects||[]).slice(-3000)};
+let ivSaveT=null; function ivSave(){ clearTimeout(ivSaveT); ivSaveT=setTimeout(()=>{ const d={scans:IV.scans.slice(-6000),verified:IV.verified,url:IV.url,rejects:(IV.rejects||[]).slice(-3000),og:IV.og??null,ogSent:IV.ogSent||null,passSent:IV.passSent||[],notesSent:IV.notesSent||null,dmgSent:IV.dmgSent??null};
   if(API_MODE&&!IV.test) api('/api/state',{body:{kind:'iv',po:IV.po,data:d}}).catch(e=>toast('Item Verify not saved · '+e.message,7000,'err')); else try{ localStorage.setItem('acv_iv_'+IV.po,JSON.stringify(d)); }catch(e){} },400); }
 // Test PO: fixed certs so the team can practise with a printed barcode sheet (nothing real is read or written)
 const IV_TEST=[['90000001',750,'2023 Prizm Victor Wembanyama Silver PSA 10'],['90000002',520,'2018 Prizm Luka Doncic Silver PSA 9'],['90000011',310,'2020 Optic LaMelo Ball Holo PSA 10'],['90000012',145,'2022 Bowman Chrome Elly De La Cruz Auto'],['90000021',65,'2019 Prizm Zion Williamson PSA 9'],['90000022',18,'Pokemon Pikachu VMAX 044/185 PSA 9'],['90000031',6,'2021 Donruss Base Rookie PSA 8'],['90000032',null,'2022 Topps Chrome Base PSA 9'],['90000041',95,'2021 Prizm Ja Morant PSA 10'],['90000042',230,'Pokemon Charizard ex 199/165 PSA 10'],['90000043',41,'2023 Topps Chrome Rookie PSA 10'],['90000044',610,'2017 Prizm Patrick Mahomes PSA 9']];
-function ivLoadTest(){ IV={...IV,po:'TEST',url:'',rows:IV_TEST.map(([cert,comp,desc])=>({cert,comp,desc})),scans:[],rejects:[],verified:null,loading:false,err:'',missing:false,last:null,test:true}; IV.map={}; IV.rows.forEach(r=>IV.map[r.cert]=r);
+function ivLoadTest(){ IV={...IV,po:'TEST',url:'',rows:IV_TEST.map(([cert,comp,desc])=>({cert,comp,desc})),scans:[],rejects:[],verified:null,loading:false,err:'',missing:false,last:null,test:true}; IV.map={}; IV.rows.forEach(r=>IV.map[r.cert]=r); IV.pcB={}; IV.pc=IV.og=Math.round(IV.rows.reduce((a,r)=>a+(+r.comp||0),0)*1.12); IV.ogSent=null; IV.passSent=[];
   try{ const d=JSON.parse(localStorage.getItem('acv_iv_TEST')||'null'); if(d){ IV.scans=d.scans||[]; IV.verified=d.verified||null; IV.rejects=d.rejects||[]; } }catch(e){} render(); toast('Test PO loaded · scan the test barcode sheet'); setTimeout(()=>{ const i=$('#ivIn'); if(i) i.focus(); },50); }
 async function ivLoad(po,fresh){ if(/^test$/i.test(String(po||'').trim())) return ivLoadTest(); po=String(po||'').replace(/\D/g,''); if(!po){ toast('Enter a PO number'); return; }
   IV={...IV,po,url:'',rows:[],map:{},scans:[],rejects:[],verified:null,loading:true,err:'',missing:false,last:null,test:false}; render();
@@ -1668,14 +1703,16 @@ async function ivLoad(po,fresh){ if(/^test$/i.test(String(po||'').trim())) retur
     IV.cachedAge=j.cached?j.age:null;
     IV.url=j.url||(local&&PO_SHEETS[local.id])||''; IV.rows=j.rows||[]; if(!IV.rows.length) IV.err=`No cert numbers found on PO ${po}’s sheet${j.found&&j.found.row?' (Order List row '+j.found.row+')':''}`; IV.map={}; IV.rows.forEach(r=>{ if(!IV.map[r.cert]) IV.map[r.cert]=r; });
     let d=null; if(API_MODE){ try{ d=(await api('/api/state?iv='+po)).data; }catch(e){} } else { try{ d=JSON.parse(localStorage.getItem('acv_iv_'+po)||'null'); }catch(e){} }
-    if(d){ IV.scans=d.scans||[]; IV.verified=d.verified||null; IV.rejects=d.rejects||[]; }
+    IV.pc=j.purchaseCost??null; IV.pcB=j.buckets||{}; IV.og=null; IV.ogSent=null; IV.passSent=[]; IV.notesSent=null; IV.dmgSent=null;
+    if(d){ IV.scans=d.scans||[]; IV.verified=d.verified||null; IV.rejects=d.rejects||[]; IV.og=d.og??null; IV.ogSent=d.ogSent||null; IV.passSent=d.passSent||[]; IV.notesSent=d.notesSent||null; IV.dmgSent=d.dmgSent??null; }
+    if(IV.og==null&&IV.pc!=null){ IV.og=IV.pc; ivSave(); }
   }catch(e){ IV.err=e.message; }
   IV.loading=false; render(); setTimeout(()=>{ const i=$('#ivIn'); if(i) i.focus(); },50); }
 function ivScan(raw,quiet){ const cert=String(raw||'').replace(/\D/g,''); if(cert.length<6){ if(!quiet) toast('That doesn’t look like a cert number'); return null; }
   if(!IV.rows.length){ toast('Load a PO first'); return null; }
   const r=IV.map[cert], dupe=IV.scans.some(s=>s.cert===cert&&!s.dupe), v=ivVal(r), tier=ivRowTier(r);
   const s={cert,at:Date.now(),by:me?me.name:'',tier,val:v,desc:r?r.desc||'':'',dupe}; IV.scans.push(s); IV.last=s; ivSave(); return s; }
-function ivScanUI(raw){ const s=ivScan(raw); if(!s) return; try{ navigator.vibrate&&navigator.vibrate(s.tier==='nf'||s.dupe?[60,40,60]:30); }catch(e){} refreshIV(); }
+function ivScanUI(raw){ const s=ivScan(raw); if(!s) return; rjCostSync(); try{ navigator.vibrate&&navigator.vibrate(s.tier==='nf'||s.dupe?[60,40,60]:30); }catch(e){} refreshIV(); }
 function itemVerify(){
   const c=ivCounts(), sc=ivSheetCounts(), n=IV.rows.length, scanned=new Set(IV.scans.filter(s=>!s.dupe).map(s=>s.cert));
   const dnp=IV.rows.filter(r=>r.pass), missing=IV.rows.filter(r=>!r.pass&&!scanned.has(r.cert));
@@ -1744,22 +1781,22 @@ const rjNeeds=()=>(IV.rejects||[]).filter(x=>!x.reason);
 function ivReject(raw){ const cert=String(raw||'').replace(/\D/g,''); if(cert.length<6){ if(!IV.rjBatch) toast('That doesn’t look like a cert number'); return; }
   if(!IV.po){ toast('Load a PO first'); return; }
   IV.rejects=IV.rejects||[]; if(IV.rejects.some(x=>x.cert===cert)){ if(!IV.rjBatch) toast(`${cert} is already in the list`); rjSel().add(cert); return 'dupe'; }
-  const r=IV.map[cert]; IV.rejects.push({cert,reason:r?null:'Not on sheet',at:Date.now(),by:me?me.name:'',desc:r?r.desc||'':'',val:r?ivVal(r):null,onSheet:!!r});
+  const r=IV.map[cert]; IV.rejects.push({cert,reason:r?null:'Not on sheet',at:Date.now(),by:me?me.name:'',desc:r?r.desc||'':'',val:r?ivVal(r):null,onSheet:!!r,sport:r?r.sport||'':'',cost:r?Math.round((+ivVal(r)||0)*ivRate(r)*100)/100:0});
   if(!IV.rjFresh){ IV.rjFresh=1; IV.rjStep=null; rjSel().clear(); } rjSel().add(cert);
-  try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){} ivSave(); if(!IV.rjBatch) rjRefresh(); return 'ok'; }
-function rjAddMany(list){ if(!list.length) return; const c={ok:0,dupe:0}; IV.rjBatch=1; try{ list.forEach(x=>{ const r=ivReject(x); if(r) c[r]++; }); }finally{ IV.rjBatch=0; } rjRefresh(); if(list.length>1) toast(`${c.ok} added${c.dupe?` · ${c.dupe} already in the list`:''} · pick a reason`,4000); }
+  try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){} ivSave(); rjCostSync(); if(!IV.rjBatch) rjRefresh(); return 'ok'; }
+function rjAddMany(list){ if(!list.length) return; setTimeout(()=>rjCostSync(),0); const c={ok:0,dupe:0}; IV.rjBatch=1; try{ list.forEach(x=>{ const r=ivReject(x); if(r) c[r]++; }); }finally{ IV.rjBatch=0; } rjRefresh(); if(list.length>1) toast(`${c.ok} added${c.dupe?` · ${c.dupe} already in the list`:''} · pick a reason`,4000); }
 function rjApply(){ const sel=rjSel(), R=IV.rejReason; if(!R) return; if(!sel.size){ toast('Highlight certs on the right first — drag down the Cert column'); return; }
   if(R==='Damaged slab'&&!(IV.rejSide&&IV.rejDmg)){ rjRedrawRail(); return; }
   const lab=R==='Damaged slab'?`${IV.rejDmg} · ${IV.rejSide==='Both'?'Front + Back':IV.rejSide}`:R; let n=0;
   (IV.rejects||[]).forEach(x=>{ if(sel.has(x.cert)){ x.reason=R; if(R==='Damaged slab'){ x.side=IV.rejSide; x.dmg=IV.rejDmg; } else { delete x.side; delete x.dmg; } n++; } });
   IV.rejReason=IV.rejSide=IV.rejDmg=null; IV.rjFresh=0; sel.clear(); const left=rjNeeds();
   if(IV.rjStep){ const R2=(IV.rejects||[]).slice().reverse(), at=R2.findIndex(x=>x.cert===IV.rjStep), ord=R2.slice(at+1).concat(R2.slice(0,Math.max(0,at))), nx=ord.find(x=>!x.reason);
-    ivSave(); if(nx){ rjStepTo(nx.cert); } else { IV.rjStep=null; rjRefresh(); toast('All certs have a reason'); } return; }
-  left.forEach(x=>sel.add(x.cert)); ivSave(); rjRefresh(); toast(`${n} cert${n===1?'':'s'} → ${lab}${left.length?` · ${left.length} still need a reason`:''}`); }
+    ivSave(); rjCostSync(); if(nx){ rjStepTo(nx.cert); } else { IV.rjStep=null; rjRefresh(); toast('All certs have a reason'); } return; }
+  left.forEach(x=>sel.add(x.cert)); ivSave(); rjCostSync(); rjRefresh(); toast(`${n} cert${n===1?'':'s'} → ${lab}${left.length?` · ${left.length} still need a reason`:''}`); }
 function ivRejectView(){
   const R=(IV.rejects||[]).slice().reverse(), val=R.reduce((a,x)=>a+(+x.val||0),0), off=R.filter(x=>!x.onSheet).length, need=R.filter(x=>!x.reason).length, sel=rjSel();
-  const tiles=`<div class="iv-tiles rej">${[['In the list',R.length,'#F87171'],['Needs a reason',need,'#FFB020'],['Value',money(val),'#FFB020'],['Not on sheet',off,'#A78BFA']].map(([l,v,c])=>`<div class="iv-tile" style="--tc:${c}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
-  const list=`<section class="iv-res"><div class="iv-res-h"><span>${R.length} cert${R.length===1?'':'s'}${IV.po?` on PO ${esc(IV.po)}`:''}${sel.size?` · <b style="color:var(--accent)">${sel.size} highlighted</b>`:''}</span>${R.length?`<span class="rj-acts">${need?`<button class="btn sm ghost" id="rjSelNeed">Highlight ${need} without reason</button>`:''}<button class="btn sm ghost" id="rjCopy">${svg('dl',2)}Copy list</button><button class="btn sm iv-b clr" id="rjClr">${svg('x',2.4)}${IV.rjArm>Date.now()?'Tap again':'Clear list'}</button></span>`:''}</div>
+  const tiles=`<div class="iv-tiles rej">${[['In the list',R.length,'#F87171'],['Needs a reason',need,'#FFB020'],['Price diff (taken out)',money(rjDiff()),'#FFB020'],['Not on sheet',off,'#A78BFA']].map(([l,v,c])=>`<div class="iv-tile" style="--tc:${c}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+  const list=`<section class="iv-res"><div class="iv-res-h"><span>${R.length} cert${R.length===1?'':'s'}${IV.po?` on PO ${esc(IV.po)}`:''}${sel.size?` · <b style="color:var(--accent)">${sel.size} highlighted</b>`:''}</span>${IV.og!=null?`<span class="rj-og">OG cost <b>${money(IV.og)}</b> · Price diff <b style="color:#F87171">${money(rjDiff())}</b> · Now <b>${money(IV.og-rjDiff())}</b> </span>`:''}${R.length?`<span class="rj-acts">${need?`<button class="btn sm ghost" id="rjSelNeed">Highlight ${need} without reason</button>`:''}${rjConfirmBtn()}<button class="btn sm ghost" id="rjCopy">${svg('dl',2)}Copy list</button><button class="btn sm iv-b clr" id="rjClr">${svg('x',2.4)}${IV.rjArm>Date.now()?'Tap again':'Clear list'}</button></span>`:''}</div>
     <div class="iv-head rj"><span>Reason</span><span>Cert</span><span>Description</span><span class="r">Comp</span><span class="r">By</span><span></span></div>
     <div class="iv-rows">${R.length?R.map(x=>`<div class="iv-row rj${x.reason?'':' need'}${IV.rjStep===x.cert?' rj-cur':''}" style="--tc:${x.reason?'#F87171':'#FFB020'}"><button class="iv-pill rj-pick" data-rjpick="${esc(x.cert)}" >${x.reason?esc(rjLabel(x)):'Needs reason'}</button><b class="mono${sel.has(x.cert)?' cs':''}">${esc(x.cert)}</b><span class="iv-d">${esc(x.desc||(x.onSheet?'':'Not on this PO’s sheet'))}</span><span class="iv-v">${x.val!=null?money(x.val):'—'}</span><span class="iv-at">${esc((x.by||'').split(' ')[0])} · ${esc(TF_HM.format(new Date(x.at)))}</span><button class="cl-del" data-rjdel="${esc(x.cert)}" aria-label="Remove ${esc(x.cert)}" title="Remove">${TRASH_SVG}</button></div>`).join(''):`<div class="iv-empty">${IV.po?'Scan certs on the left — they show up here':'Load a PO, then scan the certs you’re rejecting'}</div>`}</div></section>`;
   return `<div id="rjWrap">${tiles}<div class="rj-main">${rjRail()}${list}</div></div>`; }
@@ -1806,7 +1843,7 @@ function rjPopOpen(btn,cert){ rjPopClose(); const st={r:null,side:null};
   const p=document.createElement('div'); p.id='rjPop'; p.className='rj-pop'; document.body.appendChild(p);
   const place=()=>{ const row=btn.closest('.iv-row'), cc=row&&row.querySelector('b.mono'), r=(cc||btn).getBoundingClientRect(), rr=(row||btn).getBoundingClientRect(), h=p.offsetHeight, w=p.offsetWidth; let left=r.right+18; if(left+w>innerWidth-8) left=Math.max(8,r.left-w-18); let top=rr.top; if(top+h>innerHeight-8) top=Math.max(8,innerHeight-h-8); p.style.top=top+'px'; p.style.left=left+'px'; };
   const done=(reason,side,dmg)=>{ const x=(IV.rejects||[]).find(y=>y.cert===cert); if(!x) return rjPopClose(); x.reason=reason; if(reason==='Damaged slab'){ x.side=side; x.dmg=dmg; } else { delete x.side; delete x.dmg; }
-    rjSel().delete(cert); IV.rjFresh=0; rjPopClose(); ivSave(); rjRefresh(); rjNext(cert); };
+    rjSel().delete(cert); IV.rjFresh=0; rjPopClose(); ivSave(); rjCostSync(); rjRefresh(); rjNext(cert); };
   const left=rjNeeds().length; const draw=()=>{ p.innerHTML=`<div class="rj-pop-h">Cert <b class="mono">${esc(cert)}</b>${left>1?`<span class="rj-pop-n">${left} left</span>`:''}</div>`+(st.r!=='Damaged slab'
       ?`<div class="rj-pop-l">${REJ_REASONS.map(r=>`<button data-pr="${esc(r)}">${esc(r)}${r==='Damaged slab'?'<i>›</i>':''}</button>`).join('')}</div>`
       :`<button class="rj-pop-back" data-pback>‹ Damaged slab</button><em class="${st.side?'done':''}"><i>1</i>Side</em><div class="rj-seg">${REJ_SIDES.map(v=>`<button data-ps="${v}" aria-pressed="${st.side===v}">${v}</button>`).join('')}</div>
@@ -1816,12 +1853,12 @@ function rjPopOpen(btn,cert){ rjPopClose(); const st={r:null,side:null};
     p.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>done('Damaged slab',st.side,b.dataset.pd));
     const bk=p.querySelector('[data-pback]'); if(bk) bk.onclick=()=>{ st.r=null; st.side=null; draw(); }; place(); };
   draw(); setTimeout(()=>{ document.addEventListener('mousedown',rjPopOut,true); document.addEventListener('keydown',rjPopEsc,true); },0); }
-function bindRejList(){
+function bindRejList(){ bindConfirm();
   document.querySelectorAll('[data-rjpick]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); rjStepTo(b.dataset.rjpick); });
-  document.querySelectorAll('[data-rjdel]').forEach(b=>b.onclick=()=>{ IV.rejects=(IV.rejects||[]).filter(x=>x.cert!==b.dataset.rjdel); rjSel().delete(b.dataset.rjdel); ivSave(); rjRefresh(); toast('Removed'); });
+  document.querySelectorAll('[data-rjdel]').forEach(b=>b.onclick=()=>{ IV.rejects=(IV.rejects||[]).filter(x=>x.cert!==b.dataset.rjdel); rjSel().delete(b.dataset.rjdel); ivSave(); rjCostSync(); rjRefresh(); toast('Removed'); });
   const sn=$('#rjSelNeed'); if(sn) sn.onclick=()=>{ const s=rjSel(); s.clear(); IV.rjFresh=0; rjNeeds().forEach(x=>s.add(x.cert)); rjRefresh(); };
   const cp=$('#rjCopy'); if(cp) cp.onclick=async()=>{ const t=['Cert\tReason\tDescription\tComp\tBy\tTime'].concat((IV.rejects||[]).map(x=>[x.cert,x.reason?rjLabel(x):'Needs reason',x.desc||'',x.val??'',x.by||'',new Date(x.at).toLocaleString('en-US')].join('\t'))).join('\n'); try{ await navigator.clipboard.writeText(t); toast('Reject list copied — paste into a sheet'); }catch(e){ toast('Copy failed'); } };
-  const cl=$('#rjClr'); if(cl) cl.onclick=()=>{ if(IV.rjArm>Date.now()){ IV.rejects=[]; rjSel().clear(); IV.rjArm=0; ivSave(); rjRefresh(); toast('List cleared'); return; } IV.rjArm=Date.now()+3500; rjRefresh(); setTimeout(()=>{ if(IV.rjArm&&IV.rjArm<=Date.now()){ IV.rjArm=0; rjRefresh(); } },3600); };
+  const cl=$('#rjClr'); if(cl) cl.onclick=()=>{ if(IV.rjArm>Date.now()){ IV.rejects=[]; rjSel().clear(); IV.rjArm=0; ivSave(); rjCostSync(); rjRefresh(); toast('List cleared'); return; } IV.rjArm=Date.now()+3500; rjRefresh(); setTimeout(()=>{ if(IV.rjArm&&IV.rjArm<=Date.now()){ IV.rjArm=0; rjRefresh(); } },3600); };
   const i=$('#rjIn')||$('#rjBulk'); if(i&&!i.disabled&&!document.activeElement.closest('.iv-bar')&&!document.activeElement.closest('.rj-rail')) i.focus({preventScroll:true}); }
 // Drag-select one column in the Items Check list (e.g. just the cert numbers), not whole rows; copying gives one per line.
 const IV_COLS=[['cert','b.mono'],['desc','.iv-d'],['comp','.iv-v'],['grader','.iv-g'],['sport','.iv-sp'],['bucket','.iv-pill']];
@@ -1882,7 +1919,7 @@ function bindVerify(){
   if(bg) bg.onclick=()=>{ const t=ivBulkList(); if(!t.length){ toast('Scan or paste some cert numbers first'); return; }
     const c={hi:0,mid:0,low:0,nf:0,pass:0,dupe:0}; t.forEach(x=>{ const r=ivScan(x,true); if(r) c[r.dupe?'dupe':r.tier]++; });
     toast(`${t.length} checked · $500+ ${c.hi} · $100–$499 ${c.mid} · $10–$99 ${c.low} · Not found ${c.nf} · Passed ${c.pass}${c.dupe?' · Dupes '+c.dupe:''}`,9000);
-    IV.bulk=''; IV.view='scans'; IV.missing=false; refreshIV(); const b2=$('#ivBulk'); if(b2) b2.focus(); };
+    IV.bulk=''; IV.view='scans'; IV.missing=false; rjCostSync(); refreshIV(); const b2=$('#ivBulk'); if(b2) b2.focus(); };
   const ver=$('#ivVer'); if(ver) ver.onclick=()=>{ if(IV.verified&&!confirmTwice(ver,'Tap again to undo')) return; IV.verified=IV.verified?null:{at:Date.now(),by:me?me.name:''}; ivSave(); refreshIV(); toast(IV.verified?`PO ${IV.po} marked verified`:'Verified removed'); };
   const ms=$('#ivMiss'); if(ms) ms.onclick=()=>{ IV.missing=!IV.missing; if(IV.missing) IV.view='missing'; else IV.view='scans'; refreshIV(); };
   document.querySelectorAll('[data-ivv]').forEach(b=>b.onclick=()=>{ IV.view=b.dataset.ivv; IV.missing=IV.view==='missing'; IV.bk=''; refreshIV(); });
