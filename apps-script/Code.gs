@@ -186,8 +186,8 @@ function opsaccept_(sh, b) {
 function certTab_(ss, gid) {
   var all = ss.getSheets(), byId = all.filter(function (s) { return gid !== '' && gid != null && String(s.getSheetId()) === String(gid); })[0];
   if (byId) return byId;
-  return all.filter(function (s) { var n = Math.min(s.getLastRow(), 40), c = Math.min(s.getLastColumn(), 120); if (!n || !c) return false;
-    return s.getRange(1, 1, n, c).getDisplayValues().some(function (r) { return r.some(function (v) { return /^cert number/i.test(String(v).trim()); }); }); })[0] || null;
+  for (var i = 0; i < all.length; i++) { var f = all[i].createTextFinder('^\\s*cert number').useRegularExpression(true).matchCase(false).findNext(); if (f && f.getRow() <= 40) return all[i]; }
+  return null;
 }
 
 // Item Verify: find the PO in column B of the Order List and return the buying-sheet link in column H
@@ -280,12 +280,15 @@ function damagesTab_(ss, rows) {
   var mine = function (sh) { if (!sh) return false; if (sh.getLastRow() === 0) return true; var h = sh.getRange(1, 1, 1, head.length).getDisplayValues()[0]; return h.join('|') === head.join('|') || h.slice(0, old.length).join('|') === old.join('|'); };
   var t = ss.getSheetByName('Issues'), name = 'Issues';
   if (t && !mine(t)) { name = 'Issues (App)'; t = ss.getSheetByName(name); if (t && !mine(t)) return { error: 'Tab "' + name + '" has other columns, not touched' }; }
-  var fresh = !t; if (!t) t = ss.insertSheet(name);
+  if (!t) { SpreadsheetApp.flush(); t = ss.getSheetByName(name); } // look again right before creating, so two writes don't both make it
+  var fresh = !t; if (!t) { try { t = ss.insertSheet(name); } catch (e) { t = ss.getSheetByName(name); if (!t) throw e; } }
+  // Google names a tab "Issues_conflict…" when two writes create "Issues" at the same moment: remove those copies if they only hold our columns
+  ss.getSheets().forEach(function (x) { if (/^Issues_conflict\d+$/.test(x.getName()) && x.getSheetId() !== t.getSheetId()) { try { var h = x.getRange(1, 1, 1, head.length).getDisplayValues()[0].join('|'); if (x.getLastRow() <= 1 || h === head.join('|') || h.indexOf(old.join('|')) === 0) ss.deleteSheet(x); } catch (e) {} } });
   var hadHead = !fresh && t.getRange(1, 1, 1, head.length).getDisplayValues()[0].join('|') === head.join('|');
   t.getRange(1, 1, 1, head.length).setValues([head]).setBackground('#d93025').setFontColor('#ffffff').setFontWeight('bold');
   t.setFrozenRows(1);
-  if (!hadHead) { // first time only: widths, centring, row heights
-    [110, 100, 438, 100, 100, 274, 160, 140].forEach(function (w, i) { t.setColumnWidth(i + 1, w); });
+  [110, 100, 550, 100, 100, 274, 160, 140].forEach(function (w, i) { if (t.getColumnWidth(i + 1) !== w) t.setColumnWidth(i + 1, w); }); // Description (C) 550 px
+  if (!hadHead) { // first time only: centring, row heights
     t.getRange(1, 1, Math.max(t.getMaxRows(), 2), head.length).setHorizontalAlignment('center').setVerticalAlignment('middle');
     t.setRowHeight(1, 28); t.setRowHeights(2, Math.min(Math.max(t.getMaxRows() - 1, 1), 1000), 24);
   }
@@ -301,15 +304,14 @@ function damagesTab_(ss, rows) {
 }
 // Comment on each bucket's "SUM of Total Cards" cell in the Operations table, e.g. "6 DMG, 102 TOTAL, 1 MISSING"
 function bucketNotes_(sh, notes) {
-  var n = Math.min(sh.getLastRow(), 200), c = Math.min(sh.getLastColumn(), 200), v = sh.getRange(1, 1, n, c).getDisplayValues(), done = [];
-  for (var r = 0; r < n; r++) {
-    var tc = v[r].findIndex(function (x) { return /^sum of total cards/i.test(String(x).trim()); }); if (tc < 0) continue;
-    for (var r2 = r + 1; r2 < Math.min(n, r + 12); r2++) {
-      var lab = v[r2].slice(Math.max(0, tc - 3), tc).join('|').replace(/\s+/g, ''); // only the Comp Bucket / Type cells next to the table if (/grandtotal/i.test(lab)) break;
-      var k = /\$?500\+/.test(lab) ? 'hi' : /\$?100-\$?499/.test(lab) ? 'mid' : /\$?10-\$?99/.test(lab) ? 'low' : null;
-      if (k && notes[k] != null) { sh.getRange(r2 + 1, tc + 1).setNote(String(notes[k]).slice(0, 500)); done.push(k); }
-    }
-    break;
+  // find the Operations table's "SUM of Total Cards" heading directly (no big read of the sheet)
+  var h = sh.createTextFinder('SUM of Total Cards').matchCase(false).findNext(), done = [];
+  if (!h) return { set: done, error: 'No "SUM of Total Cards" heading' };
+  var r = h.getRow(), tc = h.getColumn(), c0 = Math.max(1, tc - 3), v = sh.getRange(r + 1, c0, 12, tc - c0 + 1).getDisplayValues();
+  for (var i = 0; i < v.length; i++) {
+    var lab = v[i].slice(0, tc - c0).join('|').replace(/\s+/g, ''); if (/grandtotal/i.test(lab)) break;
+    var k = /\$?500\+/.test(lab) ? 'hi' : /\$?100-\$?499/.test(lab) ? 'mid' : /\$?10-\$?99/.test(lab) ? 'low' : null;
+    if (k && notes[k] != null) { sh.getRange(r + 1 + i, tc).setNote(String(notes[k]).slice(0, 500)); done.push(k); }
   }
   return { set: done };
 }
@@ -394,7 +396,7 @@ function log_(ss, r) {
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 // Open the /exec URL in a browser to check the deployment is live.
-function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-9", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
+function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-12", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
 
 // Run this once from the editor (pick "authorize" in the function list → Run → Allow) after updating the script,
 // so Google grants every permission the app needs (Sheets, Drive to open sheet chips, outside calls for chips).
