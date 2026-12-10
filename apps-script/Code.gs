@@ -305,7 +305,7 @@ function bucketNotes_(sh, notes) {
   for (var r = 0; r < n; r++) {
     var tc = v[r].findIndex(function (x) { return /^sum of total cards/i.test(String(x).trim()); }); if (tc < 0) continue;
     for (var r2 = r + 1; r2 < Math.min(n, r + 12); r2++) {
-      var lab = v[r2].slice(0, tc).join('|').replace(/\s+/g, ''); if (/grandtotal/i.test(lab)) break;
+      var lab = v[r2].slice(Math.max(0, tc - 3), tc).join('|').replace(/\s+/g, ''); // only the Comp Bucket / Type cells next to the table if (/grandtotal/i.test(lab)) break;
       var k = /\$?500\+/.test(lab) ? 'hi' : /\$?100-\$?499/.test(lab) ? 'mid' : /\$?10-\$?99/.test(lab) ? 'low' : null;
       if (k && notes[k] != null) { sh.getRange(r2 + 1, tc + 1).setNote(String(notes[k]).slice(0, 500)); done.push(k); }
     }
@@ -394,7 +394,7 @@ function log_(ss, r) {
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 // Open the /exec URL in a browser to check the deployment is live.
-function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-8", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
+function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-9", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
 
 // Run this once from the editor (pick "authorize" in the function list → Run → Allow) after updating the script,
 // so Google grants every permission the app needs (Sheets, Drive to open sheet chips, outside calls for chips).

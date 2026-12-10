@@ -1654,7 +1654,7 @@ const ivVal=r=>r?(r.comp??r.acComp??r.clEv??null):null;
 // purchase $ of one card = its comp × (purchase cost ÷ comp value) of its bucket on the sheet's Operations table
 const ivRate=r=>{ const B=IV.pcB||{}, b=r&&(r.bucket||(ivVal(r)>=500?'hi':ivVal(r)>=100?'mid':'low')), x=b&&B[b]; if(x&&x.comp>0&&x.cost>0) return x.cost/x.comp;
   const tc=Object.values(B).reduce((a,y)=>a+(y.comp||0),0), tp=Object.values(B).reduce((a,y)=>a+(y.cost||0),0); return tc>0&&tp>0?tp/tc:(IV.pc&&IV.rows.length?IV.pc/Math.max(1,IV.rows.reduce((a,y)=>a+(+ivVal(y)||0),0)):1); };
-const rjCost=x=>{ if(x.cost!=null) return +x.cost||0; const r=IV.map&&IV.map[x.cert]; if(!r) return 0; const v=+ivVal(r)||0; return Math.round(v*ivRate(r)*100)/100; };
+const rjCost=x=>{ const r=IV.map&&IV.map[x.cert]; if(!r) return x.cost!=null?+x.cost||0:0; const v=+ivVal(r)||0; return Math.round(v*ivRate(r)*100)/100; };
 const rjDiff=()=>Math.round((IV.rejects||[]).reduce((a,x)=>a+rjCost(x),0)*100)/100;
 // After every change to the reject list: PO sheet gets OG COST / PRICE DIFF, and each rejected cert's Pass box ticked (red row); un-rejected → unticked
 // bucket comments for the Operations table: "6 DMG, 102 TOTAL, 1 MISSING"
@@ -1829,11 +1829,10 @@ const rjSel=()=>IV.rjSel instanceof Set?IV.rjSel:(IV.rjSel=new Set());
 const rjNeeds=()=>(IV.rejects||[]).filter(x=>!x.reason);
 function ivReject(raw){ const cert=String(raw||'').replace(/\D/g,''); if(cert.length<6){ if(!IV.rjBatch) toast('That doesn’t look like a cert number'); return; }
   if(!IV.po){ toast('Load a PO first'); return; }
-  IV.rejects=IV.rejects||[]; if(IV.rejects.some(x=>x.cert===cert)){ if(!IV.rjBatch) toast(`${cert} is already in the list`); rjSel().add(cert); return 'dupe'; }
+  IV.rejects=IV.rejects||[]; if(IV.rejects.some(x=>x.cert===cert)){ if(!IV.rjBatch) toast(`${cert} is already in the list`); return 'dupe'; }
   const r=IV.map[cert]; IV.rejects.push({cert,reason:r?null:'Not on sheet',at:Date.now(),by:me?me.name:'',desc:r?r.desc||'':'',val:r?ivVal(r):null,onSheet:!!r,sport:r?r.sport||'':'',bucket:r?(r.bucket||((+ivVal(r)||0)>=500?'hi':(+ivVal(r)||0)>=100?'mid':'low')):null,cost:r?Math.round((+ivVal(r)||0)*ivRate(r)*100)/100:0});
-  if(!IV.rjFresh){ IV.rjFresh=1; IV.rjStep=null; rjSel().clear(); } rjSel().add(cert);
   try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){} ivSave(); rjCostSync(); if(!IV.rjBatch) rjRefresh(); return 'ok'; }
-function rjAddMany(list){ if(!list.length) return; setTimeout(()=>rjCostSync(),0); const c={ok:0,dupe:0}; IV.rjBatch=1; try{ list.forEach(x=>{ const r=ivReject(x); if(r) c[r]++; }); }finally{ IV.rjBatch=0; } rjRefresh(); if(list.length>1) toast(`${c.ok} added${c.dupe?` · ${c.dupe} already in the list`:''} · pick a reason`,4000); }
+function rjAddMany(list){ if(!list.length) return; setTimeout(()=>rjCostSync(),0); const c={ok:0,dupe:0}; IV.rjBatch=1; try{ list.forEach(x=>{ const r=ivReject(x); if(r) c[r]++; }); }finally{ IV.rjBatch=0; } rjRefresh(); if(list.length>1) toast(`${c.ok} added${c.dupe?` · ${c.dupe} already in the list`:''}`,3000); }
 function rjApply(){ const sel=rjSel(), R=IV.rejReason; if(!R) return; if(!sel.size){ toast('Highlight certs on the right first — drag down the Cert column'); return; }
   if(R==='Damaged slab'&&!(IV.rejSide&&IV.rejDmg)){ rjRedrawRail(); return; }
   const lab=R==='Damaged slab'?`${IV.rejDmg} · ${IV.rejSide==='Both'?'Front + Back':IV.rejSide}`:R; let n=0;
@@ -1841,7 +1840,7 @@ function rjApply(){ const sel=rjSel(), R=IV.rejReason; if(!R) return; if(!sel.si
   IV.rejReason=IV.rejSide=IV.rejDmg=null; IV.rjFresh=0; sel.clear(); const left=rjNeeds();
   if(IV.rjStep){ const R2=(IV.rejects||[]).slice().reverse(), at=R2.findIndex(x=>x.cert===IV.rjStep), ord=R2.slice(at+1).concat(R2.slice(0,Math.max(0,at))), nx=ord.find(x=>!x.reason);
     ivSave(); rjCostSync(); if(nx){ rjStepTo(nx.cert); } else { IV.rjStep=null; rjRefresh(); toast('All certs have a reason'); } return; }
-  left.forEach(x=>sel.add(x.cert)); ivSave(); rjCostSync(); rjRefresh(); toast(`${n} cert${n===1?'':'s'} → ${lab}${left.length?` · ${left.length} still need a reason`:''}`); }
+  ivSave(); rjCostSync(); rjRefresh(); toast(`${n} cert${n===1?'':'s'} → ${lab}${left.length?` · ${left.length} still need a reason`:''}`); }
 function ivRejectView(){
   const R=(IV.rejects||[]).slice().reverse(), val=R.reduce((a,x)=>a+(+x.val||0),0), off=R.filter(x=>!x.onSheet).length, need=R.filter(x=>!x.reason).length, sel=rjSel();
   const tiles=`<div class="iv-tiles rej">${[['In the list',R.length,'#F87171'],['Needs a reason',need,'#FFB020'],['Price diff (taken out)',money(rjDiff()),'#FFB020'],['Not on sheet',off,'#A78BFA']].map(([l,v,c])=>`<div class="iv-tile" style="--tc:${c}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
