@@ -1106,7 +1106,12 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .ic-tabs button b{font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;background:var(--bad-soft);color:var(--bad)}
 .ic-tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}.ic-tabs button[data-ict="reject"][aria-pressed="true"]{background:#F87171;color:#2a0606}.ic-tabs button[aria-pressed="true"] b{background:rgba(0,0,0,.18);color:inherit}
 .iv-tiles.rej{grid-template-columns:repeat(4,1fr)}
-.iv-row.rj,.iv-head.rj{grid-template-columns:170px 120px minmax(0,1fr) 76px 120px 34px}
+.iv-row.rj,.iv-head.rj{grid-template-columns:132px 100px 106px minmax(160px,1fr) 104px 52px 76px 26px;gap:10px}
+.iv-row.rj>.rj-pick,.iv-row.rj>.rj-bk{width:100%;box-sizing:border-box;justify-self:stretch}
+.iv-row.rj>b.mono,.iv-row.rj>.iv-sp,.iv-row.rj>.iv-g,.iv-row.rj>.iv-v,.iv-row.rj>.rj-none{justify-self:center;text-align:center}.rj-none{color:var(--dim)}
+.rj-by{display:block;font-size:10.5px;color:var(--dim);margin-top:2px}
+@media (max-width:1300px){ .iv-row.rj,.iv-head.rj{grid-template-columns:128px 96px 104px minmax(140px,1fr) 52px 76px 26px}.iv-row.rj>.iv-sp,.iv-head.rj>span:nth-child(5){display:none} }
+@media (max-width:760px){ .iv-row.rj{display:flex;flex-wrap:wrap;gap:6px 10px}.iv-row.rj>.rj-pick,.iv-row.rj>.rj-bk{width:auto}.iv-row.rj>.iv-d{flex-basis:100%;order:5} }
 .rj-acts{display:flex;gap:8px}
 .rj-reasons{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px}.rj-reasons>span{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
 .rj-reasons div{display:flex;flex-wrap:wrap;gap:6px}.rj-reasons button{font:inherit;font-size:12.5px;font-weight:700;padding:8px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer}
@@ -1661,7 +1666,7 @@ function rjNotes(){ const bk=r=>r.bucket||(ivVal(r)>=500?'hi':ivVal(r)>=100?'mid
     if(!nr) return; const got=useScans?rows.filter(r=>scanned.has(r.cert)||rej.has(r.cert)).length:rows.length, missing=rows.length-got;
     out[k]=Object.entries(cnt).map(([a,n])=>`${n} ${a}`).concat([`${got} TOTAL`],missing>0?[`${missing} MISSING`]:[]).join(', '); });
   return out; }
-const rjDamages=()=>(IV.rejects||[]).slice().sort((a,b)=>a.at-b.at).map(x=>{ const r=IV.map&&IV.map[x.cert]; return {cert:x.cert,desc:x.desc||(r&&r.desc)||'',comp:x.val??(r?ivVal(r):null),sport:x.sport||(r&&r.sport)||'',reason:x.reason?(x.reason==='Damaged slab'&&x.dmg?`Damaged · ${x.dmg} · ${x.side==='Both'?'Front + Back':x.side}`:x.reason):'Needs reason',date:x.at,by:'Arena Club'}; });
+const rjDamages=()=>(IV.rejects||[]).slice().sort((a,b)=>a.at-b.at).map(x=>{ const r=IV.map&&IV.map[x.cert]; return {cert:x.cert,bucket:RJ_BKL[rjBk(x)]||'',desc:x.desc||(r&&r.desc)||'',comp:x.val??(r?ivVal(r):null),sport:x.sport||(r&&r.sport)||'',reason:x.reason?(x.reason==='Damaged slab'&&x.dmg?`Damaged · ${x.dmg} · ${x.side==='Both'?'Front + Back':x.side}`:x.reason):'Needs reason',date:x.at,by:'Arena Club'}; });
 // Nothing is written until "Confirm" is pressed: then the PO sheet gets OG COST / PRICE DIFF, Pass ticks (red rows), bucket comments and the Issues tab
 let rjCostBusy=false;
 function rjPlan(){ const og=IV.og, diff=rjDiff(), key=og+'|'+diff, sent=new Set(IV.passSent||[]), want=new Set((IV.rejects||[]).filter(x=>x.onSheet).map(x=>x.cert));
@@ -1679,14 +1684,15 @@ function bindConfirm(){ const b=$('#rjConfirm'); if(!b||b.disabled) return; b.on
   finally{ rjCostBusy=false; rjCostSync(); } }; }
 async function rjWrite(){ const p=rjPlan(), all=[...new Set((IV.rejects||[]).filter(x=>x.onSheet).map(x=>x.cert))];
   // every Confirm sends the whole picture again (ticks, costs, notes, Issues tab) so nothing depends on what an earlier write did
-  const j=await api('/api/sheet-write',{body:{action:'pocost',url:IV.url,po:IV.po,og:p.og,diff:p.diff,passOn:all,passOff:p.off,notes:p.notes,damages:(p.dmg.length||IV.dmgSent!=null)?p.dmg:null}});
+  const j=await api('/api/sheet-write',{body:{action:'pocost',url:IV.url,po:IV.po,og:p.og,diff:p.diff,passOn:all,buckets:Object.fromEntries((IV.rejects||[]).filter(x=>x.onSheet&&rjBk(x)).map(x=>[x.cert,rjBk(x)])),passOff:p.off,notes:p.notes,damages:(p.dmg.length||IV.dmgSent!=null)?p.dmg:null}});
   if(all.length&&!j.pass) throw new Error('the sheet writer is out of date — paste the latest Code.gs and deploy a new version');
   if(j.pass&&j.pass.error) throw new Error(j.pass.error);
   IV.ogSent=p.key; IV.notesSent=p.nk; IV.dmgSent=p.dk; IV.passSent=all; IV.confAt=Date.now(); ivSave();
   const nf=(j.pass&&j.pass.notFound)||[], tk=j.pass?j.pass.ticked:0;
   if(j.ops&&j.ops.error) toast('Order List Sheet Cost not written · '+j.ops.error,9000,'err');
   if(nf.length) toast(`Not found on the sheet, not ticked: ${nf.slice(0,6).join(', ')}${nf.length>6?' …':''}`,10000,'err');
-  if(all.length&&!tk) toast(`No Pass box ticked on PO ${IV.po}’s sheet — the certs were not found in a Cert Number column`,10000,'err');
+  try{ console.log('[ACV] sheet write',JSON.stringify(j)); }catch(e){}
+  if(all.length&&!tk) toast(`No Pass box ticked on PO ${IV.po}’s sheet · sent ${all.join(', ')} · script saw: ${j.pass&&j.pass.looked&&j.pass.looked.length?j.pass.looked.join(' | '):'no Cert Number headings'}${j.pass&&j.pass.tabs?'':' (old Code.gs?)'}`,20000,'err');
   toast(`Written to PO ${IV.po}’s sheet · ${tk} Pass box${tk===1?'':'es'} ticked${j.pass&&j.pass.tabs&&j.pass.tabs.length?' on '+j.pass.tabs.join(', '):''}${j.pass&&j.pass.unticked?` · ${j.pass.unticked} unticked`:''}${j.damages&&j.damages.tab?` · ${j.damages.tab} tab`:''}${j.og!=null?' · OG cost & price diff':''}${j.ops&&j.ops.ok?` · Order List Sheet Cost ${money(j.ops.sheetCost)}`:''}`,7000);
   return j; }
 // Last step of Items Check (with or without rejects): write any pending rejects, then Complete Processing → Payment Due (app + admin + Order List Date Proc)
@@ -1816,12 +1822,15 @@ const rjDamaged=()=>rjReason()==='Damaged slab';
 const rjReady=()=>!rjDamaged()||(IV.rejSide&&IV.rejDmg);
 const rjLabel=x=>x.reason==='Damaged slab'&&x.dmg?`${x.dmg} · ${x.side==='Both'?'Front + Back':x.side}`:x.reason;
 // Reject flow: scan → certs land on the right (highlighted) → pick a reason → it applies to the highlighted certs.
+// bucket of a rejected cert: its block on the sheet ($500+ / $100–$499 / $10–$99)
+const rjBk=x=>{ if(x.bucket) return x.bucket; const r=IV.map&&IV.map[x.cert]; if(!r) return null; const v=+ivVal(r)||0; return r.bucket||(v>=500?'hi':v>=100?'mid':'low'); };
+const RJ_BKL={hi:'$500+',mid:'$100-$499',low:'$10-$99'};
 const rjSel=()=>IV.rjSel instanceof Set?IV.rjSel:(IV.rjSel=new Set());
 const rjNeeds=()=>(IV.rejects||[]).filter(x=>!x.reason);
 function ivReject(raw){ const cert=String(raw||'').replace(/\D/g,''); if(cert.length<6){ if(!IV.rjBatch) toast('That doesn’t look like a cert number'); return; }
   if(!IV.po){ toast('Load a PO first'); return; }
   IV.rejects=IV.rejects||[]; if(IV.rejects.some(x=>x.cert===cert)){ if(!IV.rjBatch) toast(`${cert} is already in the list`); rjSel().add(cert); return 'dupe'; }
-  const r=IV.map[cert]; IV.rejects.push({cert,reason:r?null:'Not on sheet',at:Date.now(),by:me?me.name:'',desc:r?r.desc||'':'',val:r?ivVal(r):null,onSheet:!!r,sport:r?r.sport||'':'',cost:r?Math.round((+ivVal(r)||0)*ivRate(r)*100)/100:0});
+  const r=IV.map[cert]; IV.rejects.push({cert,reason:r?null:'Not on sheet',at:Date.now(),by:me?me.name:'',desc:r?r.desc||'':'',val:r?ivVal(r):null,onSheet:!!r,sport:r?r.sport||'':'',bucket:r?(r.bucket||((+ivVal(r)||0)>=500?'hi':(+ivVal(r)||0)>=100?'mid':'low')):null,cost:r?Math.round((+ivVal(r)||0)*ivRate(r)*100)/100:0});
   if(!IV.rjFresh){ IV.rjFresh=1; IV.rjStep=null; rjSel().clear(); } rjSel().add(cert);
   try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){} ivSave(); rjCostSync(); if(!IV.rjBatch) rjRefresh(); return 'ok'; }
 function rjAddMany(list){ if(!list.length) return; setTimeout(()=>rjCostSync(),0); const c={ok:0,dupe:0}; IV.rjBatch=1; try{ list.forEach(x=>{ const r=ivReject(x); if(r) c[r]++; }); }finally{ IV.rjBatch=0; } rjRefresh(); if(list.length>1) toast(`${c.ok} added${c.dupe?` · ${c.dupe} already in the list`:''} · pick a reason`,4000); }
@@ -1837,8 +1846,8 @@ function ivRejectView(){
   const R=(IV.rejects||[]).slice().reverse(), val=R.reduce((a,x)=>a+(+x.val||0),0), off=R.filter(x=>!x.onSheet).length, need=R.filter(x=>!x.reason).length, sel=rjSel();
   const tiles=`<div class="iv-tiles rej">${[['In the list',R.length,'#F87171'],['Needs a reason',need,'#FFB020'],['Price diff (taken out)',money(rjDiff()),'#FFB020'],['Not on sheet',off,'#A78BFA']].map(([l,v,c])=>`<div class="iv-tile" style="--tc:${c}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
   const list=`<section class="iv-res"><div class="iv-res-h"><span>${R.length} cert${R.length===1?'':'s'}${IV.po?` on PO ${esc(IV.po)}`:''}${sel.size?` · <b style="color:var(--accent)">${sel.size} highlighted</b>`:''}</span>${IV.og!=null?`<span class="rj-og">OG cost <b>${money(IV.og)}</b> · Price diff <b style="color:#F87171">${money(rjDiff())}</b> · Now <b>${money(IV.og-rjDiff())}</b> </span>`:''}${R.length?`<span class="rj-acts">${need?`<button class="btn sm ghost" id="rjSelNeed">Highlight ${need} without reason</button>`:''}${rjConfirmBtn()}<button class="btn sm ghost" id="rjCopy">${svg('dl',2)}Copy list</button><button class="btn sm iv-b clr" id="rjClr">${svg('x',2.4)}${IV.rjArm>Date.now()?'Tap again':'Clear list'}</button></span>`:''}</div>
-    <div class="iv-head rj"><span>Reason</span><span>Cert</span><span>Description</span><span class="r">Comp</span><span class="r">By</span><span></span></div>
-    <div class="iv-rows">${R.length?R.map(x=>`<div class="iv-row rj${x.reason?'':' need'}${IV.rjStep===x.cert?' rj-cur':''}" style="--tc:${x.reason?'#F87171':'#FFB020'}"><button class="iv-pill rj-pick" data-rjpick="${esc(x.cert)}" >${x.reason?esc(rjLabel(x)):'Needs reason'}</button><b class="mono${sel.has(x.cert)?' cs':''}">${esc(x.cert)}</b><span class="iv-d">${esc(x.desc||(x.onSheet?'':'Not on this PO’s sheet'))}</span><span class="iv-v">${x.val!=null?money(x.val):'—'}</span><span class="iv-at">${esc((x.by||'').split(' ')[0])} · ${esc(TF_HM.format(new Date(x.at)))}</span><button class="cl-del" data-rjdel="${esc(x.cert)}" aria-label="Remove ${esc(x.cert)}" title="Remove">${TRASH_SVG}</button></div>`).join(''):`<div class="iv-empty">${IV.po?'Scan certs on the left — they show up here':'Load a PO, then scan the certs you’re rejecting'}</div>`}</div></section>`;
+    <div class="iv-head rj"><span class="c">Reason</span><span class="c">Bucket</span><span class="c">Cert</span><span>Description</span><span class="c">Sport</span><span class="c">Grader</span><span class="c">Comp</span><span></span></div>
+    <div class="iv-rows">${R.length?R.map(x=>{ const r=IV.map&&IV.map[x.cert], k=rjBk(x); return `<div class="iv-row rj${x.reason?'':' need'}${IV.rjStep===x.cert?' rj-cur':''}" style="--tc:${x.reason?'#F87171':'#FFB020'}"><button class="iv-pill rj-pick" data-rjpick="${esc(x.cert)}" >${x.reason?esc(rjLabel(x)):'Needs reason'}</button>${k?`<span class="iv-pill rj-bk" style="--tc:${IV_T[k].c}">${IV_T[k].l}</span>`:'<span class="rj-bk rj-none">—</span>'}<b class="mono${sel.has(x.cert)?' cs':''}">${esc(x.cert)}</b><span class="iv-d">${esc(x.desc||(x.onSheet?'':'Not on this PO’s sheet'))}<small class="rj-by">${esc((x.by||'').split(' ')[0])} · ${esc(TF_HM.format(new Date(x.at)))}</small></span><span class="iv-sp">${sportPill((r&&r.sport)||x.sport)}</span><span class="iv-g">${esc(String((r&&r.grader)||'').toUpperCase())}</span><span class="iv-v">${x.val!=null?money(x.val):'—'}</span><button class="cl-del" data-rjdel="${esc(x.cert)}" aria-label="Remove ${esc(x.cert)}" title="Remove">${TRASH_SVG}</button></div>`; }).join(''):`<div class="iv-empty">${IV.po?'Scan certs on the left — they show up here':'Load a PO, then scan the certs you’re rejecting'}</div>`}</div></section>`;
   return `<div id="rjWrap">${tiles}<div class="rj-main">${rjRail()}${list}</div></div>`; }
 function rjRail(){
   const cur=IV.rejReason, n=rjSel().size, on=!!IV.po, bk=IV.rjMode==='bulk';

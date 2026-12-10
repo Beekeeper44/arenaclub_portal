@@ -268,31 +268,31 @@ function pocost_(sh, b, ss) {
     res.og = Number(b.og) || 0; res.diff = Number(b.diff) || 0;
   }
   var on = (b.passOn || []).map(String), off = (b.passOff || []).map(String);
-  if (on.length || off.length) res.pass = passMark_(sh, on, off);
+  if (on.length || off.length) res.pass = passMark_(sh, on, off, b.buckets || {});
   if (b.notes) res.notes = bucketNotes_(sh, b.notes);
   if (b.damages && ss) res.damages = damagesTab_(ss, b.damages);
   return res;
 }
 // "Issues" tab on the PO sheet: one row per rejected cert, rewritten from the app's reject list each time it changes
 function damagesTab_(ss, rows) {
-  var head = ['Cert', 'Description', 'Comp', 'Sport', 'Rejection', 'Rejection Date', 'Rejected By'];
+  var head = ['Cert', 'Bucket', 'Description', 'Comp', 'Sport', 'Rejection', 'Rejection Date', 'Rejected By'], old = ['Cert', 'Description', 'Comp', 'Sport', 'Rejection', 'Rejection Date', 'Rejected By'];
   // never overwrite an "Issues" tab the team keeps by hand: if its header isn't ours, use "Issues (App)"
-  var mine = function (sh) { return sh && (sh.getLastRow() === 0 || String(sh.getRange(1, 1, 1, head.length).getDisplayValues()[0].join('|')) === head.join('|')); };
+  var mine = function (sh) { if (!sh) return false; if (sh.getLastRow() === 0) return true; var h = sh.getRange(1, 1, 1, head.length).getDisplayValues()[0]; return h.join('|') === head.join('|') || h.slice(0, old.length).join('|') === old.join('|'); };
   var t = ss.getSheetByName('Issues'), name = 'Issues';
   if (t && !mine(t)) { name = 'Issues (App)'; t = ss.getSheetByName(name); if (t && !mine(t)) return { error: 'Tab "' + name + '" has other columns, not touched' }; }
   if (!t) t = ss.insertSheet(name);
   t.getRange(1, 1, 1, head.length).setValues([head]).setBackground('#d93025').setFontColor('#ffffff').setFontWeight('bold');
   t.setFrozenRows(1);
-  [110, 438, 100, 100, 274, 160, 140].forEach(function (w, i) { t.setColumnWidth(i + 1, w); });
+  [110, 100, 438, 100, 100, 274, 160, 140].forEach(function (w, i) { t.setColumnWidth(i + 1, w); });
   t.getRange(1, 1, Math.max(t.getMaxRows(), 2), head.length).setHorizontalAlignment('center').setVerticalAlignment('middle');
   t.setRowHeight(1, 28);
   var last = t.getLastRow(); if (last > 1) t.getRange(2, 1, last - 1, head.length).clearContent();
-  var data = rows.map(function (r) { return [String(r.cert || ''), r.desc || '', r.comp == null || r.comp === '' ? '' : Number(r.comp), r.sport || '', r.reason || 'Needs reason', r.date ? new Date(r.date) : '', r.by || '']; });
+  var data = rows.map(function (r) { return [String(r.cert || ''), r.bucket || '', r.desc || '', r.comp == null || r.comp === '' ? '' : Number(r.comp), r.sport || '', r.reason || 'Needs reason', r.date ? new Date(r.date) : '', r.by || '']; });
   if (data.length) {
     t.getRange(2, 1, data.length, 1).setNumberFormat('@');
     t.getRange(2, 1, data.length, head.length).setValues(data);
-    t.getRange(2, 3, data.length, 1).setNumberFormat('$#,##0.00');
-    t.getRange(2, 6, data.length, 1).setNumberFormat('m/d/yyyy h:mm am/pm');
+    t.getRange(2, 4, data.length, 1).setNumberFormat('$#,##0.00');
+    t.getRange(2, 7, data.length, 1).setNumberFormat('m/d/yyyy h:mm am/pm');
     t.setRowHeights(2, data.length, 24);
   }
   return { rows: data.length, tab: name };
@@ -311,47 +311,57 @@ function bucketNotes_(sh, notes) {
   }
   return { set: done };
 }
-function passMark_(sh, on, off) {
+function passMark_(sh, on, off, bks) {
   var want = {}; on.forEach(function (x) { want[String(x).replace(/\D/g, '')] = true; }); off.forEach(function (x) { var k = String(x).replace(/\D/g, ''); if (!(k in want)) want[k] = false; });
   var out = { ticked: 0, unticked: 0, tabs: [], notFound: [] }, left = Object.keys(want);
   // the PO's cert tab first, then any other tab with a "Cert Number" header
   var tabs = [sh].concat(sh.getParent().getSheets().filter(function (t) { return t.getSheetId() !== sh.getSheetId(); }));
   var keys = Object.keys(want), seen = {};
-  for (var i = 0; i < tabs.length; i++) { var r = passTab_(tabs[i], want, keys); if (r.hit) { out.ticked += r.ticked; out.unticked += r.unticked; out.tabs.push(tabs[i].getName() + ' (' + (r.ticked + r.unticked) + ')'); r.found.forEach(function (k) { seen[k] = 1; }); } }
+  out.looked = [];
+  for (var i = 0; i < tabs.length; i++) { var r = passTab_(tabs[i], want, keys, bks); if (r.blocks.length) out.looked.push(tabs[i].getName() + ': ' + r.blocks.join(', ')); if (r.hit) { out.ticked += r.ticked; out.unticked += r.unticked; out.tabs.push(tabs[i].getName() + ' (' + (r.ticked + r.unticked) + ')'); r.found.forEach(function (k) { seen[k] = 1; }); } }
   out.notFound = keys.filter(function (k) { return want[k] && !seen[k]; });
   return out;
 }
-function passTab_(sh, want, left) {
-  var res = { hit: false, ticked: 0, unticked: 0, left: left, found: [] };
+function passTab_(sh, want, keys, bks) {
+  var res = { hit: false, ticked: 0, unticked: 0, found: [], blocks: [] };
   var lastR = sh.getLastRow(), lastC = Math.min(sh.getLastColumn(), 260); if (lastR < 2 || lastC < 2) return res;
-  var top = sh.getRange(1, 1, Math.min(lastR, 40), lastC).getDisplayValues(), hr = -1;
-  for (var r = 0; r < top.length && hr < 0; r++) if (top[r].some(function (v) { return /^cert\s*(number|#)/i.test(String(v).trim()); })) hr = r;
-  if (hr < 0) return res;
-  var H = top[hr], blocks = [];
-  H.forEach(function (h, i) { if (!/^cert\s*(number|#)/i.test(String(h).trim())) return; var pass = -1, desc = -1;
-    for (var k = i - 1; k >= Math.max(0, i - 5); k--) if (/^pass/i.test(String(H[k]).trim())) { pass = k; break; }
-    for (var j = i + 1; j < Math.min(H.length, i + 4); j++) if (/^desc/i.test(String(H[j]).trim())) { desc = j; break; }
-    blocks.push({ ci: i, pass: pass, desc: desc }); });
-  var n = lastR - hr - 1; if (n <= 0) return res;
-  var set = {}; left.forEach(function (k) { set[k] = 1; });
+  var top = sh.getRange(1, 1, Math.min(lastR, 40), lastC).getDisplayValues(), blocks = [];
+  // every "Cert Number…" heading is its own block: its Pass column is on the same row, 1–5 columns to the left
+  top.forEach(function (R, hr) { R.forEach(function (h, ci) { if (!/^cert\s*(number|#|no)/i.test(String(h).trim())) return;
+    var pass = -1, desc = -1;
+    for (var k = ci - 1; k >= Math.max(0, ci - 5) && pass < 0; k--) if (/^pass/i.test(String(R[k]).trim())) pass = k;
+    for (var k2 = ci - 1; k2 >= Math.max(0, ci - 5) && pass < 0 && hr > 0; k2--) if (/^pass/i.test(String(top[hr - 1][k2]).trim())) pass = k2; // "Pass" one row up
+    for (var j = ci + 1; j < Math.min(R.length, ci + 4); j++) if (/^desc/i.test(String(R[j]).trim())) { desc = j; break; }
+    // the block's bucket banner ("$500+", "$100-$499", "$10-$99") sits in the rows just above its heading
+    var bucket = null;
+    for (var up = 1; up <= 4 && !bucket && hr - up >= 0; up++) for (var q = Math.max(0, ci - 3); q <= ci + 2 && !bucket; q++) {
+      var v = String((top[hr - up] || [])[q] || '').replace(/\s+/g, '');
+      if (/\$?500\+/.test(v)) bucket = 'hi'; else if (/\$?100-\$?499/.test(v)) bucket = 'mid'; else if (/\$?10-\$?99/.test(v)) bucket = 'low';
+    }
+    blocks.push({ hr: hr, ci: ci, pass: pass, desc: desc, bucket: bucket }); }); });
+  if (!blocks.length) return res;
+  var set = {}; keys.forEach(function (k) { set[k] = 1; });
+  var colL = function (c) { var s = '', n = c + 1; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
   blocks.forEach(function (bk) {
+    res.blocks.push((bk.bucket ? ({ hi: '$500+', mid: '$100-$499', low: '$10-$99' })[bk.bucket] + ' ' : '') + colL(bk.ci) + (bk.hr + 1) + (bk.pass >= 0 ? '/Pass ' + colL(bk.pass) : '/no Pass'));
     if (bk.pass < 0) return;
-    var rg = sh.getRange(hr + 2, bk.ci + 1, n, 1), certs = rg.getDisplayValues(), fx = rg.getFormulas(), pf = sh.getRange(hr + 2, bk.pass + 1, n, 1).getFormulas();
+    var n = lastR - bk.hr - 1; if (n <= 0) return;
+    var rg = sh.getRange(bk.hr + 2, bk.ci + 1, n, 1), certs = rg.getDisplayValues(), fx = rg.getFormulas(), pf = sh.getRange(bk.hr + 2, bk.pass + 1, n, 1).getFormulas();
     certs.forEach(function (cv, k) { var key = String(cv[0]).replace(/\D/g, ''); if (!key || !set[key]) return;
+      if (bks && bks[key] && bk.bucket && bks[key] !== bk.bucket) return; // look for the cert in its own bucket's block
       if (fx[k][0] || pf[k][0]) return; // a row filled by formula (a view of another tab): leave it
-      var row = hr + 2 + k, pc = sh.getRange(row, bk.pass + 1), on1 = want[key];
+      var row = bk.hr + 2 + k, pc = sh.getRange(row, bk.pass + 1), on1 = want[key];
       if (pc.getDataValidation() == null) pc.insertCheckboxes();
       if (on1) pc.check(); else pc.uncheck();
-      { // colour it like the team does by hand: Pass → Cert pink, cert number red, description red
-        sh.getRange(row, bk.pass + 1, 1, bk.ci - bk.pass + 1).setBackground(on1 ? '#f4cccc' : null);
-        sh.getRange(row, bk.ci + 1).setFontColor(on1 ? '#e06666' : null);
-        sh.getRange(row, bk.pass + 1).setFontColor(on1 ? '#d93025' : null);
-        if (bk.desc >= 0) sh.getRange(row, bk.desc + 1).setBackground(on1 ? '#cc0000' : null);
-      }
+      // colour it like the team does by hand: Pass → Cert pink, cert number red, description red
+      sh.getRange(row, bk.pass + 1, 1, bk.ci - bk.pass + 1).setBackground(on1 ? '#f4cccc' : null);
+      sh.getRange(row, bk.ci + 1).setFontColor(on1 ? '#e06666' : null);
+      sh.getRange(row, bk.pass + 1).setFontColor(on1 ? '#d93025' : null);
+      if (bk.desc >= 0) sh.getRange(row, bk.desc + 1).setBackground(on1 ? '#cc0000' : null);
       res.found.push(key); res.hit = true; if (on1) res.ticked++; else res.unticked++;
     });
   });
-  res.left = Object.keys(set); return res;
+  return res;
 }
 
 // Operations Order List after rejects: "Sheet Cost" (F) = purchase cost after rejects in dark gray; "$ Diff" (G, a formula) gets red text;
@@ -380,7 +390,7 @@ function log_(ss, r) {
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 // Open the /exec URL in a browser to check the deployment is live.
-function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-5", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
+function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-7", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
 
 // Run this once from the editor (pick "authorize" in the function list → Run → Allow) after updating the script,
 // so Google grants every permission the app needs (Sheets, Drive to open sheet chips, outside calls for chips).
