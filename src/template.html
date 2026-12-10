@@ -1114,6 +1114,14 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .rj-reasons button[aria-pressed="true"]{border-color:#F87171;background:color-mix(in srgb,#F87171 18%,transparent);color:#F87171}
 .rj-in{border-color:#F87171!important}
 .iv-rows>.iv-row{content-visibility:auto;contain-intrinsic-size:auto 46px}
+.rj-pick{cursor:pointer;font-family:inherit;width:100%}.rj-pick:hover{filter:brightness(1.25);box-shadow:0 0 0 2px color-mix(in srgb,var(--tc) 35%,transparent)}
+.rj-pop{position:fixed;z-index:80;width:250px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:7px}
+.rj-pop-h{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding:2px 4px}.rj-pop-h b{color:var(--text);letter-spacing:0;font-size:13px;margin-left:4px}
+.rj-pop-l{display:flex;flex-direction:column;gap:5px}.rj-pop button{font:inherit;font-size:13px;font-weight:700;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;display:flex;justify-content:space-between}
+.rj-pop button:hover:not(:disabled){border-color:#F87171;color:#F87171}.rj-pop button[aria-pressed="true"]{background:color-mix(in srgb,#F87171 16%,transparent);border-color:#F87171;color:#F87171}.rj-pop button:disabled{opacity:.4;cursor:not-allowed}
+.rj-pop .rj-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.rj-pop .rj-seg button{justify-content:center;padding:9px 4px;font-size:12px}
+.rj-pop em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:6px;margin-top:2px}.rj-pop em i{font-style:normal;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;background:var(--panel-2);border:1px solid var(--line);color:var(--text)}.rj-pop em.done i{background:#F87171;border-color:#F87171;color:#2a0606}
+.rj-pop .rj-pop-back{background:none;border:0;padding:4px;color:var(--muted);font-size:12px}
 .rj-bulk{min-height:200px}@keyframes rjNudge{0%,100%{transform:none}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}.rj-nudge{animation:rjNudge .45s;background:color-mix(in srgb,#FFB020 10%,transparent);border-radius:0 10px 10px 0}.rj-go{background:#F87171!important;color:#2a0606!important;border-color:#F87171!important}
 .rj-main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;align-items:start}
 .rj-rail{display:flex;flex-direction:column;gap:10px;position:sticky;top:12px}
@@ -1145,10 +1153,10 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 body.route-verify .wrap{max-width:none}
 .iv-res{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;min-height:420px;display:flex;flex-direction:column}
 .iv-res-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--dim)}.iv-res-h .search{width:260px}
-.iv-row>.cs{background:color-mix(in srgb,var(--accent) 26%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 60%,transparent);border-radius:6px;color:var(--text)}
-.iv-row>b.mono{justify-self:stretch!important;text-align:center;padding:5px 4px;border-radius:6px}
+.iv-row>.cs{background:Highlight!important;color:HighlightText!important;box-shadow:none;border-radius:2px}
+.iv-row>b.mono{justify-self:center!important;text-align:center;padding:1px 2px;border-radius:2px}
 .rj-reasons.off .rj-list>button{opacity:.55}.iv-row.need{background:color-mix(in srgb,#FFB020 5%,transparent)}
-.iv-rows .iv-row>b.mono,.iv-rows .iv-row>.iv-d,.iv-rows .iv-row>.iv-v,.iv-rows .iv-row>.iv-g,.iv-rows .iv-row>.iv-sp{cursor:cell;user-select:none;-webkit-user-select:none}
+.iv-rows .iv-row>b.mono,.iv-rows .iv-row>.iv-d,.iv-rows .iv-row>.iv-v,.iv-rows .iv-row>.iv-g,.iv-rows .iv-row>.iv-sp{cursor:text;user-select:none;-webkit-user-select:none}
 .iv-rows{overflow:auto;max-height:calc(100vh - 360px);min-height:300px}
 .iv-row,.iv-head{display:grid;grid-template-columns:118px 118px minmax(0,1fr) 150px 64px 92px;gap:12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px}
 .iv-head{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding-top:8px;padding-bottom:8px;background:var(--panel-2)}.iv-head .r{text-align:right}.iv-head .c{text-align:center}
@@ -1741,7 +1749,7 @@ function ivRejectView(){
   const tiles=`<div class="iv-tiles rej">${[['In the list',R.length,'#F87171'],['Needs a reason',need,'#FFB020'],['Value',money(val),'#FFB020'],['Not on sheet',off,'#A78BFA']].map(([l,v,c])=>`<div class="iv-tile" style="--tc:${c}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
   const list=`<section class="iv-res"><div class="iv-res-h"><span>${R.length} cert${R.length===1?'':'s'}${IV.po?` on PO ${esc(IV.po)}`:''}${sel.size?` · <b style="color:var(--accent)">${sel.size} highlighted</b>`:''}</span>${R.length?`<span class="rj-acts">${need?`<button class="btn sm ghost" id="rjSelNeed">Highlight ${need} without reason</button>`:''}<button class="btn sm ghost" id="rjCopy">${svg('dl',2)}Copy list</button><button class="btn sm iv-b clr" id="rjClr">${svg('x',2.4)}${IV.rjArm>Date.now()?'Tap again':'Clear list'}</button></span>`:''}</div>
     <div class="iv-head rj"><span>Reason</span><span>Cert</span><span>Description</span><span class="r">Comp</span><span class="r">By</span><span></span></div>
-    <div class="iv-rows">${R.length?R.map(x=>`<div class="iv-row rj${x.reason?'':' need'}" style="--tc:${x.reason?'#F87171':'#FFB020'}"><span class="iv-pill">${x.reason?esc(rjLabel(x)):'Needs reason'}</span><b class="mono${sel.has(x.cert)?' cs':''}">${esc(x.cert)}</b><span class="iv-d">${esc(x.desc||(x.onSheet?'':'Not on this PO’s sheet'))}</span><span class="iv-v">${x.val!=null?money(x.val):'—'}</span><span class="iv-at">${esc((x.by||'').split(' ')[0])} · ${esc(TF_HM.format(new Date(x.at)))}</span><button class="cl-del" data-rjdel="${esc(x.cert)}" aria-label="Remove ${esc(x.cert)}" title="Remove">${TRASH_SVG}</button></div>`).join(''):`<div class="iv-empty">${IV.po?'Scan certs on the left — they show up here':'Load a PO, then scan the certs you’re rejecting'}</div>`}</div></section>`;
+    <div class="iv-rows">${R.length?R.map(x=>`<div class="iv-row rj${x.reason?'':' need'}" style="--tc:${x.reason?'#F87171':'#FFB020'}"><button class="iv-pill rj-pick" data-rjpick="${esc(x.cert)}" title="Pick the reason">${x.reason?esc(rjLabel(x)):'Needs reason'} ▾</button><b class="mono${sel.has(x.cert)?' cs':''}">${esc(x.cert)}</b><span class="iv-d">${esc(x.desc||(x.onSheet?'':'Not on this PO’s sheet'))}</span><span class="iv-v">${x.val!=null?money(x.val):'—'}</span><span class="iv-at">${esc((x.by||'').split(' ')[0])} · ${esc(TF_HM.format(new Date(x.at)))}</span><button class="cl-del" data-rjdel="${esc(x.cert)}" aria-label="Remove ${esc(x.cert)}" title="Remove">${TRASH_SVG}</button></div>`).join(''):`<div class="iv-empty">${IV.po?'Scan certs on the left — they show up here':'Load a PO, then scan the certs you’re rejecting'}</div>`}</div></section>`;
   return `<div id="rjWrap">${tiles}<div class="rj-main">${rjRail()}${list}</div></div>`; }
 function rjRail(){
   const cur=IV.rejReason, n=rjSel().size, on=!!IV.po, bk=IV.rjMode==='bulk';
@@ -1771,7 +1779,25 @@ function bindRail(){
     bt.onpaste=()=>setTimeout(()=>take(true),0); }
   const f=$('#rjForm'); if(f) f.onsubmit=e=>{ e.preventDefault(); const i=$('#rjIn'); const v=i.value; i.value=''; const l=grab(v); if(l.length) rjAddMany(l); else if(v.trim()) toast('That doesn’t look like a cert number'); };
   { const i=$('#rjIn'); if(i) i.onpaste=e=>{ const t=((e.clipboardData||window.clipboardData)||{getData:()=>''}).getData('text')||''; const l=grab(t); if(l.length>1){ e.preventDefault(); rjAddMany(l); } }; } }
+function rjPopClose(){ const p=$('#rjPop'); if(p) p.remove(); document.removeEventListener('mousedown',rjPopOut,true); document.removeEventListener('keydown',rjPopEsc,true); }
+function rjPopOut(e){ if(!e.target.closest('#rjPop,.rj-pick')) rjPopClose(); }
+function rjPopEsc(e){ if(e.key==='Escape') rjPopClose(); }
+function rjPopOpen(btn,cert){ rjPopClose(); const st={r:null,side:null};
+  const p=document.createElement('div'); p.id='rjPop'; p.className='rj-pop'; document.body.appendChild(p);
+  const place=()=>{ const b=btn.getBoundingClientRect(), h=p.offsetHeight, w=p.offsetWidth; let top=b.bottom+6; if(top+h>innerHeight-8) top=Math.max(8,b.top-h-6); p.style.top=top+'px'; p.style.left=Math.min(innerWidth-w-8,Math.max(8,b.left))+'px'; };
+  const done=(reason,side,dmg)=>{ const x=(IV.rejects||[]).find(y=>y.cert===cert); if(!x) return rjPopClose(); x.reason=reason; if(reason==='Damaged slab'){ x.side=side; x.dmg=dmg; } else { delete x.side; delete x.dmg; }
+    rjSel().delete(cert); IV.rjFresh=0; rjPopClose(); ivSave(); rjRefresh(); toast(`${cert} → ${rjLabel(x)}`); };
+  const draw=()=>{ p.innerHTML=`<div class="rj-pop-h">Cert <b class="mono">${esc(cert)}</b></div>`+(st.r!=='Damaged slab'
+      ?`<div class="rj-pop-l">${REJ_REASONS.map(r=>`<button data-pr="${esc(r)}">${esc(r)}${r==='Damaged slab'?'<i>›</i>':''}</button>`).join('')}</div>`
+      :`<button class="rj-pop-back" data-pback>‹ Damaged slab</button><em class="${st.side?'done':''}"><i>1</i>Side</em><div class="rj-seg">${REJ_SIDES.map(v=>`<button data-ps="${v}" aria-pressed="${st.side===v}">${v}</button>`).join('')}</div>
+         <em><i>2</i>Issue</em><div class="rj-seg">${REJ_DMG.map(v=>`<button data-pd="${v}"${st.side?'':' disabled'}>${v}</button>`).join('')}</div>`);
+    p.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{ if(b.dataset.pr==='Damaged slab'){ st.r='Damaged slab'; draw(); } else done(b.dataset.pr); });
+    p.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{ st.side=b.dataset.ps; draw(); });
+    p.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>done('Damaged slab',st.side,b.dataset.pd));
+    const bk=p.querySelector('[data-pback]'); if(bk) bk.onclick=()=>{ st.r=null; st.side=null; draw(); }; place(); };
+  draw(); setTimeout(()=>{ document.addEventListener('mousedown',rjPopOut,true); document.addEventListener('keydown',rjPopEsc,true); },0); }
 function bindRejList(){
+  document.querySelectorAll('[data-rjpick]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const open=$('#rjPop'); if(open&&open.dataset.for===b.dataset.rjpick){ rjPopClose(); return; } rjPopOpen(b,b.dataset.rjpick); const p=$('#rjPop'); if(p) p.dataset.for=b.dataset.rjpick; });
   document.querySelectorAll('[data-rjdel]').forEach(b=>b.onclick=()=>{ IV.rejects=(IV.rejects||[]).filter(x=>x.cert!==b.dataset.rjdel); rjSel().delete(b.dataset.rjdel); ivSave(); rjRefresh(); toast('Removed'); });
   const sn=$('#rjSelNeed'); if(sn) sn.onclick=()=>{ const s=rjSel(); s.clear(); IV.rjFresh=0; rjNeeds().forEach(x=>s.add(x.cert)); rjRefresh(); };
   const cp=$('#rjCopy'); if(cp) cp.onclick=async()=>{ const t=['Cert\tReason\tDescription\tComp\tBy\tTime'].concat((IV.rejects||[]).map(x=>[x.cert,x.reason?rjLabel(x):'Needs reason',x.desc||'',x.val??'',x.by||'',new Date(x.at).toLocaleString('en-US')].join('\t'))).join('\n'); try{ await navigator.clipboard.writeText(t); toast('Reject list copied — paste into a sheet'); }catch(e){ toast('Copy failed'); } };
@@ -1787,7 +1813,7 @@ const csClear=()=>{ CS.rows=null; CS.a=CS.b=-1; csPaint(); };
 const csVals=()=>{ if((!CS.rows||!CS.rows.isConnected)&&IV.tab==='reject'&&rjSel().size) return [...rjSel()]; if(!CS.rows||!CS.rows.isConnected||CS.a<0) return []; const c=csCells(), lo=Math.min(CS.a,CS.b), hi=Math.max(CS.a,CS.b); return c.slice(lo,hi+1).map(el=>el.textContent.replace(/✓/g,'').trim()).filter(Boolean); };
 const csIndexAt=(x,y)=>{ const rs=[...CS.rows.querySelectorAll('.iv-row')]; if(!rs.length) return -1; const el=document.elementFromPoint(x,y), row=el&&el.closest('.iv-row');
   if(row&&CS.rows.contains(row)) return rs.indexOf(row); const bx=CS.rows.getBoundingClientRect(); return y<bx.top+4?Math.max(0,CS.b-1):y>bx.bottom-4?Math.min(rs.length-1,CS.b+1):CS.b; };
-document.addEventListener('mousedown',e=>{ if(e.button!==0) return; const rows=e.target.closest('.iv-rows'); const col=rows&&IV_COLS.find(([,q])=>e.target.closest('.iv-row>'+q));
+document.addEventListener('mousedown',e=>{ if(e.button!==0||e.target.closest('.rj-pick,#rjPop')) return; const rows=e.target.closest('.iv-rows'); const col=rows&&IV_COLS.find(([,q])=>e.target.closest('.iv-row>'+q));
   if(!col){ if(!e.target.closest('.cs')) csClear(); return; }
   e.preventDefault(); try{ window.getSelection().removeAllRanges(); }catch(_){} if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)) document.activeElement.blur();
   const rs=[...rows.querySelectorAll('.iv-row')], i=rs.indexOf(e.target.closest('.iv-row'));
@@ -1819,7 +1845,7 @@ function bindVerify(){
   if(bt){ bt.oninput=e=>{ IV.bulk=bt.value; const k=ivBulkCount(); const n2=$('#ivBulkN'); if(n2) n2.textContent=`${k} cert${k===1?'':'s'} ready`;
       // a scanner that doesn't send Enter: when the typing stops on a full cert, start the next line
       clearTimeout(bulkT); if(e&&e.inputType!=='insertFromPaste'&&/\d{6,}$/.test(bt.value)&&bt.selectionEnd===bt.value.length) bulkT=setTimeout(bulkNL,350); };
-    bt.onpaste=()=>setTimeout(()=>{ bulkNL(); bt.oninput({}); },0);
+    bt.onpaste=()=>setTimeout(()=>{ bulkNL(); bt.oninput({}); if(ivBulkCount()&&bg&&!bg.disabled) bg.click(); },0);
     bt.onkeydown=e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); bg&&bg.click(); } };
     if(document.activeElement!==bt){ bt.focus(); bt.selectionStart=bt.selectionEnd=bt.value.length; } }
   if(bg) bg.onclick=()=>{ const t=ivBulkList(); if(!t.length){ toast('Scan or paste some cert numbers first'); return; }
