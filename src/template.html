@@ -1158,7 +1158,7 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .lp-pills button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.lp-pills button[aria-pressed="true"] i{color:var(--accent-ink);opacity:.75}
 .lp-qh{margin:22px 0 10px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}.lp-qh b{margin-left:6px;color:var(--accent)}
 .lp-prev{display:flex;flex-wrap:wrap;gap:18px}.lp-pv{display:flex;flex-direction:column;gap:8px;width:216px}
-.lp-sheet{width:216px;height:346px;background:#fff;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.45);overflow:hidden}
+.lp-sheet{width:216px;height:302px;background:#fff;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.45);overflow:hidden}
 .lp-sheet .lpv{transform:scale(.9);transform-origin:0 0;pointer-events:none}
 .lp-pvbar{display:flex;align-items:flex-end;gap:6px}.lp-pvbar .lp-qty{width:58px}.lp-pvbar .lp-one{flex:1;justify-content:center}
 .lp-cap{font-size:11.5px;color:var(--dim);font-weight:700}
@@ -1851,17 +1851,21 @@ function lpBucketInfo(k){ const bk=r=>r.bucket||((+ivVal(r)||0)>=500?'hi':(+ivVa
   good.forEach(r=>{ const t=String(r.sport||'').trim(); if(!t) return; const a=LP_ABBR[t.toLowerCase()]||LP_ABBR[t.replace(/\s*\(.*\)\s*/g,'').toLowerCase()]||t.replace(/\s*\(.*\)\s*/g,'').slice(0,3).toUpperCase(); sp[a]=(sp[a]||0)+1; });
   return { all:rows.length, count:good.length, cat:Object.entries(sp).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,3).join(' ') }; }
 const LP_DOL={HIGH:'$500+',MID:'$100-$499',LOW:'$10-$99'};
-const LP_W=2.5, LP_H=4; // label page in inches (portrait); the label is drawn LP_H × LP_W and turned on its side
-function lpLabelHtml(l){ const lines=[`PO ${l.po||''}`,l.range?`${l.range} ${LP_DOL[l.range]||''}`.trim():'',l.cat||'',l.count?`${l.count} ${l.type==='RAW'?'RAW':'SL'}`:(l.type==='RAW'?'RAW':'')].filter(Boolean);
-  return `<div class="lpl"><div class="lpl-b lpl-out"><span>Out Of?</span></div><div class="lpl-mid">${lines.map(t=>`<div${/\$/.test(t)?' class="rg"':''}>${esc(t)}</div>`).join('')}</div><div class="lpl-side"><div class="lpl-b"><span>Category?</span></div><div class="lpl-b"><span>Notes</span>${l.part?`<b class="lpl-part">${esc(l.part)}</b>`:''}</div></div><div class="lpl-foot">#</div></div>`; }
+const LP_W=2.5, LP_H=3.5; // label page in inches (portrait); the label is drawn LP_H × LP_W and turned on its side
+const LP_NAME=Object.fromEntries(LP_CATS.map(([n,c])=>[c,n]));
+function lpLabelHtml(l){ const codes=String(l.cat||'').toUpperCase().split(/[\s,\/]+/).filter(Boolean), names=codes.map(c=>LP_NAME[c]||c).join(' / ');
+  const lines=[[`PO ${l.po||''}`,''],[l.range?`${l.range} ${LP_DOL[l.range]||''}`.trim():'','rg'],[names,'nm'+(names.length>22?' xs':names.length>13?' sm':'')],[l.count?`${l.count} ${l.type==='RAW'?'RAW':'SL'}`:(l.type==='RAW'?'RAW':''),'']].filter(x=>x[0]);
+  const cb=codes.join(' '), cbs=cb.length>9?' xs':cb.length>5?' sm':'';
+  return `<div class="lpl"><div class="lpl-b lpl-out"><span>Out Of?</span></div><div class="lpl-mid">${lines.map(([t,c])=>`<div${c?` class="${c}"`:''}>${esc(t)}</div>`).join('')}</div><div class="lpl-side"><div class="lpl-b"><span>Category?</span>${cb?`<b class="lpl-part lpl-cb${cbs}">${esc(cb)}</b>`:''}</div><div class="lpl-b"><span>Notes</span>${l.part?`<b class="lpl-part">${esc(l.part)}</b>`:''}</div></div><div class="lpl-foot">#</div></div>`; }
 function lpCss(sc){ const p=sc?sc+' ':''; return (sc?`${sc}{font-family:"Courier New",Courier,monospace;color:#000}${sc} *{box-sizing:border-box}`:`@page{size:${LP_W}in ${LP_H}in;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:"Courier New",Courier,monospace;color:#000}`)+
   `${p}.pg{width:${LP_W}in;height:${LP_H}in;position:relative;overflow:hidden;background:#fff;page-break-after:always;break-after:page}${p}.pg:last-child{page-break-after:auto;break-after:auto}
-  ${p}.lpl{position:absolute;left:50%;top:50%;width:${LP_H}in;height:${LP_W}in;transform:translate(-50%,-50%) rotate(90deg);display:grid;grid-template-columns:.74in 1fr .74in;grid-template-rows:1fr .38in;gap:0 .06in;padding:.1in .11in .08in}
-  ${p}.lpl-b{border:2px solid #000;height:.7in;position:relative}${p}.lpl-b span{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:7pt}
-  ${p}.lpl-out{grid-column:1;grid-row:1;align-self:start}${p}.lpl-side{grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:.06in}
-  ${p}.lpl-mid{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:20pt;line-height:1.12;text-align:center;letter-spacing:.5px}
-  ${p}.lpl-mid .rg{font-size:15pt}${p}.lpl-part{position:absolute;left:0;right:0;top:.17in;text-align:center;font-size:19pt;font-weight:700}
-  ${p}.lpl-foot{grid-column:1/4;grid-row:2;border:2px solid #000;display:flex;align-items:center;padding:0 .08in;font-weight:700;font-size:15pt;margin-top:.05in}`; }
+  ${p}.lpl{position:absolute;left:50%;top:50%;width:${LP_H}in;height:${LP_W}in;transform:translate(-50%,-50%) rotate(90deg);display:grid;grid-template-columns:.68in 1fr .68in;grid-template-rows:1fr .34in;gap:0 .05in;padding:.09in .09in .07in}
+  ${p}.lpl-b{border:2px solid #000;height:.66in;position:relative;overflow:hidden}${p}.lpl-b span{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:6.5pt}
+  ${p}.lpl-out{grid-column:1;grid-row:1;align-self:start}${p}.lpl-side{grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:.05in}
+  ${p}.lpl-mid{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:18pt;line-height:1.12;text-align:center;letter-spacing:.3px;overflow:hidden}
+  ${p}.lpl-mid .rg{font-size:13pt}${p}.lpl-mid .nm{font-size:15pt}${p}.lpl-mid .nm.sm{font-size:12pt}${p}.lpl-mid .nm.xs{font-size:9.5pt;line-height:1.15}
+  ${p}.lpl-part{position:absolute;left:0;right:0;top:.16in;text-align:center;font-size:17pt;font-weight:700;line-height:1.05}${p}.lpl-cb.sm{font-size:12pt}${p}.lpl-cb.xs{font-size:8.5pt;top:.15in;padding:0 2px;word-break:break-word}
+  ${p}.lpl-foot{grid-column:1/4;grid-row:2;border:2px solid #000;display:flex;align-items:center;padding:0 .07in;font-weight:700;font-size:14pt;margin-top:.05in}`; }
 const LP_CSS=lpCss('');
 function lpDoc(labs,title){ return `<!doctype html><html><head><title>${esc(title||'Labels')}</title><style>${LP_CSS}</style></head><body>${labs.map(h=>`<div class="pg">${h}</div>`).join('')}</body></html>`; }
 function lpView(){ if(!document.getElementById('lpvCss')){ const st=document.createElement('style'); st.id='lpvCss'; st.textContent=lpCss('.lpv'); document.head.appendChild(st); } const f=lpF(), Q=lpQ(), have=IV.rows&&IV.rows.length;
@@ -1907,12 +1911,12 @@ function bindLabel(){ if(IV.tab!=='label') return; const f=lpF();
   document.querySelectorAll('[data-lped]').forEach(b=>b.onclick=()=>{ const l=lpQ().splice(+b.dataset.lped,1)[0]; lpSave(); IV.lpf={po:l.po,range:l.range,cat:l.cat,count:l.count,part:l.part||'',fill:'',type:l.type||'SL'}; refreshIV(); });
   const pr=$('#lpPrint'); if(pr) pr.onclick=()=>lpPrint(lpQ());
   document.querySelectorAll('[data-lpone]').forEach(b=>b.onclick=()=>{ const l=lpQ()[+b.dataset.lpone]; if(l) lpPrint([l]); }); }
-// 2.5 in wide × 4 in tall page; the 4×2.5 label is turned on its side to fit, like the printed yellow labels
+// 2.5 in wide × 3.5 in tall page; the 3.5×2.5 label is turned on its side to fit, like the printed yellow labels
 function lpPrint(Q){ if(!Q.length) return; const labs=[]; Q.forEach(l=>{ for(let i=0;i<(+l.qty||1);i++) labs.push(lpLabelHtml(l)); });
   const ifr=document.createElement('iframe'); ifr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(ifr);
   const d=ifr.contentWindow.document; d.open(); d.write(lpDoc(labs,'Labels PO '+(Q[0].po||''))); d.close();
   setTimeout(()=>{ try{ ifr.contentWindow.focus(); ifr.contentWindow.print(); }catch(e){ toast('Print blocked · '+e.message,6000,'err'); } setTimeout(()=>ifr.remove(),60000); },250);
-  toast(`Printing ${labs.length} label${labs.length===1?'':'s'} · pick the label printer (2.5 × 4 in)`); }
+  toast(`Printing ${labs.length} label${labs.length===1?'':'s'} · pick the label printer (2.5 × 3.5 in)`); }
 // Item Verify camera (inline, in the scan panel): a barcode read fills the cert box and is checked against the PO sheet
 let ivCamStream=null, ivCamT=null, ivCamLast={c:'',t:0}, ivCamBusy=false;
 async function ivCamOpen(){ if(IV.cam){ ivCamClose(); return; } IV.cam=true; refreshIV();
