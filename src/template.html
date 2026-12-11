@@ -1158,8 +1158,8 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .lp-pills button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.lp-pills button[aria-pressed="true"] i{color:var(--accent-ink);opacity:.75}
 .lp-qh{margin:22px 0 10px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}.lp-qh b{margin-left:6px;color:var(--accent)}
 .lp-prev{display:flex;flex-wrap:wrap;gap:18px}.lp-pv{display:flex;flex-direction:column;gap:8px;width:216px}
-.lp-sheet{width:216px;height:360px;background:#fff;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.45);overflow:hidden}
-.lp-sheet iframe{width:288px;height:480px;border:0;transform:scale(.75);transform-origin:0 0;pointer-events:none;background:#fff}
+.lp-sheet{width:216px;height:346px;background:#fff;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.45);overflow:hidden}
+.lp-sheet .lpv{transform:scale(.9);transform-origin:0 0;pointer-events:none}
 .lp-pvbar{display:flex;align-items:flex-end;gap:6px}.lp-pvbar .lp-qty{width:58px}.lp-pvbar .lp-one{flex:1;justify-content:center}
 .lp-cap{font-size:11.5px;color:var(--dim);font-weight:700}
 .lp-qrow{display:grid;grid-template-columns:70px 480px 40px;gap:12px;align-items:start;margin-bottom:14px}.lp-qty{display:flex;flex-direction:column;gap:6px;font-size:10.5px;font-weight:800;color:var(--dim);text-transform:uppercase;text-align:center}.lp-qty .inp{text-align:center;padding:8px}
@@ -1851,11 +1851,22 @@ function lpBucketInfo(k){ const bk=r=>r.bucket||((+ivVal(r)||0)>=500?'hi':(+ivVa
   good.forEach(r=>{ const t=String(r.sport||'').trim(); if(!t) return; const a=LP_ABBR[t.toLowerCase()]||LP_ABBR[t.replace(/\s*\(.*\)\s*/g,'').toLowerCase()]||t.replace(/\s*\(.*\)\s*/g,'').slice(0,3).toUpperCase(); sp[a]=(sp[a]||0)+1; });
   return { all:rows.length, count:good.length, cat:Object.entries(sp).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,3).join(' ') }; }
 const LP_DOL={HIGH:'$500+',MID:'$100-$499',LOW:'$10-$99'};
-function lpLabelHtml(l,print){ const lines=[`PO ${l.po||''}`,l.range?`${l.range} ${LP_DOL[l.range]||''}`.trim():'',l.cat||'',l.count?`${l.count} ${l.type==='RAW'?'RAW':'SL'}`:(l.type==='RAW'?'RAW':'')].filter(Boolean);
-  return `<div class="lp-lab${print?' pr':''}"><div class="lp-b lp-out"><span>Out Of?</span></div><div class="lp-mid">${lines.map(t=>`<div${/\$/.test(t)?' class="rg"':''}>${esc(t)}</div>`).join('')}</div><div class="lp-side"><div class="lp-b"><span>Category?</span></div><div class="lp-b"><span>Notes</span>${l.part?`<b class="lp-part">${esc(l.part)}</b>`:''}</div></div><div class="lp-foot">#</div></div>`; }
-function lpView(){ const f=lpF(), Q=lpQ(), have=IV.rows&&IV.rows.length;
+const LP_W=2.5, LP_H=4; // label page in inches (portrait); the label is drawn LP_H × LP_W and turned on its side
+function lpLabelHtml(l){ const lines=[`PO ${l.po||''}`,l.range?`${l.range} ${LP_DOL[l.range]||''}`.trim():'',l.cat||'',l.count?`${l.count} ${l.type==='RAW'?'RAW':'SL'}`:(l.type==='RAW'?'RAW':'')].filter(Boolean);
+  return `<div class="lpl"><div class="lpl-b lpl-out"><span>Out Of?</span></div><div class="lpl-mid">${lines.map(t=>`<div${/\$/.test(t)?' class="rg"':''}>${esc(t)}</div>`).join('')}</div><div class="lpl-side"><div class="lpl-b"><span>Category?</span></div><div class="lpl-b"><span>Notes</span>${l.part?`<b class="lpl-part">${esc(l.part)}</b>`:''}</div></div><div class="lpl-foot">#</div></div>`; }
+function lpCss(sc){ const p=sc?sc+' ':''; return (sc?`${sc}{font-family:"Courier New",Courier,monospace;color:#000}${sc} *{box-sizing:border-box}`:`@page{size:${LP_W}in ${LP_H}in;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:"Courier New",Courier,monospace;color:#000}`)+
+  `${p}.pg{width:${LP_W}in;height:${LP_H}in;position:relative;overflow:hidden;background:#fff;page-break-after:always;break-after:page}${p}.pg:last-child{page-break-after:auto;break-after:auto}
+  ${p}.lpl{position:absolute;left:50%;top:50%;width:${LP_H}in;height:${LP_W}in;transform:translate(-50%,-50%) rotate(90deg);display:grid;grid-template-columns:.74in 1fr .74in;grid-template-rows:1fr .38in;gap:0 .06in;padding:.1in .11in .08in}
+  ${p}.lpl-b{border:2px solid #000;height:.7in;position:relative}${p}.lpl-b span{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:7pt}
+  ${p}.lpl-out{grid-column:1;grid-row:1;align-self:start}${p}.lpl-side{grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:.06in}
+  ${p}.lpl-mid{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:20pt;line-height:1.12;text-align:center;letter-spacing:.5px}
+  ${p}.lpl-mid .rg{font-size:15pt}${p}.lpl-part{position:absolute;left:0;right:0;top:.17in;text-align:center;font-size:19pt;font-weight:700}
+  ${p}.lpl-foot{grid-column:1/4;grid-row:2;border:2px solid #000;display:flex;align-items:center;padding:0 .08in;font-weight:700;font-size:15pt;margin-top:.05in}`; }
+const LP_CSS=lpCss('');
+function lpDoc(labs,title){ return `<!doctype html><html><head><title>${esc(title||'Labels')}</title><style>${LP_CSS}</style></head><body>${labs.map(h=>`<div class="pg">${h}</div>`).join('')}</body></html>`; }
+function lpView(){ if(!document.getElementById('lpvCss')){ const st=document.createElement('style'); st.id='lpvCss'; st.textContent=lpCss('.lpv'); document.head.appendChild(st); } const f=lpF(), Q=lpQ(), have=IV.rows&&IV.rows.length;
   const fill=['hi','mid','low'].map(k=>{ const b=have?lpBucketInfo(k):{all:0,count:0}; return `<button class="lp-fill" data-lpfill="${k}" style="--tc:${IV_T[k].c}" aria-pressed="${f.range===LP_RANGE[k]}"><b>${LP_RANGE[k]}</b><span>${IV_T[k].l}</span>${have?`<em>${b.count}</em>`:''}</button>`; }).join('');
-  return `<section class="lp"><p class="hint" style="margin:0 0 12px">Fill fields, queue labels, then print. The fill buttons use PO ${esc(IV.po||'—')}’s sheet: cards in that bucket, minus rejects and did-not-pass.</p>
+  return `<section class="lp"><p class="hint" style="margin:0 0 12px">Fill fields, queue labels, then print. Tap a range, pick the category, then add to the queue.</p>
   <div class="lp-card"><div class="lp-grid">
       <label class="w2"><span>PO #</span><input class="inp" id="lpPo" value="${esc(f.po)}"></label>
       <div class="w2 lp-f"><span class="lp-l">$ Range <i>tap to fill from the sheet</i></span><div class="lp-fills">${fill}</div><select class="inp" id="lpRange" style="margin-top:8px"><option value="">Select…</option>${['HIGH','MID','LOW'].map(v=>`<option${f.range===v?' selected':''}>${v}</option>`).join('')}</select></div>
@@ -1869,9 +1880,9 @@ function lpView(){ const f=lpF(), Q=lpQ(), have=IV.rows&&IV.rows.length;
     </div>
     <div class="lp-btns"><button class="btn lp-add" id="lpAdd">+ Add to Queue</button><button class="btn lp-print" id="lpPrint"${Q.length?'':' disabled'}>${svg('dl',2)}Print All${Q.length?` (${Q.reduce((a,l)=>a+(+l.qty||1),0)})`:''}</button><button class="btn ghost" id="lpClear">Clear</button></div></div>
   <div class="lp-qh">Label queue ${Q.length?`<b>${Q.length}</b>`:''}</div>
-  ${Q.length?`<div class="lp-prev">${Q.map((l,i)=>`<div class="lp-pv"><div class="lp-sheet"><iframe title="Print preview" tabindex="-1" srcdoc="${esc(lpDoc([lpLabelHtml(l,true)]))}"></iframe></div>
+  ${Q.length?`<div class="lp-prev">${Q.map((l,i)=>`<div class="lp-pv"><div class="lp-sheet"><div class="lpv"><div class="pg">${lpLabelHtml(l)}</div></div></div>
     <div class="lp-pvbar"><label class="lp-qty"><span>Qty</span><input class="inp" type="number" min="1" max="50" value="${+l.qty||1}" data-lpqty="${i}"></label><button class="btn sm lp-one" data-lpone="${i}">${svg('dl',2)}Print</button><button class="lp-ed" data-lped="${i}" title="Edit">✎</button><button class="lp-del" data-lpdel="${i}" title="Remove">✕</button></div>
-    <div class="lp-cap">${esc(l.range||'')} · ${esc(l.cat||'')} · ${esc(l.count||'')} ${esc(l.type||'SL')}${l.part?' · '+esc(l.part):''}</div></div>`).join('')}</div>`:`<div class="iv-empty" style="padding:30px">No labels yet — tap HIGH / MID / LOW to fill, then “Add to Queue”.</div>`}</section>`; }
+    <div class="lp-cap">${esc([l.range,l.cat,`${l.count||''} ${l.type||'SL'}`.trim(),l.part].filter(Boolean).join(' · '))}</div></div>`).join('')}</div>`:`<div class="iv-empty" style="padding:30px">No labels yet — tap HIGH / MID / LOW to fill, then “Add to Queue”.</div>`}</section>`; }
 function bindLabel(){ if(IV.tab!=='label') return; const f=lpF();
   const sync=()=>{ f.po=$('#lpPo').value.trim(); f.range=$('#lpRange').value; f.cat=$('#lpCat').value.trim().toUpperCase(); f.count=$('#lpCount').value.replace(/[^\d]/g,''); f.part=$('#lpPart').value.trim().toUpperCase(); };
   document.querySelectorAll('[data-lpcat]').forEach(b=>b.onclick=()=>{ sync(); const c=b.dataset.lpcat, cur=f.cat.split(/[\s,]+/).filter(Boolean); f.cat=(cur.includes(c)?cur.filter(x=>x!==c):cur.concat(c)).join(' '); refreshIV(); });
@@ -1888,7 +1899,7 @@ function bindLabel(){ if(IV.tab!=='label') return; const f=lpF();
   document.querySelectorAll('[data-lppart]').forEach(b=>b.onclick=()=>{ sync(); f.part=f.part===b.dataset.lppart?'':b.dataset.lppart; refreshIV(); });
   document.querySelectorAll('[data-lpcount]').forEach(b=>b.onclick=()=>{ sync(); f.count=b.dataset.lpcount; refreshIV(); });
   ['#lpPo','#lpRange','#lpCount','#lpPart'].forEach(id=>{ const e=$(id); if(e) e.oninput=e.onchange=sync; });
-  document.querySelectorAll('[data-lpfill]').forEach(b=>b.onclick=()=>{ sync(); const k=b.dataset.lpfill, x=IV.rows&&IV.rows.length?lpBucketInfo(k):{}; f.range=LP_RANGE[k]; if(!f.count) f.count='120'; if(x.cat) f.cat=x.cat; if(!f.po) f.po=IV.po||''; refreshIV(); });
+  document.querySelectorAll('[data-lpfill]').forEach(b=>b.onclick=()=>{ sync(); const k=b.dataset.lpfill, x=IV.rows&&IV.rows.length?lpBucketInfo(k):{}; f.range=LP_RANGE[k]; if(!f.count) f.count='120'; if(!f.po) f.po=IV.po||''; refreshIV(); });
   const add=$('#lpAdd'); if(add) add.onclick=()=>{ sync(); if(!f.po||!f.range){ toast('Fill the PO # and $ Range first'); return; } lpQ().push({po:f.po,range:f.range,cat:f.cat,count:f.count,part:f.part,type:f.type||'SL',qty:1}); lpSave(); IV.lpf={po:f.po,range:'',cat:'',count:'120',part:'',fill:'',type:f.type||'SL'}; refreshIV(); };
   const cl=$('#lpClear'); if(cl) cl.onclick=()=>{ IV.lpf=null; refreshIV(); };
   document.querySelectorAll('[data-lpqty]').forEach(e=>e.onchange=()=>{ const q=lpQ()[+e.dataset.lpqty]; if(q){ q.qty=Math.max(1,Math.min(50,+e.value||1)); lpSave(); refreshIV(); } });
@@ -1896,23 +1907,12 @@ function bindLabel(){ if(IV.tab!=='label') return; const f=lpF();
   document.querySelectorAll('[data-lped]').forEach(b=>b.onclick=()=>{ const l=lpQ().splice(+b.dataset.lped,1)[0]; lpSave(); IV.lpf={po:l.po,range:l.range,cat:l.cat,count:l.count,part:l.part||'',fill:'',type:l.type||'SL'}; refreshIV(); });
   const pr=$('#lpPrint'); if(pr) pr.onclick=()=>lpPrint(lpQ());
   document.querySelectorAll('[data-lpone]').forEach(b=>b.onclick=()=>{ const l=lpQ()[+b.dataset.lpone]; if(l) lpPrint([l]); }); }
-// 3 in wide × 5 in tall page; the 5×3 label is turned on its side to fit, like the printed yellow labels
-const LP_CSS=`@page{size:3in 5in;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:"Courier New",Courier,monospace;color:#000}
-  .pg{width:3in;height:5in;position:relative;overflow:hidden;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}
-  .lp-lab{position:absolute;left:50%;top:50%;width:5in;height:3in;transform:translate(-50%,-50%) rotate(90deg);display:grid;grid-template-columns:.95in 1fr .95in;grid-template-rows:1fr .5in;gap:0 .08in;padding:.12in .14in .1in}
-  .lp-b{border:2px solid #000;height:.9in;position:relative}.lp-b span{position:absolute;top:3px;left:0;right:0;text-align:center;font-size:9pt}
-  .lp-out{grid-column:1;grid-row:1;align-self:start}.lp-side{grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:.08in}
-  .lp-mid{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:26pt;line-height:1.12;text-align:center;letter-spacing:1px}
-  .lp-foot{grid-column:1/4;grid-row:2;border:2px solid #000;display:flex;align-items:center;padding:0 .1in;font-weight:700;font-size:20pt;margin-top:.06in}
-  .lp-mid .rg{font-size:21pt}
-  .lp-part{position:absolute;left:0;right:0;top:.22in;text-align:center;font-size:26pt;font-weight:700}`;
-function lpDoc(labs,title){ return `<!doctype html><html><head><title>${esc(title||'Labels')}</title><style>${LP_CSS}</style></head><body>${labs.map(h=>`<div class="pg">${h}</div>`).join('')}</body></html>`; }
-function lpPrint(Q){ if(!Q.length) return; const labs=[]; Q.forEach(l=>{ for(let i=0;i<(+l.qty||1);i++) labs.push(lpLabelHtml(l,true)); });
-  const css=LP_CSS;
+// 2.5 in wide × 4 in tall page; the 4×2.5 label is turned on its side to fit, like the printed yellow labels
+function lpPrint(Q){ if(!Q.length) return; const labs=[]; Q.forEach(l=>{ for(let i=0;i<(+l.qty||1);i++) labs.push(lpLabelHtml(l)); });
   const ifr=document.createElement('iframe'); ifr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(ifr);
   const d=ifr.contentWindow.document; d.open(); d.write(lpDoc(labs,'Labels PO '+(Q[0].po||''))); d.close();
   setTimeout(()=>{ try{ ifr.contentWindow.focus(); ifr.contentWindow.print(); }catch(e){ toast('Print blocked · '+e.message,6000,'err'); } setTimeout(()=>ifr.remove(),60000); },250);
-  toast(`Printing ${labs.length} label${labs.length===1?'':'s'} · pick the 3×5 label printer`); }
+  toast(`Printing ${labs.length} label${labs.length===1?'':'s'} · pick the label printer (2.5 × 4 in)`); }
 // Item Verify camera (inline, in the scan panel): a barcode read fills the cert box and is checked against the PO sheet
 let ivCamStream=null, ivCamT=null, ivCamLast={c:'',t:0}, ivCamBusy=false;
 async function ivCamOpen(){ if(IV.cam){ ivCamClose(); return; } IV.cam=true; refreshIV();
