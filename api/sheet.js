@@ -78,7 +78,7 @@ module.exports = async (req, res) => {
         if (/\$?500\+?/.test(v) && !/\$?100/.test(v)) bucket = 'hi'; else if (/\$?100.*499/.test(v)) bucket = 'mid'; else if (/\$?10\b.*99|\$10-\$99/.test(v)) bucket = 'low';
       }
       let pass = -1; for (let k = ci - 1; k >= Math.max(0, ci - 4); k--) if (/^pass(ed)?$/i.test(H[k])) { pass = k; break; }
-      return { ci, grader: ci - 1, comp: find(/^comp$/i), ac: find(/^ac comp$/i), ev: find(/^cl ev/i), date: find(/last sale/i), conf: find(/confidence/i), desc: find(/^desc/i), sport: find(/^(sport|category|tcg)\b/i), bucket, pass };
+      return { ci, grader: ci - 1, comp: find(/^comp$/i), ac: find(/^ac comp$/i), ev: find(/^cl ev/i), date: find(/last sale/i), conf: find(/confidence/i), desc: find(/^desc/i), sport: find(/^(sport|category|tcg)\b/i), cost: find(/^(purchase (cost|price)|buy (cost|price)|cost|price paid)$/i), grade: find(/^grade$/i), bucket, pass };
     });
     const out = [];
     for (const rw of rows.slice(hi + 1)) for (const b of blocks) {
@@ -86,7 +86,7 @@ module.exports = async (req, res) => {
       if (cert.length < 6) continue;
       out.push({ cert, grader: String(rw[b.grader] || '').trim().toLowerCase(), comp: b.comp >= 0 ? money(rw[b.comp]) : null,
         acComp: b.ac >= 0 ? money(rw[b.ac]) : null, clEv: b.ev >= 0 ? money(rw[b.ev]) : null,
-        lastSale: b.date >= 0 ? String(rw[b.date] || '').trim() || null : null, confidence: b.conf >= 0 ? money(rw[b.conf]) : null, desc: b.desc >= 0 ? String(rw[b.desc] || '').trim().slice(0, 140) : '', sport: b.sport >= 0 ? String(rw[b.sport] || '').trim().slice(0, 40) : '', bucket: b.bucket, pass: b.pass >= 0 && /^(true|yes|x|✓|☑)$/i.test(String(rw[b.pass] || '').trim()) });
+        lastSale: b.date >= 0 ? String(rw[b.date] || '').trim() || null : null, confidence: b.conf >= 0 ? money(rw[b.conf]) : null, desc: b.desc >= 0 ? String(rw[b.desc] || '').trim().slice(0, 140) : '', sport: b.sport >= 0 ? String(rw[b.sport] || '').trim().slice(0, 40) : '', bucket: b.bucket, cost: b.cost >= 0 ? money(rw[b.cost]) : null, grade: b.grade >= 0 ? String(rw[b.grade] || '').trim().slice(0, 12) : '', pass: b.pass >= 0 && /^(true|yes|x|✓|☑)$/i.test(String(rw[b.pass] || '').trim()) });
     }
     // Purchase cost: the "Grand Total" row under the "SUM of Purchase Cost" column (TCG sheet → CC18, Sports sheet → CF18).
     // Falls back to SHEET_COST_CELL (default CC18) when those labels aren't found.
