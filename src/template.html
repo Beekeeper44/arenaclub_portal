@@ -1188,6 +1188,7 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .cr-del svg{width:16px;height:16px}.cr-del:hover{color:#F87171;border-color:color-mix(in srgb,#F87171 40%,transparent);background:color-mix(in srgb,#F87171 8%,transparent)}
 .cr-del.armed{color:#fff;background:#DC2626;border-color:#DC2626}.cr-del span:empty{display:none}
 .col-tile{position:relative}.col-tile .cr-del{position:absolute;top:8px;right:8px;background:var(--panel)}
+.iv-acts .snd-btn{height:32px;min-width:36px;padding:0 8px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer}
 .snd-btn{display:inline-flex;align-items:center;justify-content:center;min-width:40px}.snd-btn svg{width:18px;height:18px}.snd-btn[aria-pressed="false"]{opacity:.7}
 .tm-chip{color:var(--accent);font-weight:700}.tm-n{font-weight:600;color:var(--dim);font-size:12px;margin-left:6px}
 .tm-list{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}.tm-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
@@ -1832,14 +1833,14 @@ function ivScan(raw,quiet){ const cert=String(raw||'').replace(/\D/g,''); if(cer
   if(!IV.rows.length){ toast('Load a PO first'); return null; }
   const r=IV.map[cert], dupe=IV.scans.some(s=>s.cert===cert&&!s.dupe), v=ivVal(r), tier=ivRowTier(r);
   const s={cert,at:Date.now(),by:me?me.name:'',tier,val:v,desc:r?r.desc||'':'',dupe}; IV.scans.push(s); IV.last=s; ivSave(); return s; }
-function ivScanUI(raw){ const s=ivScan(raw); if(!s) return; rjCostSync(); try{ navigator.vibrate&&navigator.vibrate(s.tier==='nf'||s.dupe?[60,40,60]:30); }catch(e){} refreshIV(); }
+function ivScanUI(raw){ const s=ivScan(raw); if(!s){ scanSound(false); return; } rjCostSync(); scanSound(!(s.tier==='nf'||s.dupe)); refreshIV(); }
 function itemVerify(){
   const c=ivCounts(), sc=ivSheetCounts(), n=IV.rows.length, scanned=new Set(IV.scans.filter(s=>!s.dupe).map(s=>s.cert));
   const dnp=IV.rows.filter(r=>r.pass), missing=IV.rows.filter(r=>!r.pass&&!scanned.has(r.cert));
   const tot=IV.rows.reduce((a,r)=>a+(+ivVal(r)||0),0), dnpTot=dnp.reduce((a,r)=>a+(+ivVal(r)||0),0), keepTot=tot-dnpTot;
   const head=`<div class="iv-bar"><label class="iv-po"><span>PO #</span><input class="inp" id="ivPo" inputmode="numeric" placeholder="4735" value="${esc(IV.po)}" autocomplete="off"></label><button class="btn" id="ivLoad"${IV.loading?' disabled':''}>${IV.loading?'Loading…':'Load'}</button><button class="btn ghost sm" id="ivTest" title="Practise with 12 test certs and the printed test barcode sheet">Test PO</button>
     <span class="iv-sum">${IV.err?`<b class="bad">${esc(IV.err)}</b>`:n?`${IV.test?'<b class="ok">TEST PO</b> · ':''}<b>${n}</b> certs loaded · $500+: ${sc.hi} · $100–$499: ${sc.mid} · $10–$99: ${sc.low} · Total <b>${money(tot)}</b> · Did not pass: ${dnp.length} (${money(dnpTot)})${IV.cachedAge!=null?` · <span class="iv-cache">saved copy, ${IV.cachedAge<60?'just now':Math.round(IV.cachedAge/60)+' min old'} <button class="link" id="ivFresh">Refresh</button></span>`:''}${IV.verified?` · <b class="ok">Verified by ${esc(IV.verified.by)} ${esc(msgTime(IV.verified.at))}</b>`:''}`:'Type a PO from the Operations Order List and press Load'}</span>
-    <span class="iv-acts">${IV.url?`<a class="btn sm iv-b gosheet" href="${esc(IV.url)}" target="_blank" rel="noopener">${GS_ICON}Go to Sheet</a>`:''}${n&&IV.tab!=='reject'?`<button class="btn sm iv-b ver" id="ivVer">${svg('check',2.4)}${IV.verified?'Verified':'Mark Verified'}</button><button class="btn sm iv-b miss" id="ivMiss" aria-pressed="${IV.missing}">${svg('search',2.2)}Missing${missing.length?` (${missing.length})`:''}</button><button class="btn sm iv-b clr" id="ivClr">${svg('x',2.4)}${IV.clearArm>Date.now()?'Tap again':'Clear PO'}</button>`:''}</span></div>`;
+    <span class="iv-acts">${IV.url?`<a class="btn sm iv-b gosheet" href="${esc(IV.url)}" target="_blank" rel="noopener">${GS_ICON}Go to Sheet</a>`:''}${n&&IV.tab!=='reject'?`<button class="btn sm iv-b ver" id="ivVer">${svg('check',2.4)}${IV.verified?'Verified':'Mark Verified'}</button><button class="btn sm iv-b miss" id="ivMiss" aria-pressed="${IV.missing}">${svg('search',2.2)}Missing${missing.length?` (${missing.length})`:''}</button><button class="btn sm iv-b clr" id="ivClr">${svg('x',2.4)}${IV.clearArm>Date.now()?'Tap again':'Clear PO'}</button>`:''}${sndBtn()}</span></div>`;
   const tiles=`<div class="iv-tiles">${Object.entries(IV_T).map(([k,t])=>`<div class="iv-tile" style="--tc:${t.c}"><b>${c[k]}</b><span>${t.l}</span></div>`).join('')}</div>`;
   // three views: what's been scanned, everything on the sheet, or what's still missing
   const view=IV.missing?'missing':(IV.view||'scans'), scanOf={}; IV.scans.forEach(x=>{ if(!x.dupe&&!scanOf[x.cert]) scanOf[x.cert]=x; });
@@ -1980,12 +1981,12 @@ const rjBk=x=>{ if(x.bucket) return x.bucket; const r=IV.map&&IV.map[x.cert]; if
 const RJ_BKL={hi:'$500+',mid:'$100-$499',low:'$10-$99'};
 const rjSel=()=>IV.rjSel instanceof Set?IV.rjSel:(IV.rjSel=new Set());
 const rjNeeds=()=>(IV.rejects||[]).filter(x=>!x.reason);
-function ivReject(raw){ const cert=String(raw||'').replace(/\D/g,''); if(cert.length<6){ if(!IV.rjBatch) toast('That doesn’t look like a cert number'); return; }
+function ivReject(raw){ const cert=String(raw||'').replace(/\D/g,''); if(cert.length<6){ if(!IV.rjBatch){ scanSound(false); toast('That doesn’t look like a cert number'); } return; }
   if(!IV.po){ toast('Load a PO first'); return; }
-  IV.rejects=IV.rejects||[]; if(IV.rejects.some(x=>x.cert===cert)){ if(!IV.rjBatch) toast(`${cert} is already in the list`); return 'dupe'; }
+  IV.rejects=IV.rejects||[]; if(IV.rejects.some(x=>x.cert===cert)){ if(!IV.rjBatch){ scanSound(false); toast(`${cert} is already in the list`); } return 'dupe'; }
   const r=IV.map[cert]; IV.rejects.push({cert,reason:r?null:'Not on sheet',at:Date.now(),by:me?me.name:'',desc:r?r.desc||'':'',val:r?ivVal(r):null,onSheet:!!r,sport:r?r.sport||'':'',bucket:r?(r.bucket||((+ivVal(r)||0)>=500?'hi':(+ivVal(r)||0)>=100?'mid':'low')):null,cost:r?Math.round((+ivVal(r)||0)*ivRate(r)*100)/100:0});
-  try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){} ivSave(); rjCostSync(); if(!IV.rjBatch) rjRefresh(); return 'ok'; }
-function rjAddMany(list){ if(!list.length) return; setTimeout(()=>rjCostSync(),0); const c={ok:0,dupe:0}; IV.rjBatch=1; try{ list.forEach(x=>{ const r=ivReject(x); if(r) c[r]++; }); }finally{ IV.rjBatch=0; } rjRefresh(); if(list.length>1) toast(`${c.ok} added${c.dupe?` · ${c.dupe} already in the list`:''}`,3000); }
+  if(!IV.rjBatch) scanSound(!!r); ivSave(); rjCostSync(); if(!IV.rjBatch) rjRefresh(); return r?'ok':'nf'; }
+function rjAddMany(list){ if(!list.length) return; setTimeout(()=>rjCostSync(),0); const c={ok:0,dupe:0,nf:0}; IV.rjBatch=1; try{ list.forEach(x=>{ const r=ivReject(x); if(r) c[r]++; }); }finally{ IV.rjBatch=0; } rjRefresh(); scanSound(!c.dupe&&!c.nf&&(c.ok>0)); if(list.length>1) toast(`${c.ok+c.nf} added${c.nf?` · ${c.nf} not on the sheet`:''}${c.dupe?` · ${c.dupe} already in the list`:''}`,3000); }
 function rjApply(){ const sel=rjSel(), R=IV.rejReason; if(!R) return; if(!sel.size){ toast('Highlight certs on the right first — drag down the Cert column'); return; }
   if(R==='Damaged slab'&&!(IV.rejSide&&IV.rejDmg)){ rjRedrawRail(); return; }
   const lab=R==='Damaged slab'?`${IV.rejDmg} · ${IV.rejSide==='Both'?'Front + Back':IV.rejSide}`:R; let n=0;
@@ -2108,7 +2109,7 @@ function bindVerify(){
   { const i=$('#ivIn'); if(i){ i.onfocus=()=>i.select();
       // pasting several certs into the single box checks them all, like Bulk Entry
       i.onpaste=e=>{ const t=((e.clipboardData||window.clipboardData)||{getData:()=>''}).getData('text')||''; const list=t.split(/[\s,;]+/).map(x=>x.replace(/\D/g,'')).filter(x=>x.length>=6);
-        if(list.length>1){ e.preventDefault(); if(!IV.rows.length){ toast('Load a PO first'); return; } const c={hi:0,mid:0,low:0,nf:0,pass:0,dupe:0}; list.forEach(x=>{ const r=ivScan(x,true); if(r) c[r.dupe?'dupe':r.tier]++; });
+        if(list.length>1){ e.preventDefault(); if(!IV.rows.length){ toast('Load a PO first'); return; } const c={hi:0,mid:0,low:0,nf:0,pass:0,dupe:0}; list.forEach(x=>{ const r=ivScan(x,true); if(r) c[r.dupe?'dupe':r.tier]++; }); scanSound(!c.nf&&!c.dupe);
           toast(`${list.length} pasted · $500+ ${c.hi} · $100–$499 ${c.mid} · $10–$99 ${c.low} · Not found ${c.nf} · Did not pass ${c.pass}${c.dupe?' · Dupes '+c.dupe:''}`,9000); refreshIV(); } }; } } ivCamAttach();
   const bt=$('#ivBulk'), bg=$('#ivBulkGo');
   const bulkNL=()=>{ if(bt.value&&!/\n$/.test(bt.value)){ bt.value+='\n'; } bt.selectionStart=bt.selectionEnd=bt.value.length; bt.scrollTop=bt.scrollHeight; IV.bulk=bt.value; };
@@ -2120,7 +2121,7 @@ function bindVerify(){
     bt.onkeydown=e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); bg&&bg.click(); } };
     if(document.activeElement!==bt){ bt.focus(); bt.selectionStart=bt.selectionEnd=bt.value.length; } }
   if(bg) bg.onclick=()=>{ const t=ivBulkList(); if(!t.length){ toast('Scan or paste some cert numbers first'); return; }
-    const c={hi:0,mid:0,low:0,nf:0,pass:0,dupe:0}; t.forEach(x=>{ const r=ivScan(x,true); if(r) c[r.dupe?'dupe':r.tier]++; });
+    const c={hi:0,mid:0,low:0,nf:0,pass:0,dupe:0}; t.forEach(x=>{ const r=ivScan(x,true); if(r) c[r.dupe?'dupe':r.tier]++; }); scanSound(!c.nf&&!c.dupe);
     toast(`${t.length} checked · $500+ ${c.hi} · $100–$499 ${c.mid} · $10–$99 ${c.low} · Not found ${c.nf} · Passed ${c.pass}${c.dupe?' · Dupes '+c.dupe:''}`,9000);
     IV.bulk=''; IV.view='scans'; IV.missing=false; rjCostSync(); refreshIV(); const b2=$('#ivBulk'); if(b2) b2.focus(); };
   const ver=$('#ivVer'); if(ver) ver.onclick=()=>{ if(IV.verified&&!confirmTwice(ver,'Tap again to undo')) return; IV.verified=IV.verified?null:{at:Date.now(),by:me?me.name:''}; ivSave(); refreshIV(); toast(IV.verified?`PO ${IV.po} marked verified`:'Verified removed'); };
@@ -3700,7 +3701,7 @@ async function runLookup(x){
 // Scan sounds (made in the browser, no files): good scan = 3 quick rising notes; duplicate / failed = 2 low buzzes.
 let SND_CTX=null; const sndOn=()=>{ try{ return localStorage.getItem('acv_sound')!=='off'; }catch(e){ return true; } };
 function sndCtx(){ try{ if(!SND_CTX) SND_CTX=new (window.AudioContext||window.webkitAudioContext)(); if(SND_CTX.state==='suspended') SND_CTX.resume(); }catch(e){} return SND_CTX; }
-document.addEventListener('pointerdown',()=>{ if(route==='scan'||route==='clvalue') sndCtx(); },true); // browsers only allow sound after a tap
+document.addEventListener('pointerdown',()=>{ if(route==='scan'||route==='clvalue'||route==='verify') sndCtx(); },true); document.addEventListener('keydown',()=>{ if(route==='verify') sndCtx(); },true); // browsers only allow sound after a tap
 function sndTone(f,t0,d,type,vol){ const a=sndCtx(); if(!a) return; const t=a.currentTime+t0, o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
   g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g).connect(a.destination); o.start(t); o.stop(t+d+0.02); }
 function scanSound(ok){ if(!sndOn()) return; try{
