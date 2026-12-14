@@ -1176,6 +1176,7 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .po-pick{display:flex;align-items:center;gap:8px;min-width:0}.po-pick span{font-size:12px;font-weight:700;color:var(--dim);white-space:nowrap}.po-pick select{min-width:0;max-width:440px;height:40px;padding:0 10px}
 .sc-foot .po-pick{flex:1;justify-content:flex-end}.cur-pick{margin-top:10px}.cur-pick .po-pick select{flex:1;max-width:none}
 @media (max-width:700px){.sc-foot{flex-wrap:wrap}.sc-foot .po-pick{flex:1 1 100%;order:3}.sc-foot .po-pick select{flex:1;max-width:none}}
+.nc2-pick{margin:4px 0 12px}.nc2-pick .po-pick select{flex:1;max-width:none}.sess-pick{margin:4px 0 6px}.sess-pick .po-pick select{max-width:360px;height:36px}
 .tm-chip{color:var(--accent);font-weight:700}.tm-n{font-weight:600;color:var(--dim);font-size:12px;margin-left:6px}
 .tm-list{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}.tm-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
 .tm-row.off{opacity:.55}.tm-who{flex:1;min-width:0;display:flex;flex-direction:column}.tm-who b{font-size:13px}.tm-who small{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2408,7 +2409,7 @@ document.addEventListener('click',e=>{ const l=e.target.closest('a[target="_blan
 document.addEventListener('click',e=>{ const c=e.target.closest('[data-copylink]'); if(!c) return; e.preventDefault(); e.stopPropagation(); const href=c.dataset.copylink;
   (navigator.clipboard?navigator.clipboard.writeText(href):Promise.reject()).then(()=>toast('Sheet link copied')).catch(()=>{ const t=document.createElement('textarea'); t.value=href; document.body.appendChild(t); t.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(x){} t.remove(); toast(ok?'Sheet link copied':'Copy blocked here'); }); },true);
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-reset]'); if(b){ e.preventDefault(); resetDemo(b); } });
-function bindHome(){
+function bindHome(){ bindPoPick();
   document.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{homeTab=b.dataset.ht;render();});
   bindCopySheet();
   const nc=$('#curNC'); if(nc) nc.onclick=createFromCurrent; bindPoPick();
@@ -2429,7 +2430,7 @@ function poPicker(id){ const t=scanTo(), list=draftPOs();
 const pickVerb=()=>scanTo()?'Add to PO':'Start PO';
 function bindPoPick(){ document.querySelectorAll('[data-scto]').forEach(sel=>sel.onchange=()=>{ setScanTo(sel.value);
   document.querySelectorAll('[data-scto]').forEach(o=>{ if(o!==sel) o.value=sel.value; });
-  document.querySelectorAll('[data-pickverb]').forEach(b=>b.textContent=pickVerb()); }); }
+  document.querySelectorAll('[data-pickverb]').forEach(b=>b.textContent=pickVerb()); const t=scanTo(); if(t) toast(`Cards will go to ${t.id} · ${collLabel(t)}`); if(route==='scan') refreshScan(); }); }
 function addCardsToPO(cards){
   let p=scanTo(); const isNew=!p; if(isNew){ p=newDraftPO(pendingName); POS.unshift(p); }
   const have=new Set(p.cards.map(c=>c.cert)), add=cards.filter(c=>!have.has(c.cert));
@@ -2559,7 +2560,8 @@ function home(){
     ${CURRENT.length?`<div class="cur-pick">${poPicker('curTo')}</div>`:''}
     <p class="hint cur-hint">Pick a PO, or a new one, then ${pickVerb()} moves these ${CURRENT.length} card${CURRENT.length===1?'':'s'} into it and empties the batch. Copy to Sheet puts them on your clipboard for Google Sheets.</p>
   </div>`}
-  ${!CURRENT.length?`<div class="box nc2"><div class="nc2-top"><div class="nc-art">${CLIP.scan}</div><div><h3>Start Card Scan</h3><p>Scan slabs, review each card against the buying rules, then tap Start PO.</p></div></div>
+  ${!CURRENT.length?`<div class="box nc2"><div class="nc2-top"><div class="nc-art">${CLIP.scan}</div><div><h3>Start Card Scan</h3><p>Pick the PO your cards go into — one you already made, or a new one — then scan.</p></div></div>
+    <div class="nc2-pick">${poPicker('homeTo')}</div>
     <div class="nc2-btns"><button class="btn" data-go="scan">${svg('plus',2.4)}Scan cards</button><button class="btn ghost" data-go="submit">Enter manually</button></div></div>`:''}
   ${POS.some(p=>normSt(p.status)!=='draft')?`<div class="box"><div class="box-h"><h3>Your POs</h3><div class="sp"></div><button class="link" data-go="history">See all</button></div><div class="col-list">${POS.filter(p=>normSt(p.status)!=='draft').sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,4).map(poRow).join('')}</div></div>`:''}
   ${IS_LIVE?'':`<div class="reset-link"><button data-reset>${svg('reset',2)}Reset demo</button></div>`}`;
@@ -3118,6 +3120,7 @@ function scan(){
     <section class="sheet ${sheetOpen?'':'shut'}" id="sheet" aria-label="Recent scans">
       <button class="handle" id="handle" aria-label="Show or hide recent scans"><span></span></button>
       <h3>Recent Scans: <span id="scTotal"></span></h3>
+      <div class="sess-pick">${poPicker('sessTo')}</div>
       <div class="sess"><span class="sess-name" id="sessName"></span><button class="ren sess-ren" id="sessRen" aria-label="Rename collection" title="Rename">${svg('edit',2)}</button></div>
       <button class="saved" data-go="collection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 21 12 16 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>See all your saved collectibles<span>›</span></button>
       <div class="sheet-body"><div id="scList"></div><div id="scFoot"></div></div>
@@ -3622,7 +3625,7 @@ function refreshScan(){
   const tot=money2(sum(scanBatch,x=>x.decision!=='reject'&&x.data&&x.data.value));
   document.querySelectorAll('#scTotal').forEach(t=>t.textContent=tot);
   const sp=$('#sessPO'); if(sp) sp.textContent=nextPO();
-  const sn=$('#sessName'); if(sn) sn.textContent=pendingName;
+  const sn=$('#sessName'); if(sn){ sn.textContent=pendingName; const ss=sn.closest('.sess'); if(ss) ss.style.display=scanTo()?'none':''; }
   const sc=savedCerts(); const fresh=scanBatch.filter(x=>x.decision==='confirm'&&!sc.has(x.cert)).length;
   $('#scFoot').innerHTML=fresh?`<div class="sc-foot"><span>${fresh} accepted</span>${poPicker('scTo')}<button class="btn" id="scOrder" data-pickverb>${pickVerb()}</button></div>`:'';
   const o=$('#scOrder'); if(o) o.onclick=createFromScans; bindPoPick();
@@ -3792,7 +3795,7 @@ function fixCert(id){
   const x=scanBatch.find(y=>y.id===id); if(!x) return;
   x.cert=v; x.co=co; x.coLocked=true; runLookup(x);
 }
-function bindScan(){ warmLookups();
+function bindScan(){ warmLookups(); bindPoPick();
   { const cb=$('#coBtn'); if(cb) cb.onclick=e=>{ e.stopPropagation(); const L=['auto','PSA','BGS','CGC','SGC']; SCAN_CO=L[(L.indexOf(SCAN_CO)+1)%L.length]; try{ localStorage.setItem('acv_scanco',SCAN_CO); }catch(x){} cb.textContent=SCAN_CO==='auto'?'Auto':SCAN_CO; toast(SCAN_CO==='auto'?'Grader: Auto · read from the cert number (BGS 00…, SGC 7 digits, CGC 10 digits, else PSA)':'Grader locked to '+SCAN_CO); }; }
   if(isRecv()){ bindRecv(); return; }
   const tc=$('#toCam'); if(tc) tc.onclick=()=>{scanMode='camera';render();};
@@ -4091,7 +4094,7 @@ function collection(){
 }
 const poCL=(cards)=>sum(cards,c=>+(c.cl??c.ev??0));
 const poCompV=(cards)=>{ const k=cards.filter(c=>c.comp!=null&&c.comp!==''); return k.length?sum(k,c=>+c.comp):null; };
-function poCostKnown(p){ const v=lockedCost(p)??SHEET_COST[p.id]??p.sheetCost; if(v!=null) return v; if(!IS_LIVE&&p.id===DEMO_ID) return DEMO_SHEET_COST; const c=cost(p); return c>0?c:null; }
+function poCostKnown(p){ if(!(p.cards||[]).length) return null; const v=lockedCost(p)??SHEET_COST[p.id]??p.sheetCost; if(v!=null) return v; if(!IS_LIVE&&p.id===DEMO_ID) return DEMO_SHEET_COST; const c=cost(p); return c>0?c:null; }
 let colVendor='all';
 function colList(){
   const s=colq.toLowerCase(), order=POS.map(p=>p.id);
@@ -4287,8 +4290,10 @@ function sendOrder(){
   if(!filled.length){toast('Add at least one card');return;}
   const missing=filled.filter(r=>pre?!r.cert:!r.comp);
   if(missing.length){toast(missing.length+(pre?' cards need a cert number':' cards need a raw comp'));return;}
-  const n=+nextPO().split('-').pop();
   const num=v=>parseFloat(String(v||'').replace(/[$,]/g,''))||0;
+  if(scanTo()){ const p=addCardsToPO(filled.map(r=>pre?{name:r.name||'Cert lookup pending',set:r.set||'—',no:'',par:'—',co:r.co,grade:r.grade||'—',cert:r.cert,cost:num(r.cost),ev:null}
+                         :{name:r.name,set:r.set,no:r.no,par:r.par||'Base',comp:num(r.comp),cost:num(r.cost),ac:null,ev:null,cert:'raw'+Date.now()+Math.random().toString(36).slice(2,6)})); rows=[]; go('coll',p.id); return; }
+  const n=+nextPO().split('-').pop();
   const p={id:'PO-2026-'+n,type:subType,status:'submitted',created:'Dec 01, 2026',updated:'Dec 01',carrier:'',tracking:'',
     cards:filled.map(r=>pre?{name:r.name||'Cert lookup pending',set:r.set||'—',no:'',par:'—',co:r.co,grade:r.grade||'—',cert:r.cert,cost:num(r.cost),ev:null}
                          :{name:r.name,set:r.set,no:r.no,par:r.par||'Base',comp:num(r.comp),cost:num(r.cost),ac:null,ev:null})};
