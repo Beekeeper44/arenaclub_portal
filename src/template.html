@@ -1188,6 +1188,7 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .cr-del svg{width:16px;height:16px}.cr-del:hover{color:#F87171;border-color:color-mix(in srgb,#F87171 40%,transparent);background:color-mix(in srgb,#F87171 8%,transparent)}
 .cr-del.armed{color:#fff;background:#DC2626;border-color:#DC2626}.cr-del span:empty{display:none}
 .col-tile{position:relative}.col-tile .cr-del{position:absolute;top:8px;right:8px;background:var(--panel)}
+.snd-btn{display:inline-flex;align-items:center;justify-content:center;min-width:40px}.snd-btn svg{width:18px;height:18px}.snd-btn[aria-pressed="false"]{opacity:.7}
 .tm-chip{color:var(--accent);font-weight:700}.tm-n{font-weight:600;color:var(--dim);font-size:12px;margin-left:6px}
 .tm-list{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}.tm-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
 .tm-row.off{opacity:.55}.tm-who{flex:1;min-width:0;display:flex;flex-direction:column}.tm-who b{font-size:13px}.tm-who small{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3171,7 +3172,7 @@ function scan(){
     <div class="cam-off hidden" id="camOff"><div>${CLIP.scan}<h3>Camera is off</h3><p>Allow camera access, or take a photo of the slab label.</p>
       <div class="cam-off-b"><label class="btn">Take photo<input type="file" accept="image/*" capture="environment" id="photoIn" hidden></label>${IS_LIVE?'':'<button class="btn ghost" id="demoBtn">Run demo scan</button>'}<button class="btn ghost" id="retryCam">Try camera again</button></div></div></div>
     <div class="cam-top">
-      <div style="display:flex;gap:8px"><button class="glass" id="toManual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></svg>Manual Entry</button>${IS_LIVE?'':'<button class="glass" id="demoTop">Demo</button>'}<button class="glass co-btn" id="coBtn" title="Grader for scans · Auto reads it from the cert number">${SCAN_CO==='auto'?'Auto':SCAN_CO}</button></div>
+      <div style="display:flex;gap:8px"><button class="glass" id="toManual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></svg>Manual Entry</button>${IS_LIVE?'':'<button class="glass" id="demoTop">Demo</button>'}<button class="glass co-btn" id="coBtn" title="Grader for scans · Auto reads it from the cert number">${SCAN_CO==='auto'?'Auto':SCAN_CO}</button>${sndBtn()}</div>
       <label class="glass" id="photoTop" title="Take a sharp photo of the label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Photo<input type="file" accept="image/*" capture="environment" id="photoIn2" hidden></label>
     </div>
     <div class="frame" id="frame"><i></i><i></i><i></i><i></i><span class="lock-msg" id="lockMsg">Locked</span>
@@ -3693,25 +3694,38 @@ async function runLookup(x){
   x.state='loading'; refreshScan();
   const {match,data}=await lookupCert(x.cert,x.co,x.coLocked);
   if(!scanBatch.includes(x)) return;
-  x.match=match; x.data=data; x.co=data.co||x.co; x.state='done'; refreshScan();
+  x.match=match; x.data=data; x.co=data.co||x.co; x.state='done'; scanSound(scanFound(data)); refreshScan();
   openReview(x);
 }
+// Scan sounds (made in the browser, no files): good scan = 3 quick rising notes; duplicate / failed = 2 low buzzes.
+let SND_CTX=null; const sndOn=()=>{ try{ return localStorage.getItem('acv_sound')!=='off'; }catch(e){ return true; } };
+function sndCtx(){ try{ if(!SND_CTX) SND_CTX=new (window.AudioContext||window.webkitAudioContext)(); if(SND_CTX.state==='suspended') SND_CTX.resume(); }catch(e){} return SND_CTX; }
+document.addEventListener('pointerdown',()=>{ if(route==='scan'||route==='clvalue') sndCtx(); },true); // browsers only allow sound after a tap
+function sndTone(f,t0,d,type,vol){ const a=sndCtx(); if(!a) return; const t=a.currentTime+t0, o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g).connect(a.destination); o.start(t); o.stop(t+d+0.02); }
+function scanSound(ok){ if(!sndOn()) return; try{
+  if(ok){ sndTone(1046.5,0,0.14,'triangle',0.22); sndTone(1318.5,0.07,0.14,'triangle',0.22); sndTone(1568,0.14,0.3,'triangle',0.22); try{ navigator.vibrate&&navigator.vibrate(35); }catch(e){} }
+  else { sndTone(150,0,0.16,'sawtooth',0.14); sndTone(150,0.22,0.16,'sawtooth',0.14); try{ navigator.vibrate&&navigator.vibrate([80,60,80]); }catch(e){} } }catch(e){} }
+const SND_ON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>', SND_OFF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';
+const sndBtn=()=>`<button class="glass snd-btn" id="sndBtn" aria-pressed="${sndOn()}" aria-label="${sndOn()?'Scan sounds on':'Scan sounds off'}" title="${sndOn()?'Scan sounds on · tap to mute':'Scan sounds off · tap to turn on'}">${sndOn()?SND_ON_SVG:SND_OFF_SVG}</button>`;
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#sndBtn'); if(!b) return; e.preventDefault(); const on=!sndOn(); try{ localStorage.setItem('acv_sound',on?'on':'off'); }catch(x){} b.outerHTML=sndBtn(); if(on) scanSound(true); toast(on?'Scan sounds on':'Scan sounds off'); });
+const scanFound=d=>!!(d&&(d.value||d.desc)&&!/^Cert \d+$/.test(d.name||''));
 // Duplicate cert check: this scan batch, the current batch, and every saved collection / PO.
 function dupWhere(cert,exceptId){ if(!cert) return null;
   if(scanBatch.some(x=>x.cert===cert&&x.id!==exceptId)) return 'already scanned in this batch';
   if(CURRENT.some(x=>x.cert===cert)) return 'already in your current batch';
   const p=POS.find(p=>(p.cards||[]).some(c=>String(c.cert)===cert)); if(p) return 'already in '+collLabel(p);
   return null; }
-function dupError(cert,where){ toast('Duplicate cert '+cert+' · '+where,4200,'err'); const fm=$('#frame'), lm=$('#lockMsg'); if(fm&&lm){ lm.textContent='Duplicate cert'; fm.classList.add('locked','miss'); setTimeout(()=>fm.classList.remove('locked','miss'),1600); } try{ navigator.vibrate&&navigator.vibrate([80,60,80]); }catch(e){} }
+function dupError(cert,where){ scanSound(false); toast('Duplicate cert '+cert+' · '+where,4200,'err'); const fm=$('#frame'), lm=$('#lockMsg'); if(fm&&lm){ lm.textContent='Duplicate cert'; fm.classList.add('locked','miss'); setTimeout(()=>fm.classList.remove('locked','miss'),1600); } try{ navigator.vibrate&&navigator.vibrate([80,60,80]); }catch(e){} }
 // CL Value tab (admins): scan → Card Ladder value + how many Arena Club already holds. Nothing is added to a batch, collection or PO.
 let CLV_RECENT=[];
 async function clvLookup(cert,co,img){
   let m=$('#clvPop'); if(!m){ m=document.createElement('div'); m.id='clvPop'; m.className='rc-pop-m'; document.body.appendChild(m); }
   const show=h=>{ m.innerHTML=h; m.classList.add('open'); const b=$('#clvNext'); if(b) b.onclick=()=>{ m.classList.remove('open'); RC_CLOSED_AT=Date.now(); }; m.onclick=e=>{ if(e.target===m){ m.classList.remove('open'); RC_CLOSED_AT=Date.now(); } }; };
-  if(!cert){ show(`<div class="rc-pop miss"><div class="rc-pop-ic"><b>?</b></div><div class="rc-pop-k">NO CERT FOUND</div><h2>Try again</h2><p class="rc-pop-why">Hold the label inside the frame, or use Manual entry.</p><div class="rc-pop-acts"><button class="btn" id="clvNext">OK · Scan next</button></div></div>`); return; }
+  if(!cert){ scanSound(false); show(`<div class="rc-pop miss"><div class="rc-pop-ic"><b>?</b></div><div class="rc-pop-k">NO CERT FOUND</div><h2>Try again</h2><p class="rc-pop-why">Hold the label inside the frame, or use Manual entry.</p><div class="rc-pop-acts"><button class="btn" id="clvNext">OK · Scan next</button></div></div>`); return; }
   const lockCo=co||(SCAN_CO!=='auto'?SCAN_CO:''), g=lockCo||guessCo(cert);
   show(`<div class="rc-pop clv"><div class="clv-img">${img?`<img src="${img}" alt="">`:''}</div><div class="rc-pop-k">LOOKING UP</div><h2>Cert ${esc(cert)}</h2><p class="rc-pop-why">${g} · Card Ladder…</p></div>`);
-  const {data:d}=await lookupCert(cert,g,!!lockCo); const v=d&&d.value;
+  const {data:d}=await lookupCert(cert,g,!!lockCo); const v=d&&d.value; scanSound(!!v);
   const ls=d&&d.lastSale, conf=d&&d.confidence;
   CLV_RECENT.unshift({cert,co:d.co||g,name:d.name,value:v,t:Date.now()}); CLV_RECENT=CLV_RECENT.slice(0,20);
   show(`<div class="rc-pop clv ${v?'ok':'dupe'}">
@@ -3736,7 +3750,7 @@ function addScan({cert,co,img}){
   const lockCo=co||(SCAN_CO!=='auto'?SCAN_CO:''); const x={id:++sid,cert,co:lockCo||guessCo(cert),coLocked:!!lockCo,img,match:null,data:null,state:cert?'loading':'unread'};
   scanBatch.unshift(x); sheetAll=false;
   if(!cert){ clearTimeout(sheetT); sheetOpen=true; const sh=$('#sheet'); if(sh) sh.classList.remove('shut'); }
-  if(cert) runLookup(x); else { refreshScan(); toast('Could not read the barcode. Type the cert.'); }
+  if(cert) runLookup(x); else { scanSound(false); refreshScan(); toast('Could not read the barcode. Type the cert.'); }
   return true;
 }
 function createFromScans(){
