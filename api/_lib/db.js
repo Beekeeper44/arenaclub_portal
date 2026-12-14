@@ -12,7 +12,7 @@ async function init() {
   ready = (async () => {
     // Fast path: everything already set up -> one quick query instead of ~10 (saves time on every cold start).
     try {
-      const [ok] = await sql`SELECT to_regclass('public.acv_imgs') IS NOT NULL AND to_regclass('public.acv_kv') IS NOT NULL AND to_regclass('public.acv_cur') IS NOT NULL AND to_regclass('public.acv_msgs') IS NOT NULL AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'acv_users' AND column_name = 'photo') AND EXISTS (SELECT 1 FROM acv_users LIMIT 1) AS ready`;
+      const [ok] = await sql`SELECT to_regclass('public.acv_imgs') IS NOT NULL AND to_regclass('public.acv_kv') IS NOT NULL AND to_regclass('public.acv_cur') IS NOT NULL AND to_regclass('public.acv_msgs') IS NOT NULL AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'acv_users' AND column_name = 'parent_id') AND EXISTS (SELECT 1 FROM acv_users LIMIT 1) AS ready`;
       if (ok && ok.ready) return;
     } catch (e) { /* first run: fall through and create everything */ }
     await sql`CREATE TABLE IF NOT EXISTS acv_users (
@@ -23,6 +23,8 @@ async function init() {
     await sql`ALTER TABLE acv_users ADD COLUMN IF NOT EXISTS phone text NOT NULL DEFAULT ''`;
     await sql`CREATE TABLE IF NOT EXISTS acv_imgs (id text PRIMARY KEY, owner_id text, data text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`;
     await sql`ALTER TABLE acv_users ADD COLUMN IF NOT EXISTS photo text NOT NULL DEFAULT ''`;
+    // Vendor sub-users: a person on a vendor's team. parent_id = the vendor's main account; they share its POs, batch, messages and budget.
+    await sql`ALTER TABLE acv_users ADD COLUMN IF NOT EXISTS parent_id text`;
     await sql`CREATE TABLE IF NOT EXISTS acv_sessions (
       token text PRIMARY KEY, user_id text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL)`;
     await sql`CREATE TABLE IF NOT EXISTS acv_pos (
@@ -66,7 +68,9 @@ function checkPw(pw, stored) {
 }
 
 const isStaff = u => !!u && ['super', 'admin', 'member'].includes(u.role);
-const publicUser = u => u && ({ id: u.id, email: u.email, name: u.name, company: u.company, role: u.role, active: u.active, created: u.created_at, lastLogin: u.last_login || null, phone: u.phone || '', photo: u.photo || '' });
+const publicUser = u => u && ({ id: u.id, email: u.email, name: u.name, company: u.company, role: u.role, active: u.active, created: u.created_at, lastLogin: u.last_login || null, phone: u.phone || '', photo: u.photo || '', parent: u.parent_id || null });
+// The vendor account whose data a user works in: a sub-user works in their main account's POs, batch, messages and budget.
+const acctOf = u => (u && u.role === 'vendor' && u.parent_id) ? u.parent_id : (u && u.id);
 
 async function newSession(userId) {
   const token = crypto.randomBytes(32).toString('hex');
@@ -78,7 +82,13 @@ async function currentUser(req) {
   if (!m) return null;
   const rows = await sql`SELECT u.* FROM acv_sessions s JOIN acv_users u ON u.id = s.user_id
     WHERE s.token = ${m[1]} AND s.expires_at > now() AND u.active AND NOT u.deleted`;
-  return rows[0] || null;
+  const u = rows[0] || null;
+  if (u && u.parent_id) { // a sub-user only signs in while their vendor's main account is on
+    const [main] = await sql`SELECT id, company FROM acv_users WHERE id = ${u.parent_id} AND active AND NOT deleted`;
+    if (!main) return null;
+    u.company = main.company || u.company;
+  }
+  return u;
 }
 
 async function readBody(req) {
@@ -90,4 +100,4 @@ function send(res, status, body) { res.setHeader('Cache-Control', 'no-store'); r
 function fail(res, e) { const s = e.status || 500; return send(res, s, { error: s === 500 ? 'Server error' : e.message, detail: s === 500 ? String(e.message || e).slice(0, 200) : undefined }); }
 const err = (status, message) => Object.assign(new Error(message), { status });
 
-module.exports = { sql, init, hashPw, checkPw, isStaff, publicUser, newSession, currentUser, readBody, send, fail, err };
+module.exports = { sql, init, hashPw, checkPw, isStaff, publicUser, acctOf, newSession, currentUser, readBody, send, fail, err };

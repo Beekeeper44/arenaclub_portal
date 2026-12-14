@@ -18,6 +18,11 @@ module.exports = async (req, res) => {
       const u = rows[0];
       if (!u || !checkPw(b.password || '', u.pw_hash)) throw err(401, 'Wrong email or password.');
       if (!u.active) throw err(403, 'This account is turned off. Contact Arena Club.');
+      if (u.parent_id) { // a vendor sub-user: their company's main account must be on
+        const [main] = await sql`SELECT company FROM acv_users WHERE id = ${u.parent_id} AND active AND NOT deleted`;
+        if (!main) throw err(403, 'Your company account is turned off. Contact your account owner or Arena Club.');
+        u.company = main.company || u.company;
+      }
       await sql`UPDATE acv_users SET last_login = now() WHERE id = ${u.id}`;
       return send(res, 200, { token: await newSession(u.id), user: publicUser({ ...u, last_login: new Date() }) });
     }

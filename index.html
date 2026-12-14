@@ -1170,6 +1170,17 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .lp-lab .lp-mid{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:34px;line-height:1.15;text-align:center;letter-spacing:1px}
 .lp-lab .lp-foot{grid-column:1/4;grid-row:2;background:#eee;border-top:1px solid #ccc;display:flex;align-items:center;padding:0 10px;font-weight:700;font-size:28px;margin:6px -12px -8px}
 @media (max-width:760px){ .lp-fills{grid-template-columns:1fr}.lp-qrow{grid-template-columns:1fr}.lp-lab{transform:scale(.68);transform-origin:top left;margin-bottom:-90px} }
+.tm-page{max-width:760px}.tm-in-page{border:0!important;padding:0!important;margin:0!important}.tm-page .tm-row{padding:12px 14px}
+.col-add-btn{white-space:nowrap}.col-add{margin-bottom:14px}.col-add-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.col-add-row .field{flex:1 1 260px;display:flex;flex-direction:column;gap:6px;margin:0}.col-add-row .field span{font-size:12px;font-weight:700;color:var(--dim)}
+.cr-empty{display:grid;place-items:center;width:100%;height:100%;border:1.5px dashed var(--line);border-radius:8px;color:var(--dim)}.cr-empty svg{width:18px;height:18px}
+.po-pick{display:flex;align-items:center;gap:8px;min-width:0}.po-pick span{font-size:12px;font-weight:700;color:var(--dim);white-space:nowrap}.po-pick select{min-width:0;max-width:440px;height:40px;padding:0 10px}
+.sc-foot .po-pick{flex:1;justify-content:flex-end}.cur-pick{margin-top:10px}.cur-pick .po-pick select{flex:1;max-width:none}
+@media (max-width:700px){.sc-foot{flex-wrap:wrap}.sc-foot .po-pick{flex:1 1 100%;order:3}.sc-foot .po-pick select{flex:1;max-width:none}}
+.tm-chip{color:var(--accent);font-weight:700}.tm-n{font-weight:600;color:var(--dim);font-size:12px;margin-left:6px}
+.tm-list{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}.tm-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.tm-row.off{opacity:.55}.tm-who{flex:1;min-width:0;display:flex;flex-direction:column}.tm-who b{font-size:13px}.tm-who small{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-row .link{font-size:11.5px;white-space:nowrap}.tm-row .link.danger{color:#F87171}.tm-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tm-inv{border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:12px;padding:12px;margin:0 0 12px}.tm-inv>b{display:block;margin-bottom:6px}
 .rj-pop-h{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding:2px 4px}.rj-pop-h b{color:var(--text);letter-spacing:0;font-size:13px;margin-left:4px}
 .rj-pop-l{display:flex;flex-direction:column;gap:5px}.rj-pop button{font:inherit;font-size:13px;font-weight:700;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;display:flex;justify-content:space-between}
 .rj-pop button:hover:not(:disabled){border-color:#F87171;color:#F87171}.rj-pop button[aria-pressed="true"]{background:color-mix(in srgb,#F87171 16%,transparent);border-color:#F87171;color:#F87171}.rj-pop button:disabled{opacity:.4;cursor:not-allowed}
@@ -1457,7 +1468,7 @@ vendors:`<svg class="clip" viewBox="0 0 48 48" aria-hidden="true"><circle cx="31
 history:`<svg class="clip" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="35" rx="5.5" fill="#39FF14"/><rect x="10" y="18" width="28" height="21" rx="1.2" fill="#050b07"/><g fill="#39FF14"><rect x="11.6" y="19.60" width="7.2" height="4.87" rx=".7"/><rect x="11.6" y="26.07" width="7.2" height="4.87" rx=".7"/><rect x="11.6" y="32.54" width="7.2" height="4.87" rx=".7"/><rect x="20.4" y="19.60" width="7.2" height="4.87" rx=".7"/><rect x="20.4" y="26.07" width="7.2" height="4.87" rx=".7"/><rect x="20.4" y="32.54" width="7.2" height="4.87" rx=".7"/><rect x="29.2" y="19.60" width="7.2" height="4.87" rx=".7"/><rect x="29.2" y="26.07" width="7.2" height="4.87" rx=".7"/><rect x="29.2" y="32.54" width="7.2" height="4.87" rx=".7"/></g><g fill="#39FF14" stroke="#050b07" stroke-width="2"><rect x="12.5" y="3" width="6.5" height="11.5" rx="3.25"/><rect x="29" y="3" width="6.5" height="11.5" rx="3.25"/></g></svg>`
 };
 CLIP.rules=`<svg class="clip" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="28" height="36" rx="4" fill="#1f8a12"/><rect x="15" y="3" width="18" height="7" rx="2" fill="#39FF14"/><path d="M16 20l3 3 5-6M16 31l3 3 5-6" fill="none" stroke="#39FF14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 21h5M28 32h5" stroke="#d7ffd0" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-CLIP.users=`<svg class="clip" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8" fill="#39FF14"/><path d="M9 40c1.5-8.5 7.6-13 15-13s13.5 4.5 15 13z" fill="#1f8a12"/><rect x="31" y="29" width="12" height="12" rx="3" fill="#0b0f0b" stroke="#39FF14" stroke-width="2"/><path d="M34 35l2 2 4-4" fill="none" stroke="#39FF14" stroke-width="2" stroke-linecap="round"/></svg>`;
+CLIP.users=`<svg class="clip" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8" fill="#39FF14"/><path d="M9 40c1.5-8.5 7.6-13 15-13s13.5 4.5 15 13z" fill="#1f8a12"/><rect x="31" y="29" width="12" height="12" rx="3" fill="#0b0f0b" stroke="#39FF14" stroke-width="2"/><path d="M34 35l2 2 4-4" fill="none" stroke="#39FF14" stroke-width="2" stroke-linecap="round"/></svg>`; CLIP.team=CLIP.users;
 function slabArt(c){
   const pre=c.co!=null; const hue=[...c.name].reduce((t,ch)=>t+ch.charCodeAt(0),0)%5;
   const bgs=['#173d1d','#13324a','#3d2a13','#2e173d','#3d1717'], fg=['#39FF14','#5cc8ff','#ffb020','#c08cff','#ff7a7f'];
@@ -1606,12 +1617,14 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&g
 const BASE_NAV=[{k:'home',l:'Home'},{k:'scan',l:'Scan'},{k:'collection',l:'Purchase Orders'},{k:'history',l:'History'},{k:'notifications',l:'Tracker Status'},{k:'messages',l:'Messages'},{k:'rules',l:'Rules'}];
 let me=null; const isAdmin=()=>!!(me&&me.admin);
 // Roles: super (Users + Vendors, can remove), admin (Vendors: see, add, budgets, on/off), member (PO work only)
+// the vendor account this person works in: a sub-user works in their main account
+const ACCT=()=>me?(me.parent||me.id):null;
 const roleKey=u=>u&&u.admin?(u.role==='super'||u.role==='member'?u.role:'admin'):'vendor';
 const isSuper=()=>isAdmin()&&roleKey(me)==='super';
 const canVendors=()=>isAdmin()&&roleKey(me)!=='member';
 const canManage=isSuper;
 const ROLE_L={super:'Super Admin',admin:'Admin',member:'Member'};
-const navItems=()=>isAdmin()?BASE_NAV.filter(n=>!(n.k==='scan'&&adminMode==='buying')).flatMap(n=>n.k==='collection'&&adminMode==='receiving'?[n,{k:'verify',l:'Items Check'}]:[n]).concat(canVendors()?[{sep:1},{k:'vendors',l:'Vendors'},{k:'users',l:'Users'}]:[]):BASE_NAV;
+const navItems=()=>isAdmin()?BASE_NAV.filter(n=>!(n.k==='scan'&&adminMode==='buying')).flatMap(n=>n.k==='collection'&&adminMode==='receiving'?[n,{k:'verify',l:'Items Check'}]:[n]).concat(canVendors()?[{sep:1},{k:'vendors',l:'Vendors'},{k:'users',l:'Users'}]:[]):(me&&!me.parent?BASE_NAV.concat([{sep:1},{k:'team',l:'Users'}]):BASE_NAV); // a vendor's main account manages its own users
 let route='home', param=null, filter='all', q='', subType='Pre-graded', rows=[];
 let hTab='orders', scanMode='camera', scanBatch=[], cFilter='all', cq='', cLimit=60, camStream=null;
 const ALIAS={orders:['history','orders'],shipments:['history','ships'],payouts:['history','pay'],results:['history','grades']};
@@ -1685,7 +1698,7 @@ $('#bell').onclick=()=>go('notifications'); $('#themeBtn').onclick=toggleTheme;
 function toast(m,ms,kind){const t=$('#toast');t.textContent=m;t.classList.toggle('err',kind==='err');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms||2400);}
 
 /* ---------- views ---------- */
-const TITLES={clvalue:'CL Value',rules:'Rules',users:'Users',vendors:'Vendors',coll:'Collection',card:'Card',current:'Current batch',home:'Home',scan:'Scan',collection:'Purchase Orders',history:'History',notifications:'Tracker Status',messages:'Messages',verify:'Items Check',po:'Purchase order',settings:'Settings'};
+const TITLES={team:'Users',clvalue:'CL Value',rules:'Rules',users:'Users',vendors:'Vendors',coll:'Collection',card:'Card',current:'Current batch',home:'Home',scan:'Scan',collection:'Purchase Orders',history:'History',notifications:'Tracker Status',messages:'Messages',verify:'Items Check',po:'Purchase order',settings:'Settings'};
 /* ---------- Item Verify (Receiving): load a PO's buying sheet from the Operations Order List, scan certs against it ---------- */
 const IV_T={hi:{l:'$500+',c:'#39FF14'},mid:{l:'$100–$499',c:'#FDE047'},low:{l:'$10–$99',c:'#60A5FA'},nf:{l:'Not Found',c:'#A78BFA'},pass:{l:'Passed',c:'#F87171'},dupe:{l:'Dupes',c:'#FFB020'}};
 let IV={po:'',url:'',rows:[],map:{},scans:[],verified:null,loading:false,err:'',mode:'single',q:'',missing:false,clearArm:0,last:null};
@@ -2110,8 +2123,8 @@ const confirmTwice=(b,txt)=>{ if(b.dataset.arm&&+b.dataset.arm>Date.now()) retur
 /* ---------- Messages: one thread per vendor, between that vendor and the Arena Club team ---------- */
 let MSGS=[], MSG_READ={}, MSG_OPEN=null, MSG_Q='', MSG_SEEN=null, msgDraft={};
 const isStaffMe=()=>!!(me&&isAdmin());
-const msgThreadId=()=>isStaffMe()?MSG_OPEN:(me&&me.id);
-const vendorsForChat=()=>liveUsers().filter(u=>!u.admin&&!u.deleted);
+const msgThreadId=()=>isStaffMe()?MSG_OPEN:ACCT();
+const vendorsForChat=()=>liveUsers().filter(u=>!u.admin&&!u.deleted&&!u.parent);
 const bcGroup=m=>m&&/^bc_/.test(m.id)?m.id.slice(0,m.id.lastIndexOf('_')>2?m.id.lastIndexOf('_'):m.id.length):null;
 // "All vendors": one row per broadcast (each vendor got their own copy)
 function bcList(){ const g={}; MSGS.forEach(m=>{ if(m.v==='*'){ g[m.id]=Object.assign({n:m.bc||0},m); return; } const k=bcGroup(m); if(!k) return; if(!g[k]) g[k]=Object.assign({},m,{id:k,v:'*',n:0}); g[k].n++; });
@@ -2119,7 +2132,7 @@ function bcList(){ const g={}; MSGS.forEach(m=>{ if(m.v==='*'){ g[m.id]=Object.a
 const threadMsgs=vid=>vid==='*'?bcList():MSGS.filter(m=>m.v===vid).sort((a,b)=>a.at-b.at);
 const lastMsg=vid=>{ if(vid==='*'){ const b=bcList(); return b[b.length-1]||null; } let l=null; MSGS.forEach(m=>{ if(m.v===vid&&(!l||m.at>l.at)) l=m; }); return l; };
 const unreadIn=vid=>vid==='*'?0:MSGS.filter(m=>m.v===vid&&m.from!==(me&&me.id)&&(isStaffMe()?!m.staff:m.staff)&&m.at>(MSG_READ[vid]||0)).length;
-function msgUnread(){ if(!me) return 0; return isStaffMe()?vendorsForChat().reduce((n,u)=>n+unreadIn(u.id),0):unreadIn(me.id); }
+function msgUnread(){ if(!me) return 0; return isStaffMe()?vendorsForChat().reduce((n,u)=>n+unreadIn(u.id),0):unreadIn(ACCT()); }
 const msgTime=t=>{ const d=new Date(t), now=new Date(); const same=d.toDateString()===now.toDateString();
   return same?d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); };
 function pullMsgs(st){ if(!st) return; if(Array.isArray(st.msgs)){ const pend=MSGS.filter(m=>m.pending&&!st.msgs.some(x=>x.id===m.id)); MSGS=st.msgs.concat(pend); }
@@ -2188,7 +2201,7 @@ function bindMessages(){
   inp.oninput=()=>{ msgDraft[vid]=inp.value; grow(); };
   inp.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){ e.preventDefault(); f.requestSubmit(); } };
   f.onsubmit=e=>{ e.preventDefault(); const text=inp.value.trim(); if(!text) return;
-    const m={id:(vid==='*'?'bc_':'m')+Date.now()+Math.random().toString(36).slice(2,7),v:vid,from:me.id,name:isStaffMe()?me.name:(me.company||me.name),staff:isStaffMe(),text,at:Date.now(),pending:API_MODE};
+    const m={id:(vid==='*'?'bc_':'m')+Date.now()+Math.random().toString(36).slice(2,7),v:vid,from:me.id,name:isStaffMe()?me.name:(me.parent?`${me.company||'Vendor'} · ${String(me.name||'').split(' ')[0]}`:(me.company||me.name)),staff:isStaffMe(),text,at:Date.now(),pending:API_MODE};
     MSGS.push(m); if(MSG_SEEN) MSG_SEEN.add(m.id); msgDraft[vid]=''; inp.value=''; grow(); MSG_READ[vid]=m.at; refreshChat(); body.scrollTop=body.scrollHeight; inp.focus();
     if(!API_MODE){ if(vid==='*'){ const vs=vendorsForChat(); MSGS=MSGS.filter(y=>y!==m); vs.forEach(u=>MSGS.push(Object.assign({},m,{id:m.id+'_'+u.id,v:u.id,pending:false}))); refreshChat(); } try{ localStorage.setItem('acv_msgs',JSON.stringify(MSGS.slice(-500))); }catch(x){} return; }
     api('/api/state',{body:{kind:'msg',vendorId:vid,text,id:m.id}}).then(j=>{ Object.assign(m,j.msg||{},{pending:false}); if(vid==='*') toast(`Sent to ${j.sent||0} vendor${j.sent===1?'':'s'}`); refreshChat(); }).catch(x=>{ MSGS=MSGS.filter(y=>y!==m); msgDraft[vid]=text; refreshChat(); const i2=$('#chIn'); if(i2){ i2.value=text; } toast('Message not sent · '+x.message,8000,'err'); }); };
@@ -2215,11 +2228,12 @@ function render(){ try{ watchStatuses(); }catch(e){}
   if((route==='vendors'&&!canVendors())||(route==='users'&&!canVendors())) route='home';
   if(isAdmin()&&((route==='scan'&&adminMode==='buying')||(route==='verify'&&adminMode!=='receiving'))) route='home';
   if(route==='verify'&&!isAdmin()) route='home';
+  if(route==='team'&&(!me||me.admin||me.parent)) route='home';
   drawNav(); $('#title').textContent=TITLES[route]||''; document.body.classList.toggle('clv-mode',route==='clvalue'); document.body.classList.toggle('route-verify',route==='verify');
   const v=$('#view');
   const full=(route==='scan'||route==='clvalue')&&scanMode==='camera'&&!(route==='scan'&&isRecv()&&!RECV_PO); v.classList.toggle('full',full);
   if((route==='vendors'&&!canVendors())||(route==='users'&&!canVendors())) route='home';
-  const html=(({home,scan,clvalue:()=>scan(),collection,coll,history,notifications,messages,verify:()=>itemVerify(),vendors,users,rules,card:()=>card(),current,po,settings})[route]||home)();
+  const html=(({home,scan,clvalue:()=>scan(),collection,coll,history,notifications,messages,verify:()=>itemVerify(),vendors,users,team:teamPage,rules,card:()=>card(),current,po,settings})[route]||home)();
   v.innerHTML=full?html:'<div class="wrap">'+html+'</div>';
   if(route==='scan'||route==='clvalue') bindScan();
   if(route==='collection') bindCollection();
@@ -2229,6 +2243,7 @@ function render(){ try{ watchStatuses(); }catch(e){}
   if(route==='verify') bindVerify();
   if(route==='vendors') bindVendors();
   if(route==='users') bindUsers();
+  if(route==='team') bindTeam();
   if(route==='rules') bindRules();
   if(route==='home') bindHome();
   if(route==='current') bindCopySheet();
@@ -2396,22 +2411,41 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-reset]');
 function bindHome(){
   document.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{homeTab=b.dataset.ht;render();});
   bindCopySheet();
-  const nc=$('#curNC'); if(nc) nc.onclick=createFromCurrent;
+  const nc=$('#curNC'); if(nc) nc.onclick=createFromCurrent; bindPoPick();
 }
 // Certs already saved in a collection made in this app (so a card is never saved twice)
 function savedCerts(){ let ids=[]; try{ ids=JSON.parse(localStorage.getItem('acv_new_ids')||'[]'); }catch(e){} return new Set(POS.filter(p=>ids.includes(p.id)).flatMap(p=>p.cards.map(c=>c.cert))); }
+/* ---------- Several draft POs: pick which one scanned cards go into ---------- */
+let SCAN_TO=''; try{ SCAN_TO=localStorage.getItem('acv_scanto')||''; }catch(e){}
+let colAdd=false;
+const draftPOs=()=>POS.filter(p=>p&&normSt(p.status)==='draft'&&(isAdmin()||!p.owner||p.owner===ACCT()));
+const scanTo=()=>(SCAN_TO&&draftPOs().find(x=>x.id===SCAN_TO))||null;
+function setScanTo(id){ SCAN_TO=id||''; try{ localStorage.setItem('acv_scanto',SCAN_TO); }catch(e){} }
+function newDraftPO(name){ const now=new Date(), d1=now.toLocaleDateString('en-US',{month:'short',day:'2-digit'});
+  return {id:nextPO(),name:name||'New Collection',type:'Pre-graded',status:'draft',created:d1+', '+now.getFullYear(),updated:d1,at:Date.now(),carrier:'',tracking:'',cards:[]}; }
+// where the cards go: the picked draft PO, or a new one
+function poPicker(id){ const t=scanTo(), list=draftPOs();
+  return `<label class="po-pick"><span>Cards go to</span><select class="inp" id="${id}" data-scto aria-label="Which PO the cards go into"><option value="">＋ New PO · ${esc(pendingName)}</option>${list.map(p=>`<option value="${esc(p.id)}" ${t&&t.id===p.id?'selected':''}>${esc(p.id)} · ${esc(collLabel(p))} · ${p.cards.length} card${p.cards.length===1?'':'s'}</option>`).join('')}</select></label>`; }
+const pickVerb=()=>scanTo()?'Add to PO':'Start PO';
+function bindPoPick(){ document.querySelectorAll('[data-scto]').forEach(sel=>sel.onchange=()=>{ setScanTo(sel.value);
+  document.querySelectorAll('[data-scto]').forEach(o=>{ if(o!==sel) o.value=sel.value; });
+  document.querySelectorAll('[data-pickverb]').forEach(b=>b.textContent=pickVerb()); }); }
+function addCardsToPO(cards){
+  let p=scanTo(); const isNew=!p; if(isNew){ p=newDraftPO(pendingName); POS.unshift(p); }
+  const have=new Set(p.cards.map(c=>c.cert)), add=cards.filter(c=>!have.has(c.cert));
+  p.cards.push(...add); p.updated=new Date().toLocaleDateString('en-US',{month:'short',day:'2-digit'});
+  persist(isNew,p); if(isNew) setPending('New Collection');
+  toast(isNew?`${collLabel(p)} started · ${add.length} card${add.length===1?'':'s'} moved to Purchase Orders`:`${add.length} card${add.length===1?'':'s'} added to ${p.id} · ${collLabel(p)}`);
+  return p; }
 function createFromCurrent(){
   const inPO=savedCerts();
   const fresh=CURRENT.filter(c=>!inPO.has(c.cert));
   if(!fresh.length){ toast('These cards are already in a collection'); return; }
-  const now=new Date(), d1=now.toLocaleDateString('en-US',{month:'short',day:'2-digit'});
-  const p={id:nextPO(),name:pendingName,type:'Pre-graded',status:'draft',created:d1+', '+now.getFullYear(),updated:d1,at:Date.now(),carrier:'',tracking:'',
-    cards:fresh.map(c=>({desc:c.desc,img:c.img,name:c.name,set:c.set,no:c.number,par:c.variant||'Base',co:c.co,grade:c.grade,cert:c.cert,cost:null,ev:c.value,cl:c.value,conf:c.confidence,lastSale:c.lastSale||null,language:c.language||'English',flag:null}))};
-  POS.unshift(p); persist(true,p);
+  const p=addCardsToPO(fresh.map(c=>({desc:c.desc,img:c.img,name:c.name,set:c.set,no:c.number,par:c.variant||'Base',co:c.co,grade:c.grade,cert:c.cert,cost:null,ev:c.value,cl:c.value,conf:c.confidence,lastSale:c.lastSale||null,language:c.language||'English',flag:null})));
   const done=new Set(fresh.map(c=>c.cert)); scanBatch=scanBatch.filter(x=>!done.has(x.cert));
   // the batch moves into the new PO: the current batch empties out
   CURRENT.splice(0,CURRENT.length,...CURRENT.filter(c=>!done.has(c.cert))); saveCurrent();
-  toast(`${p.name} started · ${fresh.length} card${fresh.length===1?'':'s'} moved to Purchase Orders`); setPending('New Collection'); go('coll',p.id);
+  go('coll',p.id);
 }
 function bindCopySheet(){
   const c=$('#copySheet'); if(c) c.onclick=async()=>{
@@ -2491,7 +2525,7 @@ function adminHome(){
   const now=new Date(2026,11,1), mon=now.toLocaleString('en-US',{month:'short'})+' ', yr=String(now.getFullYear()), mName=now.toLocaleString('en-US',{month:'long'});
   const sent=POS.filter(p=>p.status!=='draft'&&String(p.created).startsWith(mon)&&String(p.created).endsWith(yr));
   const cards=sum(sent,p=>p.cards.length), spend=sum(sent,ev);
-  const vend=liveUsers().filter(u=>!u.admin&&u.active), allot=sum(vend,u=>budgetFor(u));
+  const vend=liveUsers().filter(u=>!u.admin&&u.active&&!u.parent), allot=sum(vend,u=>budgetFor(u));
   const grp=(t,keys,empty,extra)=>{ const list=POS.filter(p=>keys.includes(normSt(p.status))).sort((a,b)=>(b.at||0)-(a.at||0));
     return `<div class="box"><div class="box-h"><h3>${t}</h3><div class="sp"></div>${list.length?`<span class="cnt">${list.length}</span>`:''}</div>${list.length?`<div class="col-list">${list.map(poRow).join('')}</div>`:`<div class="empty">${empty}</div>`}${extra||''}</div>`; };
   return hero('home',esc(me?me.company:''),`Admin Portal · ${adminMode==='receiving'?'Receiving':'Buying'}`)+`
@@ -2521,8 +2555,9 @@ function home(){
   </div>
   <div class="box cur-box"><div class="box-h"><h3>Current batch</h3><div class="sp"></div><button class="btn sm" id="copySheet" ${CURRENT.length?'':'disabled'}>${svg('dl',2)}Copy to Sheet</button></div>
     ${CURRENT.length?CURRENT.map(c=>`<div class="cur-row click" data-cm="${esc(c.cert)}" role="button" tabindex="0"><span class="cur-th">${c.img?`<img src="${c.img}" alt="">`:slabArt({co:c.co,grade:c.grade,name:c.name})}</span><div><p>${esc(c.name)}</p><small>${esc(clDesc(c))}</small></div><span class="gchip sm">${c.co} ${c.grade}</span><b>${money2(c.value)}</b><button class="cl-del" data-curdel="${esc(c.cert)}" aria-label="Remove ${esc(c.name)}" title="Remove card">${TRASH_SVG}</button></div>`).join(''):'<div class="empty">Accept cards on Scan and they collect here.</div>'}
-    <div class="cur-acts"><button class="btn ghost" data-go="scan">${svg('plus',2.4)}Add more cards</button>${CURRENT.length?`<button class="btn ghost cur-clr" data-curclear>${TRASH_SVG}Clear all</button><button class="btn" id="curNC">Start PO</button>`:''}</div>
-    <p class="hint cur-hint">Start PO moves these ${CURRENT.length} card${CURRENT.length===1?'':'s'} into a new purchase order and empties the batch. Copy to Sheet puts them on your clipboard for Google Sheets.</p>
+    <div class="cur-acts"><button class="btn ghost" data-go="scan">${svg('plus',2.4)}Add more cards</button>${CURRENT.length?`<button class="btn ghost cur-clr" data-curclear>${TRASH_SVG}Clear all</button><button class="btn" id="curNC" data-pickverb>${pickVerb()}</button>`:''}</div>
+    ${CURRENT.length?`<div class="cur-pick">${poPicker('curTo')}</div>`:''}
+    <p class="hint cur-hint">Pick a PO, or a new one, then ${pickVerb()} moves these ${CURRENT.length} card${CURRENT.length===1?'':'s'} into it and empties the batch. Copy to Sheet puts them on your clipboard for Google Sheets.</p>
   </div>`}
   ${!CURRENT.length?`<div class="box nc2"><div class="nc2-top"><div class="nc-art">${CLIP.scan}</div><div><h3>Start Card Scan</h3><p>Scan slabs, review each card against the buying rules, then tap Start PO.</p></div></div>
     <div class="nc2-btns"><button class="btn" data-go="scan">${svg('plus',2.4)}Scan cards</button><button class="btn ghost" data-go="submit">Enter manually</button></div></div>`:''}
@@ -2658,9 +2693,9 @@ function uStats(u){ const mine=vendPOs(u), open=mine.filter(p=>!['draft','paid']
   return {pos:open.length,cards:cards.length,value:sum(cards,c=>+(c.cl??c.ev??0)),all:mine.length}; }
 let vq='', vAdd=false;
 function vendors(){
-  const list=liveUsers().filter(u=>!u.admin).filter(u=>!vq||(u.company+' '+u.name+' '+u.email).toLowerCase().includes(vq.toLowerCase()));
+  const list=liveUsers().filter(u=>!u.admin&&!u.parent).filter(u=>!vq||(u.company+' '+u.name+' '+u.email).toLowerCase().includes(vq.toLowerCase()));
   const sw=(attr,id,on,label)=>`<label class="sw-mini" title="${label}"><input type="checkbox" ${attr}="${id}" ${on?'checked':''} aria-label="${label}"><span></span></label>`;
-  return hero('vendors','Vendors',`${liveUsers().filter(u=>!u.admin).length} vendor account${liveUsers().filter(u=>!u.admin).length===1?'':'s'} · Arena Club team is under Users`)+
+  return hero('vendors','Vendors',`${liveUsers().filter(u=>!u.admin&&!u.parent).length} vendor account${liveUsers().filter(u=>!u.admin&&!u.parent).length===1?'':'s'} · Arena Club team is under Users`)+
   `<div class="toolbar"><label class="search">${svg('search',2)}<input id="vq" placeholder="Search company, name or email" value="${esc(vq)}"></label><button class="btn" id="vAddBtn">${svg('plus',2.4)}Add vendor</button></div>
   ${vAdd?`<div class="box"><div class="box-h"><h3>New vendor</h3></div><div class="box-b"><div class="form-grid">
     <div class="field"><label for="nu1">Company</label><input class="inp" id="nu1" placeholder="Company name"></div>
@@ -2670,7 +2705,7 @@ function vendors(){
     <div class="field"><label>Active</label><label class="sw-row">${sw('id','nuOn',true,'Active')}<span>Can sign in</span></label></div>
   </div><div style="display:flex;gap:10px;margin-top:16px"><button class="btn" id="nuSave">Create user</button><button class="btn ghost" id="nuCancel">Cancel</button></div></div></div>`:''}
   <div class="box"><div class="tbl-wrap"><table class="adm-tbl vend-tbl"><thead><tr>${sortTh('v','company','Vendor')}<th class="num">${sortBtn('v','pos','Open POs')}</th><th class="num">${sortBtn('v','value','CL value')}</th>${sortTh('v','budget','Monthly budget')}${sortTh('v','status','Status')}${sortTh('v','last','Last sign-in')}<th></th></tr></thead><tbody>
-  ${sortList(list,'v',u=>({company:(u.company||'').toLowerCase(),pos:uStats(u).pos,value:uStats(u).value,budget:budgetFor(u),status:u.active?0:1,last:u.lastLogin||''})).map(u=>{const st=uStats(u); return `<tr class="${u.active?'':'off'}"><td><div class="u-wrap"><button class="u-cell" data-vend="${u.id}"><b>${esc(u.company)}</b><small>${esc(u.name)} · ${esc(u.email)}</small></button><button class="u-pen btnp" data-uedit="${u.id}" aria-label="Edit ${esc(u.company)}">${svg('edit',2)}</button></div></td>
+  ${sortList(list,'v',u=>({company:(u.company||'').toLowerCase(),pos:uStats(u).pos,value:uStats(u).value,budget:budgetFor(u),status:u.active?0:1,last:u.lastLogin||''})).map(u=>{const st=uStats(u); return `<tr class="${u.active?'':'off'}"><td><div class="u-wrap"><button class="u-cell" data-vend="${u.id}"><b>${esc(u.company)}</b><small>${esc(u.name)} · ${esc(u.email)}${(n=>n?` · <span class="tm-chip">${n} on team</span>`:'')(liveUsers().filter(x=>x.parent===u.id).length)}</small></button><button class="u-pen btnp" data-uedit="${u.id}" aria-label="Edit ${esc(u.company)}">${svg('edit',2)}</button></div></td>
     <td class="num">${st.pos}</td><td class="num">${money(st.value)}</td>
     <td><button class="a-link strong" data-vend="${u.id}">${money(budgetFor(u))}<small>/mo</small></button>${BUDGETS[u.email]?`<span class="bud-sent">Sent ${esc(BUDGETS[u.email].on)}</span>`:''}</td>
     <td>${stTag(u)}</td><td class="when">${lastIn(u)}</td>
@@ -3200,7 +3235,7 @@ let TOKEN=''; try{ TOKEN=localStorage.getItem('acv_token')||''; }catch(e){}
 const setToken=t=>{ TOKEN=t||''; try{ t?localStorage.setItem('acv_token',t):localStorage.removeItem('acv_token'); }catch(e){} };
 async function api(path,opts){ opts=opts||{}; const r=await fetch(path,{method:opts.method||(opts.body?'POST':'GET'),headers:Object.assign({'Content-Type':'application/json'},TOKEN?{Authorization:'Bearer '+TOKEN}:{}),body:opts.body?JSON.stringify(opts.body):undefined});
   let j={}; try{ j=await r.json(); }catch(e){} if(!r.ok){ const e=new Error((j.error||('HTTP '+r.status))+(j.detail?' · '+j.detail:'')); e.status=r.status; throw e; } return j; }
-const fromSrv=u=>({id:u.id,email:u.email,name:u.name,company:u.company,admin:u.role!=='vendor',role:u.role==='vendor'?undefined:u.role,active:u.active,created:String(u.created||'').slice(0,10),lastLogin:u.lastLogin||null,phone:u.phone||'',photo:u.photo||'',stats:null});
+const fromSrv=u=>({id:u.id,parent:u.parent||null,email:u.email,name:u.name,company:u.company,admin:u.role!=='vendor',role:u.role==='vendor'?undefined:u.role,active:u.active,created:String(u.created||'').slice(0,10),lastLogin:u.lastLogin||null,phone:u.phone||'',photo:u.photo||'',stats:null});
 let apiPending=0, apiTimer=null;
 function applyServer(st){ try{ pullMsgs(st); }catch(e){}
   USERS.length=0; (st.users||[]).forEach(u=>USERS.push(fromSrv(u)));
@@ -3237,7 +3272,7 @@ function syncPO2(p){ if(API_MODE&&p&&p.id){ const o=slimPO(p); const js=JSON.str
   syncQ=syncQ.then(()=>DB.collection('pos').doc(docId(p.id)).set(body)).catch(e=>{ console.warn('sync',e); toast(e&&e.code==='not_granted'?'You can view but not save shared changes':'Could not save to shared data'); }); }
 function syncShared(k,body){ if(API_MODE){ if(k==='budgets') apiSave({kind:'budgets',map:body.map}); else if(k==='recv') apiSave({kind:'recv',rows:body.rows}); else if(k==='rules') apiSave({kind:'rules',list:body.list}); else if(k==='pwreq') return; else if(k==='users') apiSave({kind:'users',list:body.list.map(u=>({id:u.id,email:u.email,name:u.name,company:u.company,admin:u.admin,role:u.role,active:u.active,deleted:u.deleted,pw:u._new?u.pw:undefined}))}).then(()=>USERS.forEach(u=>{ delete u._new; delete u.pw; })); return; } if(!DB) return; syncQ=syncQ.then(()=>DB.collection('shared').doc(k).set(body)).catch(e=>console.warn('sync',e)); }
 async function dbReset(){ try{ const q=await DB.collection('pos').get(); for(const d of q.docs) await DB.collection('pos').doc(d.id).delete(); await DB.collection('shared').doc('budgets').delete(); await DB.collection('shared').doc('recv').delete(); }catch(e){ console.warn(e); } }
-const busyUI=()=>{ const a=document.activeElement; return (route==='users'&&(uAdd||uInvite))||route==='scan'||route==='clvalue'||!!shipFor||(typeof reviewing!=='undefined'&&reviewing)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(!IN_PHONE&&document.body.classList.contains('phone-on')); };
+const busyUI=()=>{ const a=document.activeElement; return (route==='users'&&(uAdd||uInvite))||(route==='team'&&(teamAdd||TEAM_INV||teamBusy))||route==='scan'||route==='clvalue'||!!shipFor||(typeof reviewing!=='undefined'&&reviewing)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(!IN_PHONE&&document.body.classList.contains('phone-on')); };
 let syncDirty=false;
 function syncRefresh(){ if(!signed) return; if(route==='messages'&&busyUI()){ try{ refreshChat(); drawNav(); }catch(e){} return; } if(busyUI()||pressing()){ syncDirty=true; try{ if(!pressing()) drawNav(); }catch(e){} if(pressing()) setTimeout(()=>{ if(syncDirty&&!busyUI()&&!pressing()) syncRefresh(); },400); return; } syncDirty=false; render(); }
 // Never redraw the page while a finger or mouse is pressing a button: a redraw between press and release swallows the click (felt as "tap twice").
@@ -3589,8 +3624,8 @@ function refreshScan(){
   const sp=$('#sessPO'); if(sp) sp.textContent=nextPO();
   const sn=$('#sessName'); if(sn) sn.textContent=pendingName;
   const sc=savedCerts(); const fresh=scanBatch.filter(x=>x.decision==='confirm'&&!sc.has(x.cert)).length;
-  $('#scFoot').innerHTML=fresh?`<div class="sc-foot"><span>${fresh} accepted</span><button class="btn" id="scOrder">Start PO</button></div>`:'';
-  const o=$('#scOrder'); if(o) o.onclick=createFromScans;
+  $('#scFoot').innerHTML=fresh?`<div class="sc-foot"><span>${fresh} accepted</span>${poPicker('scTo')}<button class="btn" id="scOrder" data-pickverb>${pickVerb()}</button></div>`:'';
+  const o=$('#scOrder'); if(o) o.onclick=createFromScans; bindPoPick();
 }
 async function runLookup(x){
   x.state='loading'; refreshScan();
@@ -3644,13 +3679,10 @@ function addScan({cert,co,img}){
 }
 function createFromScans(){
   const sc=savedCerts(); const fresh=scanBatch.filter(x=>x.decision==='confirm'&&!sc.has(x.cert)); if(!fresh.length){toast('Accept at least one card');return;}
-  const n=+nextPO().split('-').pop();
-  const now=new Date(), d1=now.toLocaleDateString('en-US',{month:'short',day:'2-digit'});
-  const p={id:'PO-2026-'+n,name:pendingName,type:'Pre-graded',status:'draft',created:d1+', '+now.getFullYear(),updated:d1,at:Date.now(),carrier:'',tracking:'',
-    cards:fresh.map(x=>({desc:x.data.desc,img:x.img,name:x.data.name,set:x.data.set,no:x.data.number,par:x.data.variant||'Base',co:x.data.co,grade:x.data.grade,cert:x.cert,cost:null,ev:x.data.value,cl:x.data.value,conf:x.data.confidence,lastSale:x.data.lastSale||null,language:x.data.language||'English',flag:null}))};
-  POS.unshift(p); persist(true,p); scanBatch=scanBatch.filter(x=>!fresh.includes(x));
+  const p=addCardsToPO(fresh.map(x=>({desc:x.data.desc,img:x.img,name:x.data.name,set:x.data.set,no:x.data.number,par:x.data.variant||'Base',co:x.data.co,grade:x.data.grade,cert:x.cert,cost:null,ev:x.data.value,cl:x.data.value,conf:x.data.confidence,lastSale:x.data.lastSale||null,language:x.data.language||'English',flag:null})));
+  scanBatch=scanBatch.filter(x=>!fresh.includes(x));
   const done=new Set(fresh.map(x=>x.cert)); CURRENT.splice(0,CURRENT.length,...CURRENT.filter(c=>!done.has(c.cert))); saveCurrent();
-  toast(`${p.name} started · ${fresh.length} card${fresh.length===1?'':'s'} moved to Purchase Orders`); setPending('New Collection'); go('coll',p.id);
+  go('coll',p.id);
 }
 function bindScanList(){
   const L=$('#scList');
@@ -4051,8 +4083,10 @@ function collection(){
   `<div class="cat-bar" role="group" aria-label="Category"><button class="chip" data-cf="all" aria-pressed="${cFilter==='all'}">All <span>${all.length}</span></button>${cats.map(k=>`<button class="chip" data-cf="${k}" aria-pressed="${cFilter===k}">${k} <span>${counts[k]}</span></button>`).join('')}</div>
    <div class="toolbar"><label class="search">${svg('search',2)}<input id="colq" placeholder="${isAdmin()?'Search vendor, collection or card':'Search collections or cards'}" value="${esc(colq)}"></label>
    <select class="inp sort-sel" id="colSort" aria-label="Sort collections"><option value="name" ${colSort==='name'?'selected':''}>Name A–Z</option><option value="new" ${colSort==='new'?'selected':''}>Newest</option><option value="value" ${colSort==='value'?'selected':''}>Value: high to low</option><option value="cards" ${colSort==='cards'?'selected':''}>Most cards</option><option value="cost" ${colSort==='cost'?'selected':''}>Purchase cost: high to low</option>${isAdmin()?`<option value="vendor" ${colSort==='vendor'?'selected':''}>Vendor A–Z</option>`:''}</select>
+   ${!isAdmin()?`<button class="btn col-add-btn" id="colAddBtn">${svg('plus',2.4)}Add PO</button>`:''}
    ${isAdmin()&&vends.length?`<select class="inp sort-sel" id="colVen" aria-label="Vendor"><option value="all">All vendors</option>${vends.map(v=>`<option ${colVendor===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`:''}
    <div class="vt" role="group" aria-label="View"><button data-cv="list" aria-pressed="${colView==='list'}" aria-label="List view" title="List"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button data-cv="grid" aria-pressed="${colView==='grid'}" aria-label="Grid view" title="Grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button></div></div>
+   ${!isAdmin()?(colAdd?`<div class="box col-add"><div class="box-b"><div class="col-add-row"><label class="field"><span>New PO name</span><input class="inp" id="colAddName" placeholder="e.g. Pokémon lot, Sports singles" autocomplete="off"></label><button class="btn" id="colAddGo">${svg('plus',2.4)}Add PO</button><button class="btn ghost" id="colAddScan">Add &amp; scan cards</button><button class="btn ghost" id="colAddX">Done</button></div><p class="hint" style="margin:8px 0 0">Add as many POs as you need. When you scan, pick which PO the cards go into.</p></div></div>`:''):''}
    <div id="colWrap">${colGrid()}</div>`;
 }
 const poCL=(cards)=>sum(cards,c=>+(c.cl??c.ev??0));
@@ -4063,7 +4097,7 @@ function colList(){
   const s=colq.toLowerCase(), order=POS.map(p=>p.id);
   const list=POS.map(p=>{ const cards=p.cards.filter(c=>cFilter==='all'||category(c)===cFilter); return {p,cards}; })
     .filter(({p})=>!isAdmin()||colVendor==='all'||vco(p)===colVendor)
-    .filter(({p,cards})=>cards.length&&(!s||collLabel(p).toLowerCase().includes(s)||p.id.toLowerCase().includes(s)||(isAdmin()&&vco(p).toLowerCase().includes(s))||cards.some(c=>(c.name+' '+(c.desc||c.set)+' '+(c.cert||'')).toLowerCase().includes(s))));
+    .filter(({p,cards})=>(cards.length||(cFilter==='all'&&normSt(p.status)==='draft'))&&(!s||collLabel(p).toLowerCase().includes(s)||p.id.toLowerCase().includes(s)||(isAdmin()&&vco(p).toLowerCase().includes(s))||cards.some(c=>(c.name+' '+(c.desc||c.set)+' '+(c.cert||'')).toLowerCase().includes(s))));
   const by={name:(a,b)=>collLabel(a.p).localeCompare(collLabel(b.p),undefined,{numeric:true,sensitivity:'base'}),
     new:(a,b)=>order.indexOf(a.p.id)-order.indexOf(b.p.id),
     value:(a,b)=>poCL(b.cards)-poCL(a.cards), cost:(a,b)=>(poCostKnown(b.p)||0)-(poCostKnown(a.p)||0), vendor:(a,b)=>vco(a.p).localeCompare(vco(b.p)), cards:(a,b)=>b.cards.length-a.cards.length}[colSort];
@@ -4073,7 +4107,7 @@ function colGrid(){
   const list=colList(); if(!list.length) return POS.length?'<div class="empty">No collections match. Try another filter.</div>':`<div class="box"><div class="empty">No collections yet.<br><br><button class="btn" data-go="scan" style="display:inline-flex">Scan cards to start one</button></div></div>`;
   if(colView==='list') return `<p class="hint">${list.length} collection${list.length===1?'':'s'}</p><div class="box col-list">${list.map(({p,cards})=>{
     const c0=cards[0];
-    return `<button class="col-row" data-go="coll" data-p="${p.id}"><span class="cr-th">${c0.img?`<img src="${c0.img}" alt="">`:slabArt(c0)}</span><span class="cr-main"><b>${esc(collLabel(p))}</b><small>${isAdmin()?`<span class="cr-ven">${esc(vco(p))}</span> · `:''}${cards.length} card${cards.length===1?'':'s'} · ${p.created}</small></span>${p.status==='draft'?'<span class="pill p-dim">Draft</span>':pill(p.status)}<span class="cr-nums"><span><i>Cost</i><b class="y">${poCostKnown(p)!=null?money(poCostKnown(p)):'—'}</b></span><span><i>CL value</i><b>${money(poCL(cards))}</b></span><span class="cr-comp"><i>Comp</i><b>${poCompV(cards)!=null?money(poCompV(cards)):'—'}</b></span></span><svg class="cr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>`;}).join('')}</div>`;
+    return `<button class="col-row" data-go="coll" data-p="${p.id}"><span class="cr-th">${!c0?`<span class="cr-empty">${svg('plus',2)}</span>`:c0.img?`<img src="${c0.img}" alt="">`:slabArt(c0)}</span><span class="cr-main"><b>${esc(collLabel(p))}</b><small>${isAdmin()?`<span class="cr-ven">${esc(vco(p))}</span> · `:''}${cards.length} card${cards.length===1?'':'s'} · ${p.created}</small></span>${p.status==='draft'?'<span class="pill p-dim">Draft</span>':pill(p.status)}<span class="cr-nums"><span><i>Cost</i><b class="y">${poCostKnown(p)!=null?money(poCostKnown(p)):'—'}</b></span><span><i>CL value</i><b>${money(poCL(cards))}</b></span><span class="cr-comp"><i>Comp</i><b>${poCompV(cards)!=null?money(poCompV(cards)):'—'}</b></span></span><svg class="cr-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>`;}).join('')}</div>`;
   return `<p class="hint">${list.length} collection${list.length===1?'':'s'}</p><div class="colgrid">${list.map(({p,cards})=>{
     const th=cards.slice(0,3).map(c=>`<span class="ct">${c.img?`<img src="${c.img}" alt="">`:slabArt(c)}</span>`).join('');
     return `<button class="col-tile" data-go="coll" data-p="${p.id}"><div class="ct-row">${th}</div><b>${esc(collLabel(p))}</b>${isAdmin()?`<small class="ct-ven">${esc(vco(p))}</small>`:''}<div class="row"><small>${cards.length} card${cards.length===1?'':'s'}</small><em>${money(poCL(cards))}</em></div><div class="row"><small>Cost</small><em class="y">${poCostKnown(p)!=null?money(poCostKnown(p)):'—'}</em></div></button>`;}).join('')}</div>`;
@@ -4084,12 +4118,18 @@ function bindCollection(){
   { const v=$('#colVen'); if(v) v.onchange=e=>{ colVendor=e.target.value; $('#colWrap').innerHTML=colGrid(); }; }
   document.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{ colView=b.dataset.cv; try{localStorage.setItem('acv_colview',colView);}catch(e){} document.querySelectorAll('[data-cv]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.cv===colView))); $('#colWrap').innerHTML=colGrid(); });
   const i=$('#colq'); i.oninput=()=>{colq=i.value;$('#colWrap').innerHTML=colGrid();};
+  const ab=$('#colAddBtn'); if(ab) ab.onclick=()=>{ colAdd=true; render(); const n=$('#colAddName'); if(n) n.focus(); };
+  const ax=$('#colAddX'); if(ax) ax.onclick=()=>{ colAdd=false; render(); };
+  const mk=()=>{ const n=$('#colAddName'), name=(n.value||'').trim()||'New Collection'; const p=newDraftPO(name); POS.unshift(p); persist(true,p); setScanTo(p.id); toast(`${p.id} · ${name} added`); return p; };
+  const ag=$('#colAddGo'); if(ag) ag.onclick=()=>{ mk(); render(); const n=$('#colAddName'); if(n){ n.value=''; n.focus(); } };
+  const an=$('#colAddName'); if(an) an.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); ag.click(); } };
+  const as=$('#colAddScan'); if(as) as.onclick=()=>{ mk(); colAdd=false; go('scan'); };
 }
 function coll(){
   const p=POS.find(x=>x.id===param); if(!p) return `<button class="back" data-go="collection">${svg('back',2)}Purchase Orders</button><div class="empty">That collection was not found.</div>`;
   const cards=p.cards;
   return `<button class="back" data-go="collection">${svg('back',2)}Purchase Orders</button>
-  <div class="d-head"><div class="d-name"><div class="d-row"><h2 id="poTitle">${esc(collLabel(p))}</h2><button class="ren" id="renBtn" aria-label="Rename collection" title="Rename">${svg('edit',2)}</button>${isAdmin()?`<span class="ven-chip">${svg('inv',2)}${esc(vco(p))}</span>`:''}${costChip(p)}</div></div>${p.status==='draft'?'':pill(p.status)}<div class="sp"></div><div class="hd-acts"><button class="btn ghost sm" data-copyp="${p.id}">${svg('dl',2)}Copy<span class="lg"> to Sheet</span></button>${PO_SHEETS[p.id]?`<button class="btn ghost sm" data-pullsheet="${p.id}" title="Pull Comp values from the Google Sheet">${svg('dl',2)}Pull comps</button><button class="btn ghost sm" data-pushsheet="${p.id}" title="Write these cards into the Google Sheet">${svg('upload',2)}Send<span class="lg"> to Sheet</span></button>`:''}</div></div>
+  <div class="d-head"><div class="d-name"><div class="d-row"><h2 id="poTitle">${esc(collLabel(p))}</h2><button class="ren" id="renBtn" aria-label="Rename collection" title="Rename">${svg('edit',2)}</button>${isAdmin()?`<span class="ven-chip">${svg('inv',2)}${esc(vco(p))}</span>`:''}${costChip(p)}</div></div>${p.status==='draft'?'':pill(p.status)}<div class="sp"></div><div class="hd-acts">${normSt(p.status)==='draft'&&!isAdmin()?`<button class="btn sm" data-scaninto="${esc(p.id)}">${svg('plus',2.4)}Scan cards into this PO</button>`:''}<button class="btn ghost sm" data-copyp="${p.id}">${svg('dl',2)}Copy<span class="lg"> to Sheet</span></button>${PO_SHEETS[p.id]?`<button class="btn ghost sm" data-pullsheet="${p.id}" title="Pull Comp values from the Google Sheet">${svg('dl',2)}Pull comps</button><button class="btn ghost sm" data-pushsheet="${p.id}" title="Write these cards into the Google Sheet">${svg('upload',2)}Send<span class="lg"> to Sheet</span></button>`:''}</div></div>
   ${p.status!=='draft'?`<div class="po-cyc">${cycleBar(p.status)}</div>`:''}
   ${timeline(p)}
   ${flowBar(p)}
@@ -4102,13 +4142,14 @@ function coll(){
    <select class="inp sort-sel" id="cSort" aria-label="Sort cards"><option value="value" ${cSort==='value'?'selected':''}>Value: high to low</option><option value="value-asc" ${cSort==='value-asc'?'selected':''}>Value: low to high</option><option value="name" ${cSort==='name'?'selected':''}>Name A–Z</option></select>${cardViewTog()}</div>
   <div id="cWrap">${cGrid()}</div>${dangerRow(p)}`;
 }
-function dangerRow(p){ const ed=isAdmin()||normSt(p.status)==='draft', delPO=isAdmin()||(normSt(p.status)==='draft'&&(!p.owner||!me||p.owner===me.id));
+function dangerRow(p){ const ed=isAdmin()||normSt(p.status)==='draft', delPO=isAdmin()||(normSt(p.status)==='draft'&&(!p.owner||!me||p.owner===ACCT()));
   if(!ed&&!delPO) return ''; return `<div class="danger-row">${ed&&p.cards.length?`<button class="btn ghost danger" data-delall="${esc(p.id)}">${TRASH_SVG}<span>Delete all ${p.cards.length} cards</span></button>`:''}${delPO?`<button class="btn ghost danger" data-podel="${esc(p.id)}">${TRASH_SVG}<span>Delete collection</span></button>`:''}</div>`; }
 function bkCards(p){ const bk=(BUCKETS.find(b=>b[0]===cBucket)||BUCKETS[0])[2]; return p.cards.filter(c=>bk(cardVal(c))); }
 function bkCopyHTML(p){ const B=BUCKETS.find(b=>b[0]===cBucket)||BUCKETS[0], list=bkCards(p);
   return `<div class="bk-copy"><span>${B[0]==='all'?'All cards':B[1]+' cards'} · <b>${list.length}</b> · ${money(sum(list,c=>+(c.cl??c.ev??0)))}</span><button class="btn sm" data-copyb="${p.id}" ${list.length?'':'disabled'}>${svg('dl',2)}Copy ${B[0]==='all'?'all':esc(B[1])} to Sheet</button>${SHEET_START[B[0]]?`<small class="bk-col">${API_MODE&&PO_SHEETS[p.id]?'writes to':'pastes at'} column ${SHEET_START[B[0]]}</small>`:''}</div>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-copyb]'); if(!b) return; const p=POS.find(x=>x.id===b.dataset.copyb); if(!p) return; const B=BUCKETS.find(x=>x[0]===cBucket)||BUCKETS[0]; copyCollection(p,bkCards(p),B[0]==='all'?'':B[1],B[0]==='all'?'':B[0]); });
 function bindColl(){ { const pp=POS.find(x=>x.id===param); if(pp) warmSheet(pp); }
+  document.querySelectorAll('[data-scaninto]').forEach(b=>b.onclick=()=>{ setScanTo(b.dataset.scaninto); toast(`Scanned cards will go to ${b.dataset.scaninto}`); go('scan'); });
   const p=POS.find(x=>x.id===param); if(!p) return;
   document.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{ cBucket=b.dataset.bk; cLimit=60; document.querySelectorAll('[data-bk]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.bk===cBucket))); $('#cWrap').innerHTML=cGrid(); $('#bkCopy').innerHTML=bkCopyHTML(p); bindMore(); });
   $('#cSort').onchange=e=>{cSort=e.target.value;cLimit=60;$('#cWrap').innerHTML=cGrid();bindMore();};
@@ -4256,7 +4297,7 @@ function sendOrder(){
 function persist(isNew,p){
   // a brand-new collection starts with no Google Sheet (even if its number was used before by a deleted one)
   if(isNew&&p&&p.id!==DEMO_ID){ delete PO_SHEETS[p.id]; delete SHEET_COST[p.id]; delete p.sheetCost; if(PO_NAMES[p.id]&&PO_NAMES[p.id]!==p.name) PO_NAMES[p.id]=p.name||''; try{ localStorage.setItem('acv_sheets',JSON.stringify(PO_SHEETS)); localStorage.setItem('acv_names',JSON.stringify(PO_NAMES)); }catch(e){} }
-  if(p&&!p.owner&&me&&!isAdmin()){ p.owner=me.id; p.vendor=me.company; }
+  if(p&&!p.owner&&me&&!isAdmin()){ p.owner=ACCT(); p.vendor=me.company; }
   syncPO(p);
   try{
     const ids=JSON.parse(localStorage.getItem('acv_new_ids')||'[]'); if(isNew) ids.push(p.id);
@@ -4336,6 +4377,43 @@ function shrinkPhoto(file){ return new Promise((ok,no)=>{ if(!file||!/^image\//.
   const fr=new FileReader(); fr.onerror=()=>no(new Error('Could not read that file')); fr.onload=()=>{ const im=new Image(); im.onerror=()=>no(new Error('Could not open that image'));
     im.onload=()=>{ const S=256, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); const s=Math.min(im.width,im.height);
       g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,S,S); ok(c.toDataURL('image/jpeg',.82)); }; im.src=fr.result; }; fr.readAsDataURL(file); }); }
+/* ---------- Vendor team: the main account (the email Arena Club set up) adds sub-users who share the account ---------- */
+let TEAM_INV=null, teamAdd=false, teamBusy=false;
+function teamPage(){ const n=liveUsers().filter(u=>u.parent===me.id&&!u.deleted).length;
+  return hero('users','Users',`${esc(me.company||'')} · you're the main account · ${n} sub-user${n===1?'':'s'}`)+`<div class="box tm-page"><div class="box-b">${teamSec(true)}</div></div>`; }
+function teamSec(page){ if(!me||me.admin) return '';
+  if(!page&&!me.parent){ const n=liveUsers().filter(u=>u.parent===me.id&&!u.deleted).length; return `<div class="acct-sec"><h4>Users <small class="tm-n">${n} sub-user${n===1?'':'s'}</small></h4><p class="hint" style="margin:0 0 10px">Add and manage the people on your team from the Users page.</p><button class="btn ghost" id="tmGo">Manage users</button></div>`; }
+  if(me.parent){ const main=liveUsers().find(u=>u.id===me.parent); return `<div class="acct-sec"><h4>Team</h4><p class="hint" style="margin:0">You're on <b>${esc(me.company||'')}</b>'s team${main?` · main account <b>${esc(main.email)}</b>`:''}. You share its POs, current batch, messages and budget.</p></div>`; }
+  const team=liveUsers().filter(u=>u.parent===me.id&&!u.deleted);
+  return `<div class="acct-sec${page?' tm-in-page':''}" id="teamSec">${page?'':`<h4>Team <small class="tm-n">${team.length} sub-user${team.length===1?'':'s'}</small></h4>`}
+    <p class="hint" style="margin:0 0 10px">You're the main account for <b>${esc(me.company||'')}</b>. Add people on your team — they sign in with their own email and share your POs, current batch, messages and budget.</p>
+    ${TEAM_INV?`<div class="tm-inv"><b>${esc(TEAM_INV.name)} is added</b><div class="inv-row"><span>Sign-in link</span><b class="mono">${esc(TEAM_INV.link)}</b></div><div class="inv-row"><span>Email</span><b class="mono">${esc(TEAM_INV.email)}</b></div><div class="inv-row"><span>Temporary password</span><b class="mono">${esc(TEAM_INV.pw)}</b></div>
+      <div class="tm-acts"><button class="btn sm" id="tmCopy">Copy sign-in message</button><a class="btn ghost sm" href="mailto:${encodeURIComponent(TEAM_INV.email)}?subject=${encodeURIComponent('Your Arena Club Vendors sign-in')}&body=${encodeURIComponent(teamInviteText(TEAM_INV))}">Email it</a><button class="btn ghost sm" id="tmDone">Done</button></div></div>`:''}
+    ${team.length?`<div class="tm-list">${team.map(u=>`<div class="tm-row${u.active?'':' off'}"><span class="avatar sm">${avInner(u)}</span><div class="tm-who"><b>${esc(u.name||u.email)}</b><small>${esc(u.email)}${u.lastLogin?' · last in '+esc(String(u.lastLogin).slice(0,10)):' · not signed in yet'}</small></div>
+      <label class="sw-mini" title="${u.active?'Can sign in':'Turned off'}"><input type="checkbox" data-tmon="${u.id}" ${u.active?'checked':''} aria-label="Can sign in"><span></span></label>
+      <button class="link" data-tmpw="${u.id}">New password</button><button class="link danger" data-tmdel="${u.id}">Remove</button></div>`).join('')}</div>`:''}
+    ${teamAdd?`<div class="form-grid acct-f tm-form"><div class="field"><label for="tm1">Name</label><input class="inp" id="tm1" placeholder="First and last name" autocomplete="off"></div><div class="field"><label for="tm2">Email</label><input class="inp" id="tm2" type="email" placeholder="name@company.com" autocomplete="off"></div></div>
+      <div class="tm-acts"><button class="btn sm" id="tmSave"${teamBusy?' disabled':''}>${teamBusy?'Adding…':'Add to team'}</button><button class="btn ghost sm" id="tmCancel">Cancel</button></div>`
+      :`<button class="btn ghost" id="tmAdd">${svg('plus',2.4)}Add sub-user</button>`}
+  </div>`; }
+function teamInviteText(i){ return `Hi ${String(i.name).split(' ')[0]},\n\nYou've been added to ${me.company||'our'} Arena Club Vendors account.\n\nSign in: ${i.link}\nEmail: ${i.email}\nTemporary password: ${i.pw}\n\nAfter you sign in, change your password from your account (tap your initials, top of the screen).`; }
+function teamRedraw(){ const el=$('#teamSec'); if(!el){ return; } if(el.closest('#view')){ render(); return; } const t=document.createElement('div'); t.innerHTML=teamSec(); el.replaceWith(t.firstElementChild); bindTeam(); }
+async function teamCall(body){ if(!API_MODE) throw new Error('Team accounts need the live app'); return api('/api/state',{body:{kind:'team',...body}}); }
+function bindTeam(){ const g=$('#tmGo'); if(g) g.onclick=()=>{ const x=document.querySelector('#acctP [data-acx]'); if(x) x.click(); go('team'); }; const add=$('#tmAdd'); if(add) add.onclick=()=>{ teamAdd=true; TEAM_INV=null; teamRedraw(); const i=$('#tm1'); if(i) i.focus(); };
+  const cn=$('#tmCancel'); if(cn) cn.onclick=()=>{ teamAdd=false; teamRedraw(); };
+  const dn=$('#tmDone'); if(dn) dn.onclick=()=>{ TEAM_INV=null; teamRedraw(); };
+  const cp=$('#tmCopy'); if(cp) cp.onclick=async()=>{ try{ await navigator.clipboard.writeText(teamInviteText(TEAM_INV)); toast('Sign-in message copied'); }catch(e){ toast('Copy failed'); } };
+  const sv=$('#tmSave'); if(sv) sv.onclick=async()=>{ const name=$('#tm1').value.trim(), email=$('#tm2').value.trim().toLowerCase();
+    if(!name){ toast('Add their name'); $('#tm1').focus(); return; } if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('Enter a valid email'); $('#tm2').focus(); return; }
+    teamBusy=true; teamRedraw();
+    try{ const j=await teamCall({op:'add',name,email}); USERS.push(fromSrv(j.user)); TEAM_INV={name,email,pw:j.temp,link:signInLink(email)}; teamAdd=false; toast(`${name} added to your team`); }
+    catch(e){ toast(e.message,6000,'err'); } finally{ teamBusy=false; teamRedraw(); } };
+  document.querySelectorAll('[data-tmon]').forEach(c=>c.onchange=async()=>{ const u=USERS.find(x=>x.id===c.dataset.tmon); if(!u) return; const on=c.checked;
+    try{ await teamCall({op:'toggle',id:u.id,active:on}); u.active=on; toast(`${u.name||u.email} ${on?'can sign in':'is turned off'}`); }catch(e){ c.checked=!on; toast(e.message,6000,'err'); } teamRedraw(); });
+  document.querySelectorAll('[data-tmpw]').forEach(b=>b.onclick=async()=>{ const u=USERS.find(x=>x.id===b.dataset.tmpw); if(!u) return; if(!confirmTwice(b,'Tap again for a new password')) return;
+    try{ const j=await teamCall({op:'resetpw',id:u.id}); TEAM_INV={name:u.name||u.email,email:u.email,pw:j.temp,link:signInLink(u.email)}; toast('New temporary password made'); }catch(e){ toast(e.message,6000,'err'); } teamRedraw(); });
+  document.querySelectorAll('[data-tmdel]').forEach(b=>b.onclick=async()=>{ const u=USERS.find(x=>x.id===b.dataset.tmdel); if(!u) return; if(!confirmTwice(b,'Tap again to remove')) return;
+    try{ await teamCall({op:'remove',id:u.id}); u.deleted=true; u.active=false; toast(`${u.name||u.email} removed from your team`); }catch(e){ toast(e.message,6000,'err'); } teamRedraw(); }); }
 function openAcct(){ if(!me) return; pushModal(); let p=$('#acctP'); if(!p){ p=document.createElement('div'); p.id='acctP'; p.className='acct-wrap'; document.body.appendChild(p); }
   let photo=me.photo||''; const team=!!me.admin, asked=PW_REQS.some(r=>r.uid===me.id);
   const role=team?ROLE_L[roleKey(me)]:'Vendor';
@@ -4347,7 +4425,7 @@ function openAcct(){ if(!me) return; pushModal(); let p=$('#acctP'); if(!p){ p=d
       <div class="acct-ph-b"><label class="btn ghost sm" for="acFile">${svg('upload',2)}${photo?'Change photo':'Add photo'}</label><input type="file" id="acFile" accept="image/*" hidden>${photo?'<button class="btn ghost sm" id="acRm">Remove</button>':''}</div></div></div>
     <div class="form-grid acct-f">
      <div class="field"><label for="ac1">Name</label><input class="inp" id="ac1" value="${esc(me.name||'')}" autocomplete="name"></div>
-     <div class="field"><label for="ac2">Company</label>${team?`<div class="inp ro">Arena Club</div>`:`<input class="inp" id="ac2" value="${esc(me.company||'')}" autocomplete="organization">`}</div>
+     <div class="field"><label for="ac2">Company</label>${team?`<div class="inp ro">Arena Club</div>`:me.parent?`<div class="inp ro">${esc(me.company||'')}</div>`:`<input class="inp" id="ac2" value="${esc(me.company||'')}" autocomplete="organization">`}</div>
      <div class="field"><label for="ac3">Phone</label><input class="inp" id="ac3" value="${esc(me.phone||'')}" inputmode="tel" autocomplete="tel" placeholder="Optional"></div>
      <div class="field"><label>Email</label><div class="inp ro">${esc(me.email)}</div><small class="acct-n">To change your email, ask an Arena Club admin.</small></div>
     </div>
@@ -4360,6 +4438,7 @@ function openAcct(){ if(!me) return; pushModal(); let p=$('#acctP'); if(!p){ p=d
      <div class="acct-row"><button class="btn ghost" id="apSave">Change password</button>
       <button class="link" id="apReq" ${asked?'disabled':''}>${asked?'Reset requested · an admin will send you a temporary password':'Forgot it? Request a reset'}</button></div>
     </div>
+    ${teamSec()}
     ${IS_LIVE&&!STANDALONE?`<button class="btn ghost" id="acInst" style="margin-top:auto">${svg('dl',2)}Install as app</button>`:''}<button class="btn ghost acct-out" id="acOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button>
    </div></aside>`;
   const close=()=>{ p.classList.remove('open'); }; p.querySelectorAll('[data-acx]').forEach(b=>b.onclick=close); const ai=$('#acInst'); if(ai) ai.onclick=installNow;
@@ -4369,7 +4448,7 @@ function openAcct(){ if(!me) return; pushModal(); let p=$('#acctP'); if(!p){ p=d
     a.addEventListener('touchend',()=>{ a.style.transition=''; a.style.transform=''; if(dx>70) close(); x0=null; }); })();
   $('#acFile').onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; shrinkPhoto(f).then(d=>{ photo=d; $('#acAv').innerHTML=avInner({...me,photo}); toast('Photo ready · tap Save changes'); }).catch(x=>toast(x.message)); };
   const rm=$('#acRm'); if(rm) rm.onclick=()=>{ photo=''; $('#acAv').innerHTML=avInner({...me,photo:''}); toast('Photo removed · tap Save changes'); };
-  $('#acSave').onclick=()=>{ const name=$('#ac1').value.trim(), phone=$('#ac3').value.trim(), co=team?me.company:($('#ac2').value.trim()||me.company);
+  $('#acSave').onclick=()=>{ const name=$('#ac1').value.trim(), phone=$('#ac3').value.trim(), co=team||me.parent?me.company:($('#ac2').value.trim()||me.company);
     if(!name){ toast('Add your name'); $('#ac1').focus(); return; }
     const apply=()=>{ Object.assign(me,{name,phone,photo,company:co}); const u=USERS.find(x=>x.id===me.id); if(u&&u!==me) Object.assign(u,{name,phone,photo,company:co}); paintMe(); render(); close(); toast('Profile saved'); };
     if(API_MODE){ $('#acSave').disabled=true; api('/api/state',{body:{kind:'profile',name,phone,photo,company:co}}).then(apply).catch(x=>toast(x.message)).finally(()=>{ const b=$('#acSave'); if(b) b.disabled=false; }); return; }
@@ -4377,6 +4456,7 @@ function openAcct(){ if(!me) return; pushModal(); let p=$('#acctP'); if(!p){ p=d
   $('#apSave').onclick=()=>{ const cur=$('#ap1').value, nw=$('#ap2').value; if(!cur){ toast('Enter your current password'); $('#ap1').focus(); return; } if(nw.length<6){ toast('New password must be at least 6 characters'); $('#ap2').focus(); return; }
     if(API_MODE){ api('/api/auth',{body:{action:'changepw',current:cur,password:nw}}).then(()=>{ $('#ap1').value=$('#ap2').value=''; toast('Password changed'); }).catch(x=>toast(x.message)); return; }
     if(me.pw&&cur!==me.pw){ toast('Current password is wrong'); return; } me.pw=nw; saveUsers(); $('#ap1').value=$('#ap2').value=''; toast('Password changed'); };
+  bindTeam();
   $('#apReq').onclick=()=>{ const rec={id:'pw'+Date.now().toString(36),uid:me.id,email:me.email,name:me.name,company:me.company,at:Date.now()};
     const done=()=>{ PW_REQS=PW_REQS.filter(r=>r.uid!==me.id).concat(rec); try{ localStorage.setItem('acv_pwreq',JSON.stringify(PW_REQS)); }catch(e){} const b=$('#apReq'); b.disabled=true; b.textContent='Reset requested · an admin will send you a temporary password'; toast('Reset requested · Arena Club admins were notified'); };
     if(API_MODE){ api('/api/state',{body:{kind:'pwreq'}}).then(done).catch(x=>toast(x.message)); return; } done(); syncShared('pwreq',{list:PW_REQS}); };
