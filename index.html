@@ -2112,12 +2112,17 @@ function bindVerify(){
         if(list.length>1){ e.preventDefault(); if(!IV.rows.length){ toast('Load a PO first'); return; } const c={hi:0,mid:0,low:0,nf:0,pass:0,dupe:0}; list.forEach(x=>{ const r=ivScan(x,true); if(r) c[r.dupe?'dupe':r.tier]++; }); scanSound(!c.nf&&!c.dupe);
           toast(`${list.length} pasted · $500+ ${c.hi} · $100–$499 ${c.mid} · $10–$99 ${c.low} · Not found ${c.nf} · Did not pass ${c.pass}${c.dupe?' · Dupes '+c.dupe:''}`,9000); refreshIV(); } }; } } ivCamAttach();
   const bt=$('#ivBulk'), bg=$('#ivBulkGo');
-  const bulkNL=()=>{ if(bt.value&&!/\n$/.test(bt.value)){ bt.value+='\n'; } bt.selectionStart=bt.selectionEnd=bt.value.length; bt.scrollTop=bt.scrollHeight; IV.bulk=bt.value; };
+  const bulkNL=quiet=>{ if(bt.value&&!/\n$/.test(bt.value)){ bt.value+='\n'; } bt.selectionStart=bt.selectionEnd=bt.value.length; bt.scrollTop=bt.scrollHeight; IV.bulk=bt.value; bulkBeep(quiet===true); };
   let bulkT=null;
-  if(bt){ bt.oninput=e=>{ IV.bulk=bt.value; const k=ivBulkCount(); const n2=$('#ivBulkN'); if(n2) n2.textContent=`${k} cert${k===1?'':'s'} ready`;
+  // a sound for every cert that lands in the bulk log (scanner or typed + Enter): good if it's on the sheet and new, double buzz if not
+  let bulkDone=null; const bulkLines=()=>{ const ls=bt.value.split('\n'); if(!/\n$/.test(bt.value)) ls.pop(); return ls.map(x=>x.replace(/\D/g,'')); };
+  const bulkBeep=quiet=>{ const ls=bulkLines(); if(bulkDone==null||ls.length<bulkDone){ bulkDone=ls.length; return; } if(ls.length===bulkDone) return;
+    const fresh=ls.slice(bulkDone).filter(x=>x); bulkDone=ls.length; if(quiet||!fresh.length||!IV.rows.length) return; const c=fresh[fresh.length-1];
+    const all=ls.filter(x=>x===c).length; scanSound(c.length>=6&&!!IV.map[c]&&all<2&&!IV.scans.some(x=>x.cert===c)); };
+  if(bt){ bulkBeep(true); bt.oninput=e=>{ IV.bulk=bt.value; bulkBeep(e&&e.inputType==='insertFromPaste'); const k=ivBulkCount(); const n2=$('#ivBulkN'); if(n2) n2.textContent=`${k} cert${k===1?'':'s'} ready`;
       // a scanner that doesn't send Enter: when the typing stops on a full cert, start the next line
-      clearTimeout(bulkT); if(e&&e.inputType!=='insertFromPaste'&&/\d{6,}$/.test(bt.value)&&bt.selectionEnd===bt.value.length) bulkT=setTimeout(bulkNL,350); };
-    bt.onpaste=()=>setTimeout(()=>{ bulkNL(); bt.oninput({}); if(ivBulkCount()&&bg&&!bg.disabled) bg.click(); },0);
+      clearTimeout(bulkT); if(e&&e.inputType!=='insertFromPaste'&&/\d{6,}$/.test(bt.value)&&bt.selectionEnd===bt.value.length) bulkT=setTimeout(()=>bulkNL(),350); };
+    bt.onpaste=()=>setTimeout(()=>{ bulkNL(true); bt.oninput({inputType:'insertFromPaste'}); if(ivBulkCount()&&bg&&!bg.disabled) bg.click(); },0);
     bt.onkeydown=e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); bg&&bg.click(); } };
     if(document.activeElement!==bt){ bt.focus(); bt.selectionStart=bt.selectionEnd=bt.value.length; } }
   if(bg) bg.onclick=()=>{ const t=ivBulkList(); if(!t.length){ toast('Scan or paste some cert numbers first'); return; }
@@ -3702,11 +3707,12 @@ async function runLookup(x){
 let SND_CTX=null; const sndOn=()=>{ try{ return localStorage.getItem('acv_sound')!=='off'; }catch(e){ return true; } };
 function sndCtx(){ try{ if(!SND_CTX) SND_CTX=new (window.AudioContext||window.webkitAudioContext)(); if(SND_CTX.state==='suspended') SND_CTX.resume(); }catch(e){} return SND_CTX; }
 document.addEventListener('pointerdown',()=>{ if(route==='scan'||route==='clvalue'||route==='verify') sndCtx(); },true); document.addEventListener('keydown',()=>{ if(route==='verify') sndCtx(); },true); // browsers only allow sound after a tap
+let SND_OUT=null; function sndOut(a){ if(!SND_OUT){ SND_OUT=a.createDynamicsCompressor(); SND_OUT.threshold.value=-10; SND_OUT.ratio.value=4; SND_OUT.connect(a.destination); } return SND_OUT; } // keeps the louder notes from clipping
 function sndTone(f,t0,d,type,vol){ const a=sndCtx(); if(!a) return; const t=a.currentTime+t0, o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
-  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g).connect(a.destination); o.start(t); o.stop(t+d+0.02); }
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g).connect(sndOut(a)); o.start(t); o.stop(t+d+0.02); }
 function scanSound(ok){ if(!sndOn()) return; try{
-  if(ok){ sndTone(1046.5,0,0.14,'triangle',0.22); sndTone(1318.5,0.07,0.14,'triangle',0.22); sndTone(1568,0.14,0.3,'triangle',0.22); try{ navigator.vibrate&&navigator.vibrate(35); }catch(e){} }
-  else { sndTone(150,0,0.16,'sawtooth',0.14); sndTone(150,0.22,0.16,'sawtooth',0.14); try{ navigator.vibrate&&navigator.vibrate([80,60,80]); }catch(e){} } }catch(e){} }
+  if(ok){ sndTone(1046.5,0,0.14,'triangle',0.4); sndTone(1318.5,0.07,0.14,'triangle',0.4); sndTone(1568,0.14,0.3,'triangle',0.4); try{ navigator.vibrate&&navigator.vibrate(35); }catch(e){} }
+  else { sndTone(150,0,0.16,'sawtooth',0.26); sndTone(150,0.22,0.16,'sawtooth',0.26); try{ navigator.vibrate&&navigator.vibrate([80,60,80]); }catch(e){} } }catch(e){} }
 const SND_ON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>', SND_OFF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';
 const sndBtn=()=>`<button class="glass snd-btn" id="sndBtn" aria-pressed="${sndOn()}" aria-label="${sndOn()?'Scan sounds on':'Scan sounds off'}" title="${sndOn()?'Scan sounds on · tap to mute':'Scan sounds off · tap to turn on'}">${sndOn()?SND_ON_SVG:SND_OFF_SVG}</button>`;
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#sndBtn'); if(!b) return; e.preventDefault(); const on=!sndOn(); try{ localStorage.setItem('acv_sound',on?'on':'off'); }catch(x){} b.outerHTML=sndBtn(); if(on) scanSound(true); toast(on?'Scan sounds on':'Scan sounds off'); });
