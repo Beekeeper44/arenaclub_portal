@@ -37,7 +37,7 @@ async function loadState(me) {
     current: curAny.n ? curRows.map(r => r.data) : (get('cur:' + acct) ? (get('cur:' + acct).list || []) : undefined),
     currentName: (get('cur:' + acct) || {}).name || undefined,
     currentLegacy: !curAny.n,
-    pwreqs: ['super', 'admin'].includes(me.role) ? ((get('pwreq') || {}).list || []) : ((get('pwreq') || {}).list || []).filter(r => r.uid === me.id),
+    pwreqs: ['super', 'admin'].includes(me.role) ? ((get('pwreq') || {}).list || []) : ((get('pwreq') || {}).list || []).filter(r => r.uid === me.id || (me.role === 'vendor' && !me.parent_id && users.some(x => x.id === r.uid && x.parent_id === me.id))),
     recv: staff ? ((get('recv') || {}).rows || []) : [],
     dismissed: (get('dismiss:' + me.id) || {}).ids || [],
     msgs: msgs.reverse().map(m => ({ id: m.id, v: m.vendor_id, from: m.from_id, name: m.from_name, staff: !!m.from_staff, text: m.body, at: Number(m.at) })),
@@ -274,7 +274,10 @@ module.exports = async (req, res) => {
       if (me.role !== 'vendor' || me.parent_id) throw err(403, 'Only the main vendor account can manage its team');
       const op = String(b.op || '');
       if (op === 'add') {
-        const email = String(b.email || '').trim().toLowerCase(), name = String(b.name || '').trim().slice(0, 80);
+        const first = String(b.first || '').trim().slice(0, 40), last = String(b.last || '').trim().slice(0, 40);
+        const email = String(b.email || '').trim().toLowerCase(), name = (first || last ? (first + ' ' + last).trim() : String(b.name || '').trim()).slice(0, 80);
+        const setPw = b.password == null ? '' : String(b.password);
+        if (setPw && setPw.length < 6) throw err(400, 'Password needs at least 6 characters');
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw err(400, 'Enter a valid email');
         if (!name) throw err(400, 'Add their name');
         const [dup] = await sql`SELECT id, deleted FROM acv_users WHERE email = ${email} LIMIT 1`;
@@ -282,16 +285,22 @@ module.exports = async (req, res) => {
         if (dup) await sql`DELETE FROM acv_users WHERE id = ${dup.id}`;
         const [{ n }] = await sql`SELECT count(*)::int AS n FROM acv_users WHERE parent_id = ${me.id} AND NOT deleted`;
         if (n >= 25) throw err(400, 'A vendor account can have up to 25 sub-users');
-        const temp = (name.split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g, '') || 'user') + Math.floor(100 + Math.random() * 900);
+        const temp = setPw || ((name.split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g, '') || 'user') + Math.floor(100 + Math.random() * 900));
         const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         await sql`INSERT INTO acv_users (id,email,name,company,role,active,pw_hash,parent_id) VALUES (${id},${email},${name},${me.company || ''},'vendor',true,${hashPw(temp)},${me.id})`;
         const [u] = await sql`SELECT * FROM acv_users WHERE id = ${id}`;
-        return send(res, 200, { ok: true, user: publicUser(u), temp });
+        return send(res, 200, { ok: true, user: publicUser(u), temp: setPw ? null : temp });
       }
       const [u] = await sql`SELECT * FROM acv_users WHERE id = ${String(b.id || '')} AND parent_id = ${me.id} AND NOT deleted`;
       if (!u) throw err(404, 'Not on your team');
       if (op === 'toggle') { const on = b.active !== false; await sql`UPDATE acv_users SET active = ${on} WHERE id = ${u.id}`; if (!on) await sql`DELETE FROM acv_sessions WHERE user_id = ${u.id}`; }
       else if (op === 'remove') { await sql`UPDATE acv_users SET deleted = true, active = false WHERE id = ${u.id}`; await sql`DELETE FROM acv_sessions WHERE user_id = ${u.id}`; }
+      else if (op === 'setpw') { // the main account sets a team member's password
+        const pw = String(b.password || ''); if (pw.length < 6) throw err(400, 'Password needs at least 6 characters');
+        await sql`UPDATE acv_users SET pw_hash = ${hashPw(pw)} WHERE id = ${u.id}`; await sql`DELETE FROM acv_sessions WHERE user_id = ${u.id}`;
+        const [pr] = await sql`SELECT data FROM acv_kv WHERE key = 'pwreq'`;
+        if (pr && pr.data && Array.isArray(pr.data.list)) await sql`UPDATE acv_kv SET data = ${JSON.stringify({ list: pr.data.list.filter(r => r.uid !== u.id) })}::jsonb WHERE key = 'pwreq'`;
+      }
       else if (op === 'resetpw') {
         const temp = (String(u.name || 'user').split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g, '') || 'user') + Math.floor(100 + Math.random() * 900);
         await sql`UPDATE acv_users SET pw_hash = ${hashPw(temp)} WHERE id = ${u.id}`; await sql`DELETE FROM acv_sessions WHERE user_id = ${u.id}`;

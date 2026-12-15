@@ -1076,7 +1076,7 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .ch-msg.me .ch-bub{background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:6px}
 .ch-msg.them .ch-bub{background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-bottom-left-radius:6px}
 .ch-at{font-size:10.5px;color:var(--dim);margin:3px 8px 0;display:flex;align-items:center;gap:6px}
-.ch-del{font:inherit;font-size:10.5px;font-weight:700;color:var(--dim);background:none;border:0;padding:2px 4px;border-radius:6px;cursor:pointer;opacity:0;transition:opacity .15s}.ch-msg:hover .ch-del,.ch-del:focus,.ch-del.armed{opacity:1}.ch-del:hover{color:var(--bad)}.ch-del.armed{color:#fff;background:var(--bad)}
+.ch-del{font:inherit;font-size:10.5px;font-weight:700;color:var(--dim);background:none;border:0;padding:2px 4px;border-radius:6px;cursor:pointer;opacity:0}.ch-msg:hover .ch-del,.ch-del:focus,.ch-del.armed{opacity:1}.ch-del:hover{color:var(--bad)}.ch-del.armed{color:#fff;background:var(--bad)}
 @media (hover:none){.ch-del{opacity:.75}}
 .ch-comp textarea{overflow-y:auto;scrollbar-width:none}.ch-comp textarea::-webkit-scrollbar{display:none}
 .ch-comp{display:flex;gap:10px;align-items:flex-end;padding:12px 14px;border-top:1px solid var(--line);background:var(--panel)}
@@ -1174,22 +1174,32 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .col-add-btn{white-space:nowrap}.col-add{margin-bottom:14px}.col-add-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.col-add-row .field{flex:1 1 260px;display:flex;flex-direction:column;gap:6px;margin:0}.col-add-row .field span{font-size:12px;font-weight:700;color:var(--dim)}
 .cr-empty{display:grid;place-items:center;width:100%;height:100%;border:1.5px dashed var(--line);border-radius:8px;color:var(--dim)}.cr-empty svg{width:18px;height:18px}
 .po-pick{display:flex;align-items:center;gap:8px;min-width:0}.pp-lbl{font-size:12px;font-weight:700;color:var(--dim);white-space:nowrap}
-.pp-wrap{position:relative;min-width:0;flex:1;max-width:440px}.pp-btn{font:inherit;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer;text-align:left}
-.pp-btn:hover,.pp-btn[aria-expanded="true"]{border-color:var(--accent)}.pp-btn svg{width:16px;height:16px;flex:none;color:var(--dim);transition:transform .15s}.pp-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.pp-pill{font:inherit;display:flex;align-items:center;gap:12px;flex:1;min-width:0;max-width:440px;min-height:46px;padding:7px 8px 7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer;text-align:left}
+.pp-pill:hover{border-color:var(--accent)}.pp-pill.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--panel-2))}
+.pp-chg{flex:none;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
 .pp-tx{display:flex;flex-direction:column;min-width:0;flex:1}.pp-tx b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pp-tx small{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pp-menu{position:fixed;z-index:400;overflow:auto;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--panel);box-shadow:0 18px 48px rgba(0,0,0,.55)}
-.pp-menu[hidden]{display:none}.pp-opt{font:inherit;display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:none;color:var(--text);cursor:pointer;text-align:left}
-.pp-opt:hover{background:var(--panel-2)}.pp-opt.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}.pp-opt.on b{color:var(--accent)}.pp-ck{color:var(--accent);font-weight:800}
-.pp-sep{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding:8px 10px 4px;border-top:1px solid var(--line);margin-top:4px}
-.sc-foot .po-pick{flex:1;justify-content:flex-end}.cur-pick{margin-top:10px}.cur-pick .pp-wrap,.nc2-pick .pp-wrap{max-width:none}
-@media (max-width:700px){.sc-foot{flex-wrap:wrap}.sc-foot .po-pick{flex:1 1 100%;order:3}.sc-foot .pp-wrap{max-width:none}}
-.nc2-pick{margin:4px 0 12px}.sess-pick{margin:4px 0 6px}.sess-pick .pp-wrap{max-width:380px}
+.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:6px}
+.pp-opt{font:inherit;display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer;text-align:left}
+.pp-opt:hover{border-color:var(--accent)}.pp-opt.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel-2))}.pp-opt.on b{color:var(--accent)}
+.pp-opt.new{border-style:dashed}.pp-ck{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:900;font-size:13px}
+@media (max-width:600px){.pp-grid{grid-template-columns:1fr}.pp-pill{max-width:none}}
+.sc-foot .po-pick{flex:1;justify-content:flex-end}.cur-pick{margin-top:10px}.cur-pick .pp-pill,.nc2-pick .pp-pill{max-width:none}
+@media (max-width:700px){.sc-foot{flex-wrap:wrap}.sc-foot .po-pick{flex:1 1 100%;order:3}.sc-foot .pp-pill{max-width:none}}
+.nc2-pick{margin:4px 0 12px}.sess-pick{margin:4px 0 6px}.sess-pick .pp-pill{max-width:400px}
 .cr-del{display:inline-flex;align-items:center;gap:6px;flex:none;height:34px;min-width:34px;padding:0 9px;border-radius:9px;color:var(--dim);border:1px solid transparent;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap}
 .cr-del svg{width:16px;height:16px}.cr-del:hover{color:#F87171;border-color:color-mix(in srgb,#F87171 40%,transparent);background:color-mix(in srgb,#F87171 8%,transparent)}
 .cr-del.armed{color:#fff;background:#DC2626;border-color:#DC2626}.cr-del span:empty{display:none}
 .col-tile{position:relative}.col-tile .cr-del{position:absolute;top:8px;right:8px;background:var(--panel)}
 .iv-acts .snd-btn{height:32px;min-width:36px;padding:0 8px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer}
 .snd-btn{display:inline-flex;align-items:center;justify-content:center;min-width:40px}.snd-btn svg{width:18px;height:18px}.snd-btn[aria-pressed="false"]{opacity:.7}
+.ch-msg .ch-bub.fmt{background:var(--panel-2);border:1px solid var(--line);color:var(--text)}
+.ch-bub .cm-h{display:block;font-weight:800;margin:0 0 2px}.ch-bub .cm-p{display:block}.ch-bub .cm-gap{display:block;height:8px}
+.ch-bub .cm-li{display:block;position:relative;padding-left:14px;margin-top:6px;font-weight:600}.ch-bub .cm-li::before{content:'';position:absolute;left:3px;top:.62em;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
+.ch-bub .cm-sub{display:block;padding-left:14px;font-size:.92em;opacity:.75}
+.tm-form4{grid-template-columns:1fr 1fr}.tm-pwrow{display:flex;gap:8px}.tm-pwrow .inp{flex:1;min-width:0}
+.tm-req{font-style:normal;font-size:10.5px;font-weight:800;color:#FFB020;background:color-mix(in srgb,#FFB020 14%,transparent);padding:2px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
+.tm-pw{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 6px;padding:10px;border:1px dashed var(--line);border-radius:12px}.tm-pw .inp{flex:1 1 200px;min-width:0}
+@media (max-width:600px){.tm-form4{grid-template-columns:1fr}}
 .tm-chip{color:var(--accent);font-weight:700}.tm-n{font-weight:600;color:var(--dim);font-size:12px;margin-left:6px}
 .tm-list{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}.tm-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
 .tm-row.off{opacity:.55}.tm-who{flex:1;min-width:0;display:flex;flex-direction:column}.tm-who b{font-size:13px}.tm-who small{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1787,10 +1797,22 @@ function ivDoneBar(){ if(!IV.po||IV.loading) return ''; const p=ivPO(), st=p?nor
 // After Complete Processing: a message in the vendor's thread (bell + banner on their side) with what was found
 function ivNotifyVendor(p){ if(!p) return false; const vid=p.owner||((USERS||[]).find(u=>u.company&&u.company===p.vendor&&roleKey(u)==='vendor')||{}).id; if(!vid) return false;
   const R=(IV.rejects||[]).filter(x=>x.onSheet||x.reason), lab=x=>x.reason?rjLabel(x):'Rejected';
-  const lines=[`PO ${IV.po}${p.name?' · '+p.name:''}: processing is complete and it is now Payment Due.`];
-  if(!R.length) lines.push('Every card checked out — no issues.');
-  else { lines.push(`${R.length} card${R.length===1?'':'s'} rejected:`); R.slice(0,25).forEach(x=>lines.push(`• ${x.cert}${x.desc?' '+x.desc:''} — ${lab(x)}`)); if(R.length>25) lines.push(`…and ${R.length-25} more`);
-    if(IV.og!=null){ const d=rjDiff(); lines.push(`Adjustment −${money(d)} · new total ${money(IV.og-d)}`); } }
+  // light formatting the chat bubbles understand: **Heading**, "• " bullets, "  " indented detail lines, blank line = gap
+  const nm=String(p.name||'').trim(), same=!nm||nm.replace(/\D/g,'')===String(IV.po);
+  const tidy=d=>String(d||'').replace(/\b(psa|bgs|sgc|cgc|tag|hga|csg|bvg)\b/gi,g=>g.toUpperCase()).replace(/\s+/g,' ').trim();
+  const issue=x=>x.reason==='Damaged slab'&&x.dmg?x.dmg:(x.reason==='Other'&&x.note?x.note:(x.reason||'Rejected')), side=x=>x.reason==='Damaged slab'&&x.side?(x.side==='Both'?'front + back':String(x.side).toLowerCase()):'';
+  const lines=[`**PO ${IV.po}${same?'':' · '+nm} — processing complete**`,`Status: Payment Due`];
+  if(!R.length){ lines.push('','Every card checked out. No issues found.'); }
+  else {
+    lines.push('',`**${R.length} card${R.length===1?'':'s'} rejected**`);
+    const by={}; R.forEach(x=>{ const k=issue(x); (by[k]=by[k]||[]).push(x); });
+    let shown=0;
+    Object.keys(by).sort((a,b)=>by[b].length-by[a].length||a.localeCompare(b)).forEach(k=>{
+      by[k].forEach(x=>{ if(shown++>=25) return; lines.push(`• ${tidy(x.desc)||'Cert '+x.cert}`,`  ${k}${side(x)?' ('+side(x)+')':''} · Cert ${x.cert}`); }); });
+    if(R.length>25) lines.push(`  …and ${R.length-25} more`);
+    if(IV.og!=null){ const d=rjDiff(); lines.push('','**Price adjustment**',`• Original cost: ${money(IV.og)}`,`• Taken out: −${money(d)}`,`• New total: ${money(IV.og-d)}`); }
+  }
+  lines.push('','Questions? Reply here.');
   const text=lines.join('\n'), m={id:'m'+Date.now()+Math.random().toString(36).slice(2,7),v:vid,from:me.id,name:me.name,staff:true,text,at:Date.now(),pending:API_MODE};
   MSGS.push(m); if(MSG_SEEN) MSG_SEEN.add(m.id);
   if(!API_MODE){ try{ localStorage.setItem('acv_msgs',JSON.stringify(MSGS.slice(-500))); }catch(x){} return true; }
@@ -2175,18 +2197,27 @@ function watchMsgs(){ if(!me){ MSG_SEEN=null; return; } const ids=new Set(MSGS.m
 function msgBanner(m,n){ let b=document.getElementById('stBanner'); if(!b){ b=document.createElement('div'); b.id='stBanner'; b.className='st-banner'; b.setAttribute('role','status'); b.setAttribute('aria-live','polite'); document.body.appendChild(b); }
   const who=isStaffMe()?(USERS.find(u=>u.id===m.v)||{}).company||m.name:m.name+' · Arena Club';
   b.style.setProperty('--sc','#60A5FA'); b.classList.add('is-msg');
-  b.innerHTML=`<button class="stb-in"><span class="stb-ico is-chat">${CHAT_ICO}</span><span class="stb-t"><b>${esc(who)}${n>1?` <em>${n} new</em>`:''}</b><small>${esc(m.text)}</small></span></button><button class="stb-x" aria-label="Dismiss">${svg('x',2)}</button>`;
+  b.innerHTML=`<button class="stb-in"><span class="stb-ico is-chat">${CHAT_ICO}</span><span class="stb-t"><b>${esc(who)}${n>1?` <em>${n} new</em>`:''}</b><small>${esc(msgPlain(m.text))}</small></span></button><button class="stb-x" aria-label="Dismiss">${svg('x',2)}</button>`;
   b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
   b.querySelector('.stb-in').onclick=()=>{ b.classList.remove('show'); if(isStaffMe()) MSG_OPEN=m.v; go('messages'); };
   b.querySelector('.stb-x').onclick=()=>b.classList.remove('show');
   clearTimeout(bnT); bnT=setTimeout(()=>{ b.classList.remove('show'); b.classList.remove('is-msg'); },6500); }
 const BC_ICO='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const CHAT_ICO='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>';
+// message text → bubble HTML: **Heading** lines, "• " bullets, indented detail lines ("  "), blank line = small gap; everything escaped
+function msgFmt(t){ const ls=String(t||'').split('\n'); if(!ls.some(l=>/^\*\*.+\*\*$|^• |^  \S/.test(l))) return esc(t).replace(/\n/g,'<br>');
+  return ls.map(l=>{ let m;
+    if((m=l.match(/^\*\*(.+)\*\*$/))) return `<b class="cm-h">${esc(m[1])}</b>`;
+    if(/^• /.test(l)) return `<span class="cm-li">${esc(l.slice(2))}</span>`;
+    if(/^  \S/.test(l)) return `<span class="cm-sub">${esc(l.trim())}</span>`;
+    if(!l.trim()) return '<span class="cm-gap"></span>';
+    return `<span class="cm-p">${esc(l)}</span>`; }).join(''); }
+const msgPlain=t=>String(t||'').replace(/\*\*/g,'').split('\n').map(x=>x.replace(/^•\s*/,'').trim()).filter(Boolean).join(' · '); // one-line preview
 function msgBubbles(vid){ const list=threadMsgs(vid); if(!list.length) return `<div class="ch-empty">${CHAT_ICO}<b>No messages yet</b><span>${isStaffMe()?'Send the first message to this vendor.':'Questions about a PO, shipping or payment? Message the Arena Club team here.'}</span></div>`;
   let out='', lastDay='';
   list.forEach((m,i)=>{ const day=new Date(m.at).toDateString(); if(day!==lastDay){ lastDay=day; out+=`<div class="ch-day">${new Date(m.at).toDateString()===new Date().toDateString()?'Today':new Date(m.at).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</div>`; }
     const mine=m.from===me.id, side=mine?'me':'them', prev=list[i-1], grouped=prev&&prev.from===m.from&&m.at-prev.at<5*60000;
-    out+=`<div class="ch-msg ${side}${grouped?' grp':''}">${!mine&&!grouped?`<span class="ch-who">${esc(m.staff?m.name+' · Arena Club':m.name)}</span>`:''}<div class="ch-bub">${esc(m.text).replace(/\n/g,'<br>')}</div><span class="ch-at">${canDelMsg(m)?`<button class="ch-del" data-mdel="${esc(m.id)}" aria-label="Remove message">Remove</button> `:''}${(vid==='*'||bcGroup(m))?`<span class="ch-bc">${vid==='*'?(m.pending?'':'Sent to '+(m.bc||0)+' vendor'+(m.bc===1?'':'s')):'To all vendors'}</span> `:''}${m.pending?'Sending…':msgTime(m.at)}</span></div>`; });
+    out+=`<div class="ch-msg ${side}${grouped?' grp':''}">${!mine&&!grouped?`<span class="ch-who">${esc(m.staff?m.name+' · Arena Club':m.name)}</span>`:''}<div class="ch-bub${/^\*\*.+\*\*$/m.test(m.text||'')?' fmt':''}">${msgFmt(m.text)}</div><span class="ch-at">${canDelMsg(m)?`<button class="ch-del${msgDelArm===m.id?' armed':''}" data-mdel="${esc(m.id)}" aria-label="Remove message">${msgDelArm===m.id?'Tap again to remove':'Remove'}</button> `:''}${(vid==='*'||bcGroup(m))?`<span class="ch-bc">${vid==='*'?(m.pending?'':'Sent to '+(m.bc||0)+' vendor'+(m.bc===1?'':'s')):'To all vendors'}</span> `:''}${m.pending?'Sending…':msgTime(m.at)}</span></div>`; });
   return out; }
 function messages(){
   if(!isStaffMe()){ const vid=me.id;
@@ -2198,7 +2229,7 @@ function messages(){
   const open=MSG_OPEN==='*'?{id:'*',company:'All vendors',name:`${nV} vendor${nV===1?'':'s'}`,email:'each gets it in their own chat'}:MSG_OPEN&&USERS.find(u=>u.id===MSG_OPEN);
   return `<div class="chat ${open?'has-open':''}"><aside class="ch-list"><div class="ch-list-h"><b>Vendors</b><span>${msgUnread()?msgUnread()+' unread':'All caught up'}</span></div>
     <label class="search ch-search">${svg('search',2)}<input id="chQ" placeholder="Search vendors" value="${esc(MSG_Q)}"></label>
-    <div class="ch-threads">${(()=>{ const l=lastMsg('*'); return `<button class="ch-th ch-all" data-chat="*" aria-current="${MSG_OPEN==='*'?'true':'false'}"><span class="avatar sm all">${BC_ICO}</span><span class="ch-th-t"><b>All vendors</b><small>${l?esc('You: '+l.text):'Send one message to every vendor'}</small></span><span class="ch-th-r">${l?`<i>${msgTime(l.at).split(' · ').pop()}</i>`:''}</span></button>`; })()}${vs.map(({u,l,n})=>`<button class="ch-th" data-chat="${u.id}" aria-current="${u.id===MSG_OPEN?'true':'false'}"><span class="avatar sm">${esc(initials(u))}</span><span class="ch-th-t"><b>${esc(u.company||u.name)}</b><small>${l?esc((l.from===me.id?'You: ':'')+l.text):'No messages yet'}</small></span><span class="ch-th-r">${l?`<i>${msgTime(l.at).split(' · ').pop()}</i>`:''}${n?`<em>${n}</em>`:''}</span></button>`).join('')||'<div class="empty">No vendors match.</div>'}</div></aside>
+    <div class="ch-threads">${(()=>{ const l=lastMsg('*'); return `<button class="ch-th ch-all" data-chat="*" aria-current="${MSG_OPEN==='*'?'true':'false'}"><span class="avatar sm all">${BC_ICO}</span><span class="ch-th-t"><b>All vendors</b><small>${l?esc('You: '+msgPlain(l.text)):'Send one message to every vendor'}</small></span><span class="ch-th-r">${l?`<i>${msgTime(l.at).split(' · ').pop()}</i>`:''}</span></button>`; })()}${vs.map(({u,l,n})=>`<button class="ch-th" data-chat="${u.id}" aria-current="${u.id===MSG_OPEN?'true':'false'}"><span class="avatar sm">${esc(initials(u))}</span><span class="ch-th-t"><b>${esc(u.company||u.name)}</b><small>${l?esc((l.from===me.id?'You: ':'')+msgPlain(l.text)):'No messages yet'}</small></span><span class="ch-th-r">${l?`<i>${msgTime(l.at).split(' · ').pop()}</i>`:''}${n?`<em>${n}</em>`:''}</span></button>`).join('')||'<div class="empty">No vendors match.</div>'}</div></aside>
     <section class="ch-main">${open?chatPane(open.id,open.company||open.name,open.name+' · '+open.email,true):`<div class="ch-pick">${CHAT_ICO}<b>Pick a vendor</b><span>Each vendor has its own chat with the Arena Club team.</span></div>`}</section></div>`; }
 function chatPane(vid,title,sub,back){ return `<div class="ch-pane"><header class="ch-head">${back?`<button class="ship-x ch-back" id="chBack" aria-label="Vendor list">${svg('back',2)}</button>`:''}<span class="avatar sm${vid==='*'?' all':''}">${vid==='*'?BC_ICO:esc(title.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span><div><b>${esc(title)}</b><small>${esc(sub)}</small></div></header>
   <div class="ch-body" id="chBody">${msgBubbles(vid)}</div>
@@ -2215,7 +2246,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-mdel]'); 
 function markRead(vid){ if(vid==='*') return; const l=lastMsg(vid); if(!l) return; if((MSG_READ[vid]||0)>=l.at) return; MSG_READ[vid]=l.at; drawNav(); { const h=document.querySelector('.ch-list-h span'); if(h) h.textContent=msgUnread()?msgUnread()+' unread':'All caught up'; document.querySelectorAll(`[data-chat="${vid}"] .ch-th-r em`).forEach(e=>e.remove()); } if(API_MODE) api('/api/state',{body:{kind:'msgread',vendorId:vid,at:l.at}}).catch(()=>{}); }
 function refreshChat(){ // live update without wiping what's being typed
   if(route!=='messages') return; const vid=msgThreadId(); const body=$('#chBody');
-  if(body&&vid){ const near=body.scrollHeight-body.scrollTop-body.clientHeight<80; body.innerHTML=msgBubbles(vid); if(near) body.scrollTop=body.scrollHeight; if(document.visibilityState==='visible') markRead(vid); }
+  if(body&&vid){ const h=msgBubbles(vid); if(body.dataset.v!==vid||body.__h!==h){ const near=body.scrollHeight-body.scrollTop-body.clientHeight<80; body.innerHTML=h; body.__h=h; body.dataset.v=vid; if(near) body.scrollTop=body.scrollHeight; } if(document.visibilityState==='visible') markRead(vid); } // redraw only when the messages changed, so buttons don't flicker
   if(isStaffMe()){ const list=$('.ch-threads'); if(list){ const tmp=document.createElement('div'); tmp.innerHTML=messages(); const nl=tmp.querySelector('.ch-threads'); if(nl){ list.innerHTML=nl.innerHTML; bindThreads(); } } } }
 function bindThreads(){ document.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>{ MSG_OPEN=b.dataset.chat; render(); }); }
 function bindMessages(){
@@ -2485,26 +2516,24 @@ function setScanTo(id){ SCAN_TO=id||''; try{ localStorage.setItem('acv_scanto',S
 function newDraftPO(name){ const now=new Date(), d1=now.toLocaleDateString('en-US',{month:'short',day:'2-digit'});
   return {id:nextPO(),name:name||'New Collection',type:'Pre-graded',status:'draft',created:d1+', '+now.getFullYear(),updated:d1,at:Date.now(),carrier:'',tracking:'',cards:[]}; }
 // where the cards go: the picked draft PO, or a new one
-function poPicker(id){ const t=scanTo(), list=draftPOs();
-  const row=(v,top,sub,sel)=>`<button type="button" class="pp-opt${sel?' on':''}" role="option" aria-selected="${sel}" data-ppv="${esc(v)}"><span class="pp-tx"><b>${top}</b><small>${sub}</small></span>${sel?'<span class="pp-ck">✓</span>':''}</button>`;
+// "Cards go to": a pill showing the pick; tapping it opens a picker (bottom sheet on phones, centered box on desktop) with every option as a pill
+function poPicker(id){ const t=scanTo();
   const cur=t?`<b>${esc(collLabel(t))}</b><small>${esc(t.id)} · ${t.cards.length} card${t.cards.length===1?'':'s'}</small>`:`<b>＋ New PO</b><small>${esc(pendingName)}</small>`;
-  return `<div class="po-pick" data-ppk="${id}"><span class="pp-lbl">Cards go to</span><div class="pp-wrap"><button type="button" class="pp-btn" id="${id}" aria-haspopup="listbox" aria-expanded="false" aria-label="Which PO the cards go into"><span class="pp-tx">${cur}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div class="pp-menu" role="listbox" hidden>${row('','＋ New PO',esc(pendingName),!t)}${list.length?'<div class="pp-sep">Your draft POs</div>':''}${list.map(p=>row(p.id,esc(collLabel(p)),`${esc(p.id)} · ${p.cards.length} card${p.cards.length===1?'':'s'}`,!!(t&&t.id===p.id))).join('')}</div></div></div>`; }
+  return `<div class="po-pick" data-ppk="${id}"><span class="pp-lbl">Cards go to</span><button type="button" class="pp-pill${t?' on':''}" id="${id}" aria-haspopup="dialog" aria-label="Cards go to: ${esc(t?collLabel(t):'New PO')}. Change"><span class="pp-tx">${cur}</span><span class="pp-chg">Change</span></button></div>`; }
 const pickVerb=()=>scanTo()?'Add to PO':'Start PO';
-function ppClose(){ document.querySelectorAll('.pp-menu').forEach(m=>{ m.hidden=true; const b=m.parentNode.querySelector('.pp-btn'); if(b) b.setAttribute('aria-expanded','false'); }); }
-let ppDoc=false;
-function bindPoPick(){
-  if(!ppDoc){ ppDoc=true; document.addEventListener('pointerdown',e=>{ if(!e.target.closest('.pp-wrap')) ppClose(); },true);
-    document.addEventListener('keydown',e=>{ if(e.key==='Escape') ppClose(); }); window.addEventListener('resize',ppClose); document.addEventListener('scroll',e=>{ if(!(e.target.closest&&e.target.closest('.pp-menu'))) ppClose(); },true); }
-  document.querySelectorAll('[data-ppk]').forEach(w=>{ const btn=w.querySelector('.pp-btn'), menu=w.querySelector('.pp-menu');
-    btn.onclick=e=>{ e.stopPropagation(); const open=menu.hidden; ppClose(); if(!open) return;
-      const r=btn.getBoundingClientRect(), vh=window.innerHeight, below=vh-r.bottom-12, above=r.top-12, up=below<240&&above>below;
-      Object.assign(menu.style,{left:r.left+'px',width:Math.max(r.width,280)+'px',maxHeight:Math.min(320,up?above:below)+'px',top:up?'':(r.bottom+6)+'px',bottom:up?(vh-r.top+6)+'px':''});
-      menu.hidden=false; btn.setAttribute('aria-expanded','true'); const on=menu.querySelector('.pp-opt.on'); if(on) on.scrollIntoView({block:'nearest'}); };
-    menu.onclick=e=>{ const o=e.target.closest('[data-ppv]'); if(!o) return; e.stopPropagation(); setScanTo(o.dataset.ppv); ppClose();
-      document.querySelectorAll('[data-ppk]').forEach(x=>{ const t=document.createElement('div'); t.innerHTML=poPicker(x.dataset.ppk); x.replaceWith(t.firstElementChild); });
-      document.querySelectorAll('[data-pickverb]').forEach(b=>b.textContent=pickVerb()); const t=scanTo(); if(t) toast(`Cards will go to ${t.id} · ${collLabel(t)}`);
-      if(route==='scan') refreshScan(); else bindPoPick(); }; }); }
+function ppOpts(){ const t=scanTo(), list=draftPOs();
+  const pill=(v,top,sub,sel,isNew)=>`<button type="button" class="pp-opt${sel?' on':''}${isNew?' new':''}" role="radio" aria-checked="${sel}" data-ppv="${esc(v)}"><span class="pp-tx"><b>${top}</b><small>${sub}</small></span>${sel?'<span class="pp-ck" aria-hidden="true">✓</span>':''}</button>`;
+  return `<div class="pp-grid" role="radiogroup" aria-label="Which PO the cards go into">${pill('','＋ New PO',esc(pendingName),!t,true)}${list.map(p=>pill(p.id,esc(collLabel(p)),`${esc(p.id)} · ${p.cards.length} card${p.cards.length===1?'':'s'}`,!!(t&&t.id===p.id))).join('')}</div>${list.length?'':'<p class="hint" style="margin:10px 2px 0">No draft POs yet. Add them on Purchase Orders, or start a new one here.</p>'}`; }
+function ppModal(){ pushModal(); let m=$('#ppM'); if(!m){ m=document.createElement('div'); m.id='ppM'; m.className='ship-m'; document.body.appendChild(m); }
+  m.innerHTML=`<div class="ship-card pp-card" role="dialog" aria-modal="true" aria-labelledby="ppT"><div class="ship-h"><div><h3 id="ppT">Cards go to</h3><p>Pick the PO your scanned cards go into</p></div><button class="ship-x" id="ppX" aria-label="Close">${svg('x',2.4)}</button></div>${ppOpts()}</div>`;
+  const close=()=>m.classList.remove('open'); $('#ppX').onclick=close; m.onclick=e=>{ if(e.target===m) close(); };
+  m.onkeydown=e=>{ if(e.key==='Escape') close(); };
+  m.querySelectorAll('[data-ppv]').forEach(o=>o.onclick=()=>{ setScanTo(o.dataset.ppv); close();
+    document.querySelectorAll('[data-ppk]').forEach(x=>{ const d=document.createElement('div'); d.innerHTML=poPicker(x.dataset.ppk); x.replaceWith(d.firstElementChild); });
+    document.querySelectorAll('[data-pickverb]').forEach(b=>b.textContent=pickVerb()); const t=scanTo(); toast(t?`Cards will go to ${t.id} · ${collLabel(t)}`:'Cards will start a new PO');
+    if(route==='scan') refreshScan(); else bindPoPick(); });
+  requestAnimationFrame(()=>{ m.classList.add('open'); const on=m.querySelector('.pp-opt.on')||m.querySelector('.pp-opt'); if(on) on.focus(); }); }
+function bindPoPick(){ document.querySelectorAll('[data-ppk] .pp-pill').forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); ppModal(); }); }
 function addCardsToPO(cards){
   let p=scanTo(); const isNew=!p; if(isNew){ p=newDraftPO(pendingName); POS.unshift(p); }
   const have=new Set(p.cards.map(c=>c.cert)), add=cards.filter(c=>!have.has(c.cert));
@@ -3349,7 +3378,7 @@ function syncPO2(p){ if(API_MODE&&p&&p.id){ const o=slimPO(p); const js=JSON.str
   syncQ=syncQ.then(()=>DB.collection('pos').doc(docId(p.id)).set(body)).catch(e=>{ console.warn('sync',e); toast(e&&e.code==='not_granted'?'You can view but not save shared changes':'Could not save to shared data'); }); }
 function syncShared(k,body){ if(API_MODE){ if(k==='budgets') apiSave({kind:'budgets',map:body.map}); else if(k==='recv') apiSave({kind:'recv',rows:body.rows}); else if(k==='rules') apiSave({kind:'rules',list:body.list}); else if(k==='pwreq') return; else if(k==='users') apiSave({kind:'users',list:body.list.map(u=>({id:u.id,email:u.email,name:u.name,company:u.company,admin:u.admin,role:u.role,active:u.active,deleted:u.deleted,pw:u._new?u.pw:undefined}))}).then(()=>USERS.forEach(u=>{ delete u._new; delete u.pw; })); return; } if(!DB) return; syncQ=syncQ.then(()=>DB.collection('shared').doc(k).set(body)).catch(e=>console.warn('sync',e)); }
 async function dbReset(){ try{ const q=await DB.collection('pos').get(); for(const d of q.docs) await DB.collection('pos').doc(d.id).delete(); await DB.collection('shared').doc('budgets').delete(); await DB.collection('shared').doc('recv').delete(); }catch(e){ console.warn(e); } }
-const busyUI=()=>{ const a=document.activeElement; return (route==='users'&&(uAdd||uInvite))||(route==='team'&&(teamAdd||TEAM_INV||teamBusy))||route==='scan'||route==='clvalue'||!!shipFor||(typeof reviewing!=='undefined'&&reviewing)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(!IN_PHONE&&document.body.classList.contains('phone-on')); };
+const busyUI=()=>{ const a=document.activeElement; return (route==='users'&&(uAdd||uInvite))||(route==='team'&&(teamAdd||TEAM_INV||teamBusy||TEAM_PW))||route==='scan'||route==='clvalue'||!!shipFor||(typeof reviewing!=='undefined'&&reviewing)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(!IN_PHONE&&document.body.classList.contains('phone-on')); };
 let syncDirty=false;
 function syncRefresh(){ if(!signed) return; if(route==='messages'&&busyUI()){ try{ refreshChat(); drawNav(); }catch(e){} return; } if(busyUI()||pressing()){ syncDirty=true; try{ if(!pressing()) drawNav(); }catch(e){} if(pressing()) setTimeout(()=>{ if(syncDirty&&!busyUI()&&!pressing()) syncRefresh(); },400); return; } syncDirty=false; render(); }
 // Never redraw the page while a finger or mouse is pressing a button: a redraw between press and release swallows the click (felt as "tap twice").
@@ -4474,7 +4503,7 @@ function shrinkPhoto(file){ return new Promise((ok,no)=>{ if(!file||!/^image\//.
     im.onload=()=>{ const S=256, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); const s=Math.min(im.width,im.height);
       g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,S,S); ok(c.toDataURL('image/jpeg',.82)); }; im.src=fr.result; }; fr.readAsDataURL(file); }); }
 /* ---------- Vendor team: the main account (the email Arena Club set up) adds sub-users who share the account ---------- */
-let TEAM_INV=null, teamAdd=false, teamBusy=false;
+let TEAM_INV=null, teamAdd=false, teamBusy=false, TEAM_PW=null;
 function teamPage(){ const n=liveUsers().filter(u=>u.parent===me.id&&!u.deleted).length;
   return hero('users','Users',`${esc(me.company||'')} · you're the main account · ${n} sub-user${n===1?'':'s'}`)+`<div class="box tm-page"><div class="box-b">${teamSec(true)}</div></div>`; }
 function teamSec(page){ if(!me||me.admin) return '';
@@ -4483,31 +4512,43 @@ function teamSec(page){ if(!me||me.admin) return '';
   const team=liveUsers().filter(u=>u.parent===me.id&&!u.deleted);
   return `<div class="acct-sec${page?' tm-in-page':''}" id="teamSec">${page?'':`<h4>Team <small class="tm-n">${team.length} sub-user${team.length===1?'':'s'}</small></h4>`}
     <p class="hint" style="margin:0 0 10px">You're the main account for <b>${esc(me.company||'')}</b>. Add people on your team — they sign in with their own email and share your POs, current batch, messages and budget.</p>
-    ${TEAM_INV?`<div class="tm-inv"><b>${esc(TEAM_INV.name)} is added</b><div class="inv-row"><span>Sign-in link</span><b class="mono">${esc(TEAM_INV.link)}</b></div><div class="inv-row"><span>Email</span><b class="mono">${esc(TEAM_INV.email)}</b></div><div class="inv-row"><span>Temporary password</span><b class="mono">${esc(TEAM_INV.pw)}</b></div>
+    ${TEAM_INV?`<div class="tm-inv"><b>${esc(TEAM_INV.name)} is added</b><div class="inv-row"><span>Sign-in link</span><b class="mono">${esc(TEAM_INV.link)}</b></div><div class="inv-row"><span>Email</span><b class="mono">${esc(TEAM_INV.email)}</b></div><div class="inv-row"><span>Password</span><b class="mono">${esc(TEAM_INV.pw)}</b></div>
       <div class="tm-acts"><button class="btn sm" id="tmCopy">Copy sign-in message</button><a class="btn ghost sm" href="mailto:${encodeURIComponent(TEAM_INV.email)}?subject=${encodeURIComponent('Your Arena Club Vendors sign-in')}&body=${encodeURIComponent(teamInviteText(TEAM_INV))}">Email it</a><button class="btn ghost sm" id="tmDone">Done</button></div></div>`:''}
-    ${team.length?`<div class="tm-list">${team.map(u=>`<div class="tm-row${u.active?'':' off'}"><span class="avatar sm">${avInner(u)}</span><div class="tm-who"><b>${esc(u.name||u.email)}</b><small>${esc(u.email)}${u.lastLogin?' · last in '+esc(String(u.lastLogin).slice(0,10)):' · not signed in yet'}</small></div>
+    ${team.length?`<div class="tm-list">${team.map(u=>`<div class="tm-row${u.active?'':' off'}"><span class="avatar sm">${avInner(u)}</span><div class="tm-who"><b>${esc(u.name||u.email)}${(PW_REQS||[]).some(r=>r.uid===u.id)?' <em class="tm-req">Asked for a new password</em>':''}</b><small>${esc(u.email)}${u.lastLogin?' · last in '+esc(String(u.lastLogin).slice(0,10)):' · not signed in yet'}</small></div>
       <label class="sw-mini" title="${u.active?'Can sign in':'Turned off'}"><input type="checkbox" data-tmon="${u.id}" ${u.active?'checked':''} aria-label="Can sign in"><span></span></label>
-      <button class="link" data-tmpw="${u.id}">New password</button><button class="link danger" data-tmdel="${u.id}">Remove</button></div>`).join('')}</div>`:''}
-    ${teamAdd?`<div class="form-grid acct-f tm-form"><div class="field"><label for="tm1">Name</label><input class="inp" id="tm1" placeholder="First and last name" autocomplete="off"></div><div class="field"><label for="tm2">Email</label><input class="inp" id="tm2" type="email" placeholder="name@company.com" autocomplete="off"></div></div>
+      <button class="link" data-tmpw="${u.id}">Set password</button><button class="link danger" data-tmdel="${u.id}">Remove</button></div>
+      ${TEAM_PW===u.id?`<div class="tm-pw"><input class="inp" id="tmPw" type="text" placeholder="New password (6+ characters)" autocomplete="new-password" aria-label="New password for ${esc(u.name||u.email)}"><button class="btn ghost sm" id="tmPwGen" type="button">Generate</button><button class="btn sm" id="tmPwSave">Save</button><button class="btn ghost sm" id="tmPwX">Cancel</button></div>`:''}`).join('')}</div>`:''}
+    ${teamAdd?`<div class="form-grid acct-f tm-form tm-form4"><div class="field"><label for="tm1">First name</label><input class="inp" id="tm1" placeholder="Dana" autocomplete="off"></div><div class="field"><label for="tm1b">Last name</label><input class="inp" id="tm1b" placeholder="Ruiz" autocomplete="off"></div>
+      <div class="field"><label for="tm2">Email</label><input class="inp" id="tm2" type="email" placeholder="name@company.com" autocomplete="off"></div><div class="field"><label for="tm3">Password</label><div class="tm-pwrow"><input class="inp" id="tm3" type="text" placeholder="6+ characters" autocomplete="new-password"><button class="btn ghost sm" id="tm3Gen" type="button">Generate</button></div></div></div>
+      <p class="hint" style="margin:8px 0 0">They can change it after they sign in, or ask you for a new one.</p>
       <div class="tm-acts"><button class="btn sm" id="tmSave"${teamBusy?' disabled':''}>${teamBusy?'Adding…':'Add to team'}</button><button class="btn ghost sm" id="tmCancel">Cancel</button></div>`
       :`<button class="btn ghost" id="tmAdd">${svg('plus',2.4)}Add sub-user</button>`}
   </div>`; }
-function teamInviteText(i){ return `Hi ${String(i.name).split(' ')[0]},\n\nYou've been added to ${me.company||'our'} Arena Club Vendors account.\n\nSign in: ${i.link}\nEmail: ${i.email}\nTemporary password: ${i.pw}\n\nAfter you sign in, change your password from your account (tap your initials, top of the screen).`; }
+function teamInviteText(i){ return `Hi ${String(i.name).split(' ')[0]},\n\nYou've been added to ${me.company||'our'} Arena Club Vendors account.\n\nSign in: ${i.link}\nEmail: ${i.email}\nPassword: ${i.pw}\n\nYou can change your password after you sign in (tap your initials at the top of the screen).`; }
 function teamRedraw(){ const el=$('#teamSec'); if(!el){ return; } if(el.closest('#view')){ render(); return; } const t=document.createElement('div'); t.innerHTML=teamSec(); el.replaceWith(t.firstElementChild); bindTeam(); }
 async function teamCall(body){ if(!API_MODE) throw new Error('Team accounts need the live app'); return api('/api/state',{body:{kind:'team',...body}}); }
 function bindTeam(){ const g=$('#tmGo'); if(g) g.onclick=()=>{ const x=document.querySelector('#acctP [data-acx]'); if(x) x.click(); go('team'); }; const add=$('#tmAdd'); if(add) add.onclick=()=>{ teamAdd=true; TEAM_INV=null; teamRedraw(); const i=$('#tm1'); if(i) i.focus(); };
   const cn=$('#tmCancel'); if(cn) cn.onclick=()=>{ teamAdd=false; teamRedraw(); };
   const dn=$('#tmDone'); if(dn) dn.onclick=()=>{ TEAM_INV=null; teamRedraw(); };
   const cp=$('#tmCopy'); if(cp) cp.onclick=async()=>{ try{ await navigator.clipboard.writeText(teamInviteText(TEAM_INV)); toast('Sign-in message copied'); }catch(e){ toast('Copy failed'); } };
-  const sv=$('#tmSave'); if(sv) sv.onclick=async()=>{ const name=$('#tm1').value.trim(), email=$('#tm2').value.trim().toLowerCase();
-    if(!name){ toast('Add their name'); $('#tm1').focus(); return; } if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('Enter a valid email'); $('#tm2').focus(); return; }
-    teamBusy=true; teamRedraw();
-    try{ const j=await teamCall({op:'add',name,email}); USERS.push(fromSrv(j.user)); TEAM_INV={name,email,pw:j.temp,link:signInLink(email)}; teamAdd=false; toast(`${name} added to your team`); }
+  const genPw=()=>{ const w='abcdefghjkmnpqrstuvwxyz', d='23456789'; let o=''; for(let i=0;i<6;i++) o+=w[Math.floor(Math.random()*w.length)]; return o+d[Math.floor(Math.random()*d.length)]+d[Math.floor(Math.random()*d.length)]; };
+  const g3=$('#tm3Gen'); if(g3) g3.onclick=()=>{ $('#tm3').value=genPw(); };
+  const sv=$('#tmSave'); if(sv) sv.onclick=async()=>{ const first=$('#tm1').value.trim(), last=$('#tm1b').value.trim(), email=$('#tm2').value.trim().toLowerCase(), pw=$('#tm3').value;
+    if(!first){ toast('Add their first name'); $('#tm1').focus(); return; } if(!last){ toast('Add their last name'); $('#tm1b').focus(); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('Enter a valid email'); $('#tm2').focus(); return; }
+    if(pw.length<6){ toast('Password needs at least 6 characters'); $('#tm3').focus(); return; }
+    const name=first+' '+last; teamBusy=true; teamRedraw();
+    try{ const j=await teamCall({op:'add',first,last,email,password:pw}); USERS.push(fromSrv(j.user)); TEAM_INV={name,email,pw,link:signInLink(email)}; teamAdd=false; toast(`${name} added to your team`); }
     catch(e){ toast(e.message,6000,'err'); } finally{ teamBusy=false; teamRedraw(); } };
   document.querySelectorAll('[data-tmon]').forEach(c=>c.onchange=async()=>{ const u=USERS.find(x=>x.id===c.dataset.tmon); if(!u) return; const on=c.checked;
     try{ await teamCall({op:'toggle',id:u.id,active:on}); u.active=on; toast(`${u.name||u.email} ${on?'can sign in':'is turned off'}`); }catch(e){ c.checked=!on; toast(e.message,6000,'err'); } teamRedraw(); });
-  document.querySelectorAll('[data-tmpw]').forEach(b=>b.onclick=async()=>{ const u=USERS.find(x=>x.id===b.dataset.tmpw); if(!u) return; if(!confirmTwice(b,'Tap again for a new password')) return;
-    try{ const j=await teamCall({op:'resetpw',id:u.id}); TEAM_INV={name:u.name||u.email,email:u.email,pw:j.temp,link:signInLink(u.email)}; toast('New temporary password made'); }catch(e){ toast(e.message,6000,'err'); } teamRedraw(); });
+  document.querySelectorAll('[data-tmpw]').forEach(b=>b.onclick=()=>{ TEAM_PW=TEAM_PW===b.dataset.tmpw?null:b.dataset.tmpw; TEAM_INV=null; teamRedraw(); const i=$('#tmPw'); if(i) i.focus(); });
+  const pg=$('#tmPwGen'); if(pg) pg.onclick=()=>{ $('#tmPw').value=genPw(); };
+  const px=$('#tmPwX'); if(px) px.onclick=()=>{ TEAM_PW=null; teamRedraw(); };
+  const pi=$('#tmPw'); if(pi) pi.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#tmPwSave').click(); } };
+  const ps=$('#tmPwSave'); if(ps) ps.onclick=async()=>{ const u=USERS.find(x=>x.id===TEAM_PW), pw=$('#tmPw').value; if(!u) return; if(pw.length<6){ toast('Password needs at least 6 characters'); $('#tmPw').focus(); return; }
+    ps.disabled=true; try{ await teamCall({op:'setpw',id:u.id,password:pw}); PW_REQS=(PW_REQS||[]).filter(r=>r.uid!==u.id); TEAM_INV={name:u.name||u.email,email:u.email,pw,link:signInLink(u.email)}; TEAM_PW=null; toast(`New password set for ${u.name||u.email}`); }
+    catch(e){ toast(e.message,6000,'err'); ps.disabled=false; return; } teamRedraw(); };
   document.querySelectorAll('[data-tmdel]').forEach(b=>b.onclick=async()=>{ const u=USERS.find(x=>x.id===b.dataset.tmdel); if(!u) return; if(!confirmTwice(b,'Tap again to remove')) return;
     try{ await teamCall({op:'remove',id:u.id}); u.deleted=true; u.active=false; toast(`${u.name||u.email} removed from your team`); }catch(e){ toast(e.message,6000,'err'); } teamRedraw(); }); }
 function openAcct(){ if(!me) return; pushModal(); let p=$('#acctP'); if(!p){ p=document.createElement('div'); p.id='acctP'; p.className='acct-wrap'; document.body.appendChild(p); }
@@ -4532,7 +4573,7 @@ function openAcct(){ if(!me) return; pushModal(); let p=$('#acctP'); if(!p){ p=d
       <div class="field"><label for="ap2">New password</label><input class="inp" id="ap2" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
      </form>
      <div class="acct-row"><button class="btn ghost" id="apSave">Change password</button>
-      <button class="link" id="apReq" ${asked?'disabled':''}>${asked?'Reset requested · an admin will send you a temporary password':'Forgot it? Request a reset'}</button></div>
+      <button class="link" id="apReq" ${asked?'disabled':''}>${asked?(me.parent?'Reset requested · your account owner will set a new password':'Reset requested · an admin will send you a temporary password'):'Forgot it? Request a reset'}</button></div>
     </div>
     ${teamSec()}
     ${IS_LIVE&&!STANDALONE?`<button class="btn ghost" id="acInst" style="margin-top:auto">${svg('dl',2)}Install as app</button>`:''}<button class="btn ghost acct-out" id="acOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button>
