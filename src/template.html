@@ -1721,7 +1721,11 @@ const ivVal=r=>r?(r.comp??r.acComp??r.clEv??null):null;
 const ivRate=r=>{ const B=IV.pcB||{}, b=r&&(r.bucket||(ivVal(r)>=500?'hi':ivVal(r)>=100?'mid':'low')), x=b&&B[b]; if(x&&x.comp>0&&x.cost>0) return x.cost/x.comp;
   const tc=Object.values(B).reduce((a,y)=>a+(y.comp||0),0), tp=Object.values(B).reduce((a,y)=>a+(y.cost||0),0); return tc>0&&tp>0?tp/tc:(IV.pc&&IV.rows.length?IV.pc/Math.max(1,IV.rows.reduce((a,y)=>a+(+ivVal(y)||0),0)):1); };
 const rjCost=x=>{ const r=IV.map&&IV.map[x.cert]; if(!r) return x.cost!=null?+x.cost||0:0; const v=+ivVal(r)||0; return Math.round(v*ivRate(r)*100)/100; };
-const rjDiff=()=>Math.round((IV.rejects||[]).reduce((a,x)=>a+rjCost(x),0)*100)/100;
+// estimate from the rejected cards (comp × the bucket's cost ÷ comp)
+const rjEst=()=>Math.round((IV.rejects||[]).reduce((a,x)=>a+rjCost(x),0)*100)/100;
+// Price diff = OG cost − the sheet's Grand Total of "SUM of Purchase Cost" (exact, with cents), rounded to whole dollars — the same
+// number the sheet's PRICE DIFF cell and the Order List show. Until the sheet's total moves, fall back to the estimate.
+const rjDiff=()=>{ const og=+IV.og, pc=+IV.pc; if(IV.og!=null&&IV.pc!=null&&pc>0&&og-pc>0.004) return Math.round(og-pc); return Math.round(rjEst()); };
 // After every change to the reject list: PO sheet gets OG COST / PRICE DIFF, and each rejected cert's Pass box ticked (red row); un-rejected → unticked
 // bucket comments for the Operations table: "6 DMG, 102 TOTAL, 1 MISSING"
 const RJ_ABBR={'Damaged slab':'DMG','Wrong card':'WRONG CARD','Grade mismatch':'GRADE MISMATCH','Suspect / fake':'SUSPECT','Other':'OTHER'};
@@ -1758,10 +1762,12 @@ async function rjWrite(o){ const p=rjPlan(), all=[...new Set((IV.rejects||[]).fi
   let j;
   try{ // straight to Google (no hop through our server), PO sheet and Order List at the same time
     const [a,b]=await Promise.all([sheetDirect(IV.url,body), opsBody?sheetDirect(OPS_SHEET,opsBody).catch(e=>({error:e.message})):null]);
-    j=a; if(b) j.ops=b;
-    if(opsBody&&j.total!=null&&Math.abs(j.total-opsBody.cost)>0.004){ IV.pc=j.total; j.ops=await sheetDirect(OPS_SHEET,{...opsBody,cost:Math.round(j.total*100)/100}).catch(e=>({error:e.message})); } // the sheet's total moved since load
+    j=a; if(b) j.ops=b; const pc0=IV.pc;
+    if(j.total!=null&&j.total>0) IV.pc=j.total; // the sheet's live Grand Total, read right after the write
+    if(opsBody&&j.total!=null&&Math.abs(j.total-opsBody.cost)>0.004){ j.ops=await sheetDirect(OPS_SHEET,{...opsBody,cost:Math.round(j.total*100)/100}).catch(e=>({error:e.message})); } // the sheet's total moved since load
   }catch(e){ if(e&&e.script&&!/not allowed|unknown action/i.test(e.message)) throw e;
     j=await api('/api/sheet-write',{body:{...body,url:IV.url,po:opsBody?IV.po:'',sheetCost:opsBody?opsBody.cost:null}}); }
+  if(j&&j.total>0) IV.pc=j.total;
   if(all.length&&!j.pass) throw new Error('the sheet writer is out of date — paste the latest Code.gs and deploy a new version');
   if(j.pass&&j.pass.error) throw new Error(j.pass.error);
   IV.ogSent=p.key; IV.notesSent=p.nk; IV.dmgSent=p.dk; IV.passSent=all; IV.confAt=Date.now(); ivSave();
