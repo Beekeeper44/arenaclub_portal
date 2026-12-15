@@ -116,9 +116,17 @@ function write_(sh, cards, includeComp, bucket, by) {
 
 // The tab's shown values: the first 60 rows (headers, totals) plus every row that has a cert-like number.
 function values_(sh) {
-  var v = sh.getDataRange().getDisplayValues(), out = [];
+  // Display values, except dollar cells: those send the real number, so a Pay of $58.50 shown as "$59" is read as 58.5
+  // (the sheet's whole-dollar format is only how it looks; totals and per-card costs need the cents).
+  var rg = sh.getDataRange(), v = rg.getDisplayValues(), raw = rg.getValues(), out = [];
   for (var r = 0; r < v.length; r++) {
-    if (r < 60 || v[r].some(function (c) { return /^\s*\d{6,}\s*$/.test(c); })) out.push(v[r]);
+    if (!(r < 60 || v[r].some(function (c) { return /^\s*\d{6,}\s*$/.test(c); }))) continue;
+    var row = v[r].slice();
+    for (var c = 0; c < row.length; c++) {
+      var x = raw[r][c];
+      if (typeof x === 'number' && isFinite(x) && /^\s*[-(]?\s*\$/.test(row[c])) row[c] = (x < 0 ? '-' : '') + '$' + String(Math.round(Math.abs(x) * 10000) / 10000);
+    }
+    out.push(row);
   }
   return out;
 }
@@ -262,16 +270,30 @@ function pocost_(sh, b, ss) {
   var c = (b.cells && b.cells.length === 4) ? b.cells : ['CB21', 'CC21', 'CB22', 'CC22'], res = { ok: true, tab: sh.getName() };
   if (b.og != null) {
     sh.getRange(c[0]).setValue('OG COST');
-    sh.getRange(c[1]).setValue(Number(b.og) || 0).setNumberFormat('$#,##0');
+    sh.getRange(c[1]).setValue(Number(b.og) || 0).setNumberFormat('$#,##0.00');
     sh.getRange(c[2]).setValue('PRICE DIFF').setFontColor('#d93025');
-    sh.getRange(c[3]).setValue(Number(b.diff) || 0).setNumberFormat('$#,##0').setFontColor('#d93025');
-    res.og = Number(b.og) || 0; res.diff = Number(b.diff) || 0;
+    // PRICE DIFF = OG COST − the sheet's own Grand Total, worked out with cents, then rounded to whole dollars (264.70 → 265) of "SUM of Purchase Cost", as a live formula, so it always matches the sheet
+    var gt = grandTotal_(sh);
+    if (gt) { sh.getRange(c[3]).setFormula('=ROUND(' + c[1] + '-' + gt.a1 + ', 0)').setNumberFormat('$#,##0').setFontColor('#d93025'); SpreadsheetApp.flush();
+      res.total = Number(sh.getRange(gt.a1).getValue()) || 0; res.totalCell = gt.a1; res.diff = Number(sh.getRange(c[3]).getValue()) || 0; }
+    else { sh.getRange(c[3]).setValue(Math.round(Number(b.diff) || 0)).setNumberFormat('$#,##0').setFontColor('#d93025'); res.diff = Number(b.diff) || 0; }
+    res.og = Number(b.og) || 0;
   }
   var on = (b.passOn || []).map(String), off = (b.passOff || []).map(String);
   if (on.length || off.length) res.pass = passMark_(sh, on, off, b.buckets || {});
   if (b.notes) res.notes = bucketNotes_(sh, b.notes);
   if (b.damages && ss) res.damages = damagesTab_(ss, b.damages);
   return res;
+}
+// The "Grand Total" cell under the "SUM of Purchase Cost" heading (pivot on the PO sheet)
+function grandTotal_(sh) {
+  var n = Math.min(sh.getLastRow(), 200), w = sh.getLastColumn(); if (!n || !w) return null;
+  var v = sh.getRange(1, 1, n, w).getDisplayValues();
+  for (var r = 0; r < n; r++) for (var c = 0; c < w; c++) {
+    if (!/^sum of purchase/i.test(String(v[r][c]).trim())) continue;
+    for (var r2 = r + 1; r2 < n; r2++) if (v[r2].some(function (x) { return /^grand total$/i.test(String(x).trim()); })) return { a1: sh.getRange(r2 + 1, c + 1).getA1Notation() };
+  }
+  return null;
 }
 // "Issues" tab on the PO sheet: one row per rejected cert, rewritten from the app's reject list each time it changes
 function damagesTab_(ss, rows) {
@@ -378,7 +400,7 @@ function opssheetcost_(sh, b) {
   var head = sh.getRange(1, 1, Math.min(5, sh.getLastRow()), Math.min(sh.getLastColumn(), 40)).getDisplayValues(), fc = -1, gc = -1, ec = -1;
   head.forEach(function (r) { r.forEach(function (v, c) { var t = String(v).trim(); if (fc < 0 && /^sheet cost$/i.test(t)) fc = c + 1; if (gc < 0 && /^\$?\s*diff/i.test(t)) gc = c + 1; if (ec < 0 && /^cost$/i.test(t)) ec = c + 1; }); });
   if (fc < 0) fc = 6; if (gc < 0) gc = fc + 1; if (ec < 0) ec = 5;
-  sh.getRange(row, fc).setValue(cost).setNumberFormat('$#,##0').setFontColor('#666666');
+  sh.getRange(row, fc).setValue(cost).setNumberFormat('$#,##0.00').setFontColor('#666666');
   sh.getRange(row, gc).setFontColor('#ff0000');
   var res = { ok: true, row: row, sheetCost: cost, col: fc };
   if (b.og != null && Number(b.og) > 0) { var e = sh.getRange(row, ec); if (String(e.getDisplayValue()).trim() === '') { e.setValue(Number(b.og)).setNumberFormat('$#,##0.00').setNote('Cost set by AC Vendors (purchase cost before rejects) · ' + new Date().toLocaleString()); res.costFilled = true; } }
@@ -396,7 +418,7 @@ function log_(ss, r) {
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 // Open the /exec URL in a browser to check the deployment is live.
-function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-12", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
+function doGet() { return out_({ ok: true, app: "ACV Sheet Writer", version: "pocost-15", secretSet: !!PropertiesService.getScriptProperties().getProperty("SECRET") }); }
 
 // Run this once from the editor (pick "authorize" in the function list → Run → Allow) after updating the script,
 // so Google grants every permission the app needs (Sheets, Drive to open sheet chips, outside calls for chips).

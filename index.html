@@ -1753,13 +1753,15 @@ async function rjWrite(o){ const p=rjPlan(), all=[...new Set((IV.rejects||[]).fi
   const og=(full||p.costDue)?p.og:null, body={action:'pocost',og,diff:p.diff,cells:['CB21','CC21','CB22','CC22'],passOn:all,passOff:p.off,
     buckets:Object.fromEntries((IV.rejects||[]).filter(x=>x.onSheet&&rjBk(x)).map(x=>[x.cert,rjBk(x)])),
     notes:(full||p.notesDue)?p.notes:null, damages:((full||p.dmgDue)&&(p.dmg.length||IV.dmgSent!=null))?p.dmg:null};
-  const opsBody=og!=null&&IV.po?{action:'opssheetcost',po:IV.po,cost:Math.round((og-p.diff)*100)/100,og}:null;
+  // Order List Sheet Cost (F) = the PO sheet's Grand Total of "SUM of Purchase Cost" (exact, with cents); PRICE DIFF on the sheet is OG − that total
+  const sheetCost=IV.pc!=null&&+IV.pc>0?+IV.pc:(og!=null?og-p.diff:null), opsBody=og!=null&&IV.po?{action:'opssheetcost',po:IV.po,cost:Math.round(sheetCost*100)/100,og}:null;
   let j;
   try{ // straight to Google (no hop through our server), PO sheet and Order List at the same time
     const [a,b]=await Promise.all([sheetDirect(IV.url,body), opsBody?sheetDirect(OPS_SHEET,opsBody).catch(e=>({error:e.message})):null]);
     j=a; if(b) j.ops=b;
+    if(opsBody&&j.total!=null&&Math.abs(j.total-opsBody.cost)>0.004){ IV.pc=j.total; j.ops=await sheetDirect(OPS_SHEET,{...opsBody,cost:Math.round(j.total*100)/100}).catch(e=>({error:e.message})); } // the sheet's total moved since load
   }catch(e){ if(e&&e.script&&!/not allowed|unknown action/i.test(e.message)) throw e;
-    j=await api('/api/sheet-write',{body:{...body,url:IV.url,po:opsBody?IV.po:''}}); }
+    j=await api('/api/sheet-write',{body:{...body,url:IV.url,po:opsBody?IV.po:'',sheetCost:opsBody?opsBody.cost:null}}); }
   if(all.length&&!j.pass) throw new Error('the sheet writer is out of date — paste the latest Code.gs and deploy a new version');
   if(j.pass&&j.pass.error) throw new Error(j.pass.error);
   IV.ogSent=p.key; IV.notesSent=p.nk; IV.dmgSent=p.dk; IV.passSent=all; IV.confAt=Date.now(); ivSave();
