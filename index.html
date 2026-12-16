@@ -1200,6 +1200,13 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 .tm-req{font-style:normal;font-size:10.5px;font-weight:800;color:#FFB020;background:color-mix(in srgb,#FFB020 14%,transparent);padding:2px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
 .tm-pw{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 6px;padding:10px;border:1px dashed var(--line);border-radius:12px}.tm-pw .inp{flex:1 1 200px;min-width:0}
 @media (max-width:600px){.tm-form4{grid-template-columns:1fr}}
+.cur-pick.top{margin:0;padding:12px 16px;border-bottom:1px solid var(--line)}.cur-split{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cur-chip{font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.cur-to{font-style:normal;font-size:11px;font-weight:700;color:var(--accent);margin-left:6px;white-space:nowrap}
+.scan-into{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:4px 0 14px;font-size:14px}.scan-into svg{width:18px;height:18px}
+@media (min-width:901px){.scan-into{width:auto;padding:0 22px}}
+.sc-added{color:var(--accent);font-weight:800;white-space:nowrap}
+.avatar.ac-logo{background:#000;border:1px solid var(--line);padding:3px;overflow:hidden;width:40px;height:40px}.avatar.ac-logo img{width:100%;height:100%;object-fit:contain;display:block}
 .tm-chip{color:var(--accent);font-weight:700}.tm-n{font-weight:600;color:var(--dim);font-size:12px;margin-left:6px}
 .tm-list{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}.tm-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
 .tm-row.off{opacity:.55}.tm-who{flex:1;min-width:0;display:flex;flex-direction:column}.tm-who b{font-size:13px}.tm-who small{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1813,10 +1820,10 @@ function ivNotifyVendor(p){ if(!p) return false; const vid=p.owner||((USERS||[])
     if(IV.og!=null){ const d=rjDiff(); lines.push('','**Price adjustment**',`• Original cost: ${money(IV.og)}`,`• Taken out: −${money(d)}`,`• New total: ${money(IV.og-d)}`); }
   }
   lines.push('','Questions? Reply here.');
-  const text=lines.join('\n'), m={id:'m'+Date.now()+Math.random().toString(36).slice(2,7),v:vid,from:me.id,name:me.name,staff:true,text,at:Date.now(),pending:API_MODE};
+  const text=lines.join('\n'), m={id:'m'+Date.now()+Math.random().toString(36).slice(2,7),v:vid,from:me.id,name:me.name+(TEAM_OF[adminMode]?' · '+TEAM_OF[adminMode]:''),staff:true,text,at:Date.now(),pending:API_MODE};
   MSGS.push(m); if(MSG_SEEN) MSG_SEEN.add(m.id);
   if(!API_MODE){ try{ localStorage.setItem('acv_msgs',JSON.stringify(MSGS.slice(-500))); }catch(x){} return true; }
-  api('/api/state',{body:{kind:'msg',vendorId:vid,text,id:m.id}}).then(j=>{ Object.assign(m,j.msg||{},{pending:false}); }).catch(e=>{ MSGS=MSGS.filter(y=>y!==m); toast('Vendor message not sent · '+e.message,8000,'err'); });
+  api('/api/state',{body:{kind:'msg',vendorId:vid,text,id:m.id,team:adminMode||''}}).then(j=>{ Object.assign(m,j.msg||{},{pending:false}); }).catch(e=>{ MSGS=MSGS.filter(y=>y!==m); toast('Vendor message not sent · '+e.message,8000,'err'); });
   return true; }
 function bindDone(){ const b=$('#ivDone'); if(!b) return; b.onclick=async()=>{ const need=rjNeeds().length;
   if(!confirmTwice(b,need?`${need} reject${need===1?'':'s'} without a reason — tap again to finish`:`Tap again → Payment Due for PO ${IV.po}`)) return;
@@ -2195,7 +2202,7 @@ function watchMsgs(){ if(!me){ MSG_SEEN=null; return; } const ids=new Set(MSGS.m
     if(show.length) msgBanner(show[show.length-1],show.length); }
   MSG_SEEN=ids; }
 function msgBanner(m,n){ let b=document.getElementById('stBanner'); if(!b){ b=document.createElement('div'); b.id='stBanner'; b.className='st-banner'; b.setAttribute('role','status'); b.setAttribute('aria-live','polite'); document.body.appendChild(b); }
-  const who=isStaffMe()?(USERS.find(u=>u.id===m.v)||{}).company||m.name:m.name+' · Arena Club';
+  const who=isStaffMe()?(USERS.find(u=>u.id===m.v)||{}).company||m.name:staffLabel(m);
   b.style.setProperty('--sc','#60A5FA'); b.classList.add('is-msg');
   b.innerHTML=`<button class="stb-in"><span class="stb-ico is-chat">${CHAT_ICO}</span><span class="stb-t"><b>${esc(who)}${n>1?` <em>${n} new</em>`:''}</b><small>${esc(msgPlain(m.text))}</small></span></button><button class="stb-x" aria-label="Dismiss">${svg('x',2)}</button>`;
   b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
@@ -2213,11 +2220,15 @@ function msgFmt(t){ const ls=String(t||'').split('\n'); if(!ls.some(l=>/^\*\*.+\
     if(!l.trim()) return '<span class="cm-gap"></span>';
     return `<span class="cm-p">${esc(l)}</span>`; }).join(''); }
 const msgPlain=t=>String(t||'').replace(/\*\*/g,'').split('\n').map(x=>x.replace(/^•\s*/,'').trim()).filter(Boolean).join(' · '); // one-line preview
+// who an Arena Club message is from: staff see the person (and team); vendors see "Arena Club · Receiving Team" / "Buying Team"
+const TEAM_OF={receiving:'Receiving Team',buying:'Buying Team'};
+function staffLabel(m){ const parts=String(m.name||'').split(' · '), team=parts.find(x=>/ Team$/.test(x));
+  return isStaffMe()?(parts[0]+' · '+(team||'Arena Club')):('Arena Club'+(team?' · '+team:'')); }
 function msgBubbles(vid){ const list=threadMsgs(vid); if(!list.length) return `<div class="ch-empty">${CHAT_ICO}<b>No messages yet</b><span>${isStaffMe()?'Send the first message to this vendor.':'Questions about a PO, shipping or payment? Message the Arena Club team here.'}</span></div>`;
   let out='', lastDay='';
   list.forEach((m,i)=>{ const day=new Date(m.at).toDateString(); if(day!==lastDay){ lastDay=day; out+=`<div class="ch-day">${new Date(m.at).toDateString()===new Date().toDateString()?'Today':new Date(m.at).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</div>`; }
-    const mine=m.from===me.id, side=mine?'me':'them', prev=list[i-1], grouped=prev&&prev.from===m.from&&m.at-prev.at<5*60000;
-    out+=`<div class="ch-msg ${side}${grouped?' grp':''}">${!mine&&!grouped?`<span class="ch-who">${esc(m.staff?m.name+' · Arena Club':m.name)}</span>`:''}<div class="ch-bub${/^\*\*.+\*\*$/m.test(m.text||'')?' fmt':''}">${msgFmt(m.text)}</div><span class="ch-at">${canDelMsg(m)?`<button class="ch-del${msgDelArm===m.id?' armed':''}" data-mdel="${esc(m.id)}" aria-label="Remove message">${msgDelArm===m.id?'Tap again to remove':'Remove'}</button> `:''}${(vid==='*'||bcGroup(m))?`<span class="ch-bc">${vid==='*'?(m.pending?'':'Sent to '+(m.bc||0)+' vendor'+(m.bc===1?'':'s')):'To all vendors'}</span> `:''}${m.pending?'Sending…':msgTime(m.at)}</span></div>`; });
+    const mine=m.from===me.id, side=mine?'me':'them', prev=list[i-1], grouped=prev&&prev.from===m.from&&prev.name===m.name&&m.at-prev.at<5*60000;
+    out+=`<div class="ch-msg ${side}${grouped?' grp':''}">${!mine&&!grouped?`<span class="ch-who">${esc(m.staff?staffLabel(m):m.name)}</span>`:''}<div class="ch-bub${/^\*\*.+\*\*$/m.test(m.text||'')?' fmt':''}">${msgFmt(m.text)}</div><span class="ch-at">${canDelMsg(m)?`<button class="ch-del${msgDelArm===m.id?' armed':''}" data-mdel="${esc(m.id)}" aria-label="Remove message">${msgDelArm===m.id?'Tap again to remove':'Remove'}</button> `:''}${(vid==='*'||bcGroup(m))?`<span class="ch-bc">${vid==='*'?(m.pending?'':'Sent to '+(m.bc||0)+' vendor'+(m.bc===1?'':'s')):'To all vendors'}</span> `:''}${m.pending?'Sending…':msgTime(m.at)}</span></div>`; });
   return out; }
 function messages(){
   if(!isStaffMe()){ const vid=me.id;
@@ -2231,7 +2242,9 @@ function messages(){
     <label class="search ch-search">${svg('search',2)}<input id="chQ" placeholder="Search vendors" value="${esc(MSG_Q)}"></label>
     <div class="ch-threads">${(()=>{ const l=lastMsg('*'); return `<button class="ch-th ch-all" data-chat="*" aria-current="${MSG_OPEN==='*'?'true':'false'}"><span class="avatar sm all">${BC_ICO}</span><span class="ch-th-t"><b>All vendors</b><small>${l?esc('You: '+msgPlain(l.text)):'Send one message to every vendor'}</small></span><span class="ch-th-r">${l?`<i>${msgTime(l.at).split(' · ').pop()}</i>`:''}</span></button>`; })()}${vs.map(({u,l,n})=>`<button class="ch-th" data-chat="${u.id}" aria-current="${u.id===MSG_OPEN?'true':'false'}"><span class="avatar sm">${esc(initials(u))}</span><span class="ch-th-t"><b>${esc(u.company||u.name)}</b><small>${l?esc((l.from===me.id?'You: ':'')+msgPlain(l.text)):'No messages yet'}</small></span><span class="ch-th-r">${l?`<i>${msgTime(l.at).split(' · ').pop()}</i>`:''}${n?`<em>${n}</em>`:''}</span></button>`).join('')||'<div class="empty">No vendors match.</div>'}</div></aside>
     <section class="ch-main">${open?chatPane(open.id,open.company||open.name,open.name+' · '+open.email,true):`<div class="ch-pick">${CHAT_ICO}<b>Pick a vendor</b><span>Each vendor has its own chat with the Arena Club team.</span></div>`}</section></div>`; }
-function chatPane(vid,title,sub,back){ return `<div class="ch-pane"><header class="ch-head">${back?`<button class="ship-x ch-back" id="chBack" aria-label="Vendor list">${svg('back',2)}</button>`:''}<span class="avatar sm${vid==='*'?' all':''}">${vid==='*'?BC_ICO:esc(title.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span><div><b>${esc(title)}</b><small>${esc(sub)}</small></div></header>
+// the Arena Club logo (already on the page in the header)
+const acLogo=()=>((document.querySelector('.top-logo')||document.querySelector('img[alt="Arena Club"]')||{}).src||'');
+function chatPane(vid,title,sub,back){ return `<div class="ch-pane"><header class="ch-head">${back?`<button class="ship-x ch-back" id="chBack" aria-label="Vendor list">${svg('back',2)}</button>`:''}${title==='Arena Club'&&!isStaffMe()?`<span class="avatar sm ac-logo"><img src="${esc(acLogo())}" alt="Arena Club"></span>`:`<span class="avatar sm${vid==='*'?' all':''}">${vid==='*'?BC_ICO:esc(title.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`}<div><b>${esc(title)}</b><small>${esc(sub)}</small></div></header>
   <div class="ch-body" id="chBody">${msgBubbles(vid)}</div>
   <form class="ch-comp" id="chForm" data-vid="${esc(vid)}"><textarea class="inp" id="chIn" rows="1" placeholder="${vid==='*'?'Message every vendor':'Message '+esc(title)}" aria-label="Message">${esc(msgDraft[vid]||'')}</textarea><button class="btn ch-send" type="submit" aria-label="Send">${svg('send',2.2)||'Send'}</button></form></div>`; }
 // Remove a message: your own, or any message for admins / super admins. Two taps.
@@ -2259,10 +2272,10 @@ function bindMessages(){
   inp.oninput=()=>{ msgDraft[vid]=inp.value; grow(); };
   inp.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){ e.preventDefault(); f.requestSubmit(); } };
   f.onsubmit=e=>{ e.preventDefault(); const text=inp.value.trim(); if(!text) return;
-    const m={id:(vid==='*'?'bc_':'m')+Date.now()+Math.random().toString(36).slice(2,7),v:vid,from:me.id,name:isStaffMe()?me.name:(me.parent?`${me.company||'Vendor'} · ${String(me.name||'').split(' ')[0]}`:(me.company||me.name)),staff:isStaffMe(),text,at:Date.now(),pending:API_MODE};
+    const m={id:(vid==='*'?'bc_':'m')+Date.now()+Math.random().toString(36).slice(2,7),v:vid,from:me.id,name:isStaffMe()?me.name+(TEAM_OF[adminMode]?' · '+TEAM_OF[adminMode]:''):(me.parent?`${me.company||'Vendor'} · ${String(me.name||'').split(' ')[0]}`:(me.company||me.name)),staff:isStaffMe(),text,at:Date.now(),pending:API_MODE};
     MSGS.push(m); if(MSG_SEEN) MSG_SEEN.add(m.id); msgDraft[vid]=''; inp.value=''; grow(); MSG_READ[vid]=m.at; refreshChat(); body.scrollTop=body.scrollHeight; inp.focus();
     if(!API_MODE){ if(vid==='*'){ const vs=vendorsForChat(); MSGS=MSGS.filter(y=>y!==m); vs.forEach(u=>MSGS.push(Object.assign({},m,{id:m.id+'_'+u.id,v:u.id,pending:false}))); refreshChat(); } try{ localStorage.setItem('acv_msgs',JSON.stringify(MSGS.slice(-500))); }catch(x){} return; }
-    api('/api/state',{body:{kind:'msg',vendorId:vid,text,id:m.id}}).then(j=>{ Object.assign(m,j.msg||{},{pending:false}); if(vid==='*') toast(`Sent to ${j.sent||0} vendor${j.sent===1?'':'s'}`); refreshChat(); }).catch(x=>{ MSGS=MSGS.filter(y=>y!==m); msgDraft[vid]=text; refreshChat(); const i2=$('#chIn'); if(i2){ i2.value=text; } toast('Message not sent · '+x.message,8000,'err'); }); };
+    api('/api/state',{body:{kind:'msg',vendorId:vid,text,id:m.id,team:adminMode||''}}).then(j=>{ Object.assign(m,j.msg||{},{pending:false}); if(vid==='*') toast(`Sent to ${j.sent||0} vendor${j.sent===1?'':'s'}`); refreshChat(); }).catch(x=>{ MSGS=MSGS.filter(y=>y!==m); msgDraft[vid]=text; refreshChat(); const i2=$('#chIn'); if(i2){ i2.value=text; } toast('Message not sent · '+x.message,8000,'err'); }); };
 }
 try{ if(!API_MODE) MSGS=JSON.parse(localStorage.getItem('acv_msgs')||'[]'); }catch(e){}
 
@@ -2504,9 +2517,10 @@ function bindHome(){ bindPoPick();
   document.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{homeTab=b.dataset.ht;render();});
   bindCopySheet();
   const nc=$('#curNC'); if(nc) nc.onclick=createFromCurrent; bindPoPick();
+  const one=document.querySelector('[data-curone]'); if(one) one.onclick=()=>{ CUR_OVERRIDE=true; ppModal(); };
 }
 // Certs already saved in a collection made in this app (so a card is never saved twice)
-function savedCerts(){ let ids=[]; try{ ids=JSON.parse(localStorage.getItem('acv_new_ids')||'[]'); }catch(e){} return new Set(POS.filter(p=>ids.includes(p.id)).flatMap(p=>p.cards.map(c=>c.cert))); }
+function savedCerts(){ let ids=[]; try{ ids=JSON.parse(localStorage.getItem('acv_new_ids')||'[]'); }catch(e){} return new Set(POS.filter(p=>ids.includes(p.id)||(normSt(p.status)==='draft'&&(!p.owner||!me||p.owner===ACCT()))).flatMap(p=>p.cards.map(c=>c.cert))); }
 /* ---------- Several draft POs: pick which one scanned cards go into ---------- */
 let SCAN_TO=''; try{ SCAN_TO=localStorage.getItem('acv_scanto')||''; }catch(e){}
 let colAdd=false;
@@ -2520,7 +2534,14 @@ function newDraftPO(name){ const now=new Date(), d1=now.toLocaleDateString('en-U
 function poPicker(id){ const t=scanTo();
   const cur=t?`<b>${esc(collLabel(t))}</b><small>${esc(t.id)} · ${t.cards.length} card${t.cards.length===1?'':'s'}</small>`:`<b>＋ New PO</b><small>${esc(pendingName)}</small>`;
   return `<div class="po-pick" data-ppk="${id}"><span class="pp-lbl">Cards go to</span><button type="button" class="pp-pill${t?' on':''}" id="${id}" aria-haspopup="dialog" aria-label="Cards go to: ${esc(t?collLabel(t):'New PO')}. Change"><span class="pp-tx">${cur}</span><span class="pp-chg">Change</span></button></div>`; }
-const pickVerb=()=>scanTo()?'Add to PO':'Start PO';
+const pickVerb=()=>{ if(route==='home'||route==='current'){ const g=curGroups(); if(g.length>1) return `Add to ${g.length} POs`; const t=g.length&&g[0].id?POS.find(x=>x.id===g[0].id):null; return t?`Add to ${collLabel(t)}`:'Start PO'; } const t=scanTo(); return t?`Add to ${collLabel(t)}`:'Start PO'; };
+// Current batch: each card remembers the PO picked when it was scanned (on any device). Unless you pick a PO here, cards go to their own PO.
+let CUR_OVERRIDE=false;
+const validTo=id=>!!(id&&draftPOs().some(p=>p.id===id));
+function curGroups(){ const by={}; CURRENT.forEach(c=>{ const k=CUR_OVERRIDE?(SCAN_TO||''):(validTo(c.to)?c.to:(SCAN_TO||'')); (by[k]=by[k]||[]).push(c); });
+  return Object.keys(by).map(id=>({id,cards:by[id]})).sort((a,b)=>b.cards.length-a.cards.length); }
+// before drawing Home: show the PO the batch's cards were scanned for
+function curAdopt(){ if(!CURRENT.length){ CUR_OVERRIDE=false; return; } if(CUR_OVERRIDE) return; const g=curGroups(); if(g.length===1&&g[0].id&&g[0].id!==SCAN_TO) setScanTo(g[0].id); }
 function ppOpts(){ const t=scanTo(), list=draftPOs();
   const pill=(v,top,sub,sel,isNew)=>`<button type="button" class="pp-opt${sel?' on':''}${isNew?' new':''}" role="radio" aria-checked="${sel}" data-ppv="${esc(v)}"><span class="pp-tx"><b>${top}</b><small>${sub}</small></span>${sel?'<span class="pp-ck" aria-hidden="true">✓</span>':''}</button>`;
   return `<div class="pp-grid" role="radiogroup" aria-label="Which PO the cards go into">${pill('','＋ New PO',esc(pendingName),!t,true)}${list.map(p=>pill(p.id,esc(collLabel(p)),`${esc(p.id)} · ${p.cards.length} card${p.cards.length===1?'':'s'}`,!!(t&&t.id===p.id))).join('')}</div>${list.length?'':'<p class="hint" style="margin:10px 2px 0">No draft POs yet. Add them on Purchase Orders, or start a new one here.</p>'}`; }
@@ -2528,28 +2549,30 @@ function ppModal(){ pushModal(); let m=$('#ppM'); if(!m){ m=document.createEleme
   m.innerHTML=`<div class="ship-card pp-card" role="dialog" aria-modal="true" aria-labelledby="ppT"><div class="ship-h"><div><h3 id="ppT">Cards go to</h3><p>Pick the PO your scanned cards go into</p></div><button class="ship-x" id="ppX" aria-label="Close">${svg('x',2.4)}</button></div>${ppOpts()}</div>`;
   const close=()=>m.classList.remove('open'); $('#ppX').onclick=close; m.onclick=e=>{ if(e.target===m) close(); };
   m.onkeydown=e=>{ if(e.key==='Escape') close(); };
-  m.querySelectorAll('[data-ppv]').forEach(o=>o.onclick=()=>{ setScanTo(o.dataset.ppv); close();
+  m.querySelectorAll('[data-ppv]').forEach(o=>o.onclick=()=>{ setScanTo(o.dataset.ppv); if(route==='home'||route==='current') CUR_OVERRIDE=true; close();
     document.querySelectorAll('[data-ppk]').forEach(x=>{ const d=document.createElement('div'); d.innerHTML=poPicker(x.dataset.ppk); x.replaceWith(d.firstElementChild); });
     document.querySelectorAll('[data-pickverb]').forEach(b=>b.textContent=pickVerb()); const t=scanTo(); toast(t?`Cards will go to ${t.id} · ${collLabel(t)}`:'Cards will start a new PO');
-    if(route==='scan') refreshScan(); else bindPoPick(); });
+    if(route==='scan') refreshScan(); else if(route==='home'||route==='current') render(); else bindPoPick(); });
   requestAnimationFrame(()=>{ m.classList.add('open'); const on=m.querySelector('.pp-opt.on')||m.querySelector('.pp-opt'); if(on) on.focus(); }); }
 function bindPoPick(){ document.querySelectorAll('[data-ppk] .pp-pill').forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); ppModal(); }); }
-function addCardsToPO(cards){
-  let p=scanTo(); const isNew=!p; if(isNew){ p=newDraftPO(pendingName); POS.unshift(p); }
+function addCardsToPO(cards,target){
+  const tid=target===undefined?SCAN_TO:target; let p=(tid&&draftPOs().find(x=>x.id===tid))||null; const isNew=!p; if(isNew){ p=newDraftPO(pendingName); POS.unshift(p); }
   const have=new Set(p.cards.map(c=>c.cert)), add=cards.filter(c=>!have.has(c.cert));
   p.cards.push(...add); p.updated=new Date().toLocaleDateString('en-US',{month:'short',day:'2-digit'});
   persist(isNew,p); if(isNew) setPending('New Collection');
-  toast(isNew?`${collLabel(p)} started · ${add.length} card${add.length===1?'':'s'} moved to Purchase Orders`:`${add.length} card${add.length===1?'':'s'} added to ${p.id} · ${collLabel(p)}`);
+  toast(isNew?`${collLabel(p)} started · ${add.length} card${add.length===1?'':'s'} moved to Purchase Orders`:add.length===1?`Added to ${collLabel(p)} · ${p.cards.length} card${p.cards.length===1?'':'s'}`:`${add.length} cards added to ${collLabel(p)}`);
   return p; }
 function createFromCurrent(){
   const inPO=savedCerts();
   const fresh=CURRENT.filter(c=>!inPO.has(c.cert));
   if(!fresh.length){ toast('These cards are already in a collection'); return; }
-  const p=addCardsToPO(fresh.map(c=>({desc:c.desc,img:c.img,name:c.name,set:c.set,no:c.number,par:c.variant||'Base',co:c.co,grade:c.grade,cert:c.cert,cost:null,ev:c.value,cl:c.value,conf:c.confidence,lastSale:c.lastSale||null,language:c.language||'English',flag:null})));
-  const done=new Set(fresh.map(c=>c.cert)); scanBatch=scanBatch.filter(x=>!done.has(x.cert));
-  // the batch moves into the new PO: the current batch empties out
-  CURRENT.splice(0,CURRENT.length,...CURRENT.filter(c=>!done.has(c.cert))); saveCurrent();
-  go('coll',p.id);
+  const fs=new Set(fresh.map(c=>c.cert)), groups=curGroups().map(g=>({id:g.id,cards:g.cards.filter(c=>fs.has(c.cert))})).filter(g=>g.cards.length);
+  const mk=c=>({desc:c.desc,img:c.img,name:c.name,set:c.set,no:c.number,par:c.variant||'Base',co:c.co,grade:c.grade,cert:c.cert,cost:null,ev:c.value,cl:c.value,conf:c.confidence,lastSale:c.lastSale||null,language:c.language||'English',flag:null});
+  const made=groups.map(g=>addCardsToPO(g.cards.map(mk),g.id)); // each group goes to its own PO (one toast per PO)
+  const done=fs; scanBatch=scanBatch.filter(x=>!done.has(x.cert));
+  // the batch moves into the PO(s): the current batch empties out
+  CURRENT.splice(0,CURRENT.length,...CURRENT.filter(c=>!done.has(c.cert))); CUR_OVERRIDE=false; saveCurrent();
+  if(made.length===1) go('coll',made[0].id); else { toast(`Moved into ${made.length} POs: ${made.map(p=>collLabel(p)).join(', ')}`,6000); go('collection'); }
 }
 function bindCopySheet(){
   const c=$('#copySheet'); if(c) c.onclick=async()=>{
@@ -2657,11 +2680,12 @@ function home(){
     <button class="stat link-stat" data-go="current"><span>Current cards</span><b>${CURRENT.length}</b><small>Tap to see the cards</small></button>
     <button class="stat hot link-stat" data-go="current"><span>Current CL value</span><b>${money2(sum(CURRENT,c=>c.value))}</b><small>Card Ladder value</small></button>
   </div>
-  <div class="box cur-box"><div class="box-h"><h3>Current batch</h3><div class="sp"></div><button class="btn sm" id="copySheet" ${CURRENT.length?'':'disabled'}>${svg('dl',2)}Copy to Sheet</button></div>
-    ${CURRENT.length?CURRENT.map(c=>`<div class="cur-row click" data-cm="${esc(c.cert)}" role="button" tabindex="0"><span class="cur-th">${c.img?`<img src="${c.img}" alt="">`:slabArt({co:c.co,grade:c.grade,name:c.name})}</span><div><p>${esc(c.name)}</p><small>${esc(clDesc(c))}</small></div><span class="gchip sm">${c.co} ${c.grade}</span><b>${money2(c.value)}</b><button class="cl-del" data-curdel="${esc(c.cert)}" aria-label="Remove ${esc(c.name)}" title="Remove card">${TRASH_SVG}</button></div>`).join(''):'<div class="empty">Accept cards on Scan and they collect here.</div>'}
+  ${(curAdopt(),'')}<div class="box cur-box"><div class="box-h"><h3>Current batch</h3><div class="sp"></div><button class="btn sm" id="copySheet" ${CURRENT.length?'':'disabled'}>${svg('dl',2)}Copy to Sheet</button></div>
+    ${CURRENT.length?`<div class="cur-pick top">${curGroups().length>1?`<div class="cur-split"><span class="pp-lbl">Cards go to</span>${curGroups().map(g=>{ const t=g.id&&POS.find(x=>x.id===g.id); return `<span class="cur-chip">${esc(t?collLabel(t):'＋ New PO')} · ${g.cards.length}</span>`; }).join('')}<button class="link" data-curone>Send all to one PO</button></div>`:poPicker('curTo')}</div>`:''}
+    ${CURRENT.length?CURRENT.map(c=>{ const multi=curGroups().length>1, tg=multi?(validTo(c.to)?POS.find(x=>x.id===c.to):null):null, who=c.by&&me&&c.by!==me.id?USERS.find(u=>u.id===c.by):null;
+      return `<div class="cur-row click" data-cm="${esc(c.cert)}" role="button" tabindex="0"><span class="cur-th">${c.img?`<img src="${c.img}" alt="">`:slabArt({co:c.co,grade:c.grade,name:c.name})}</span><div><p>${esc(c.name)}${multi?` <em class="cur-to">→ ${esc(tg?collLabel(tg):'New PO')}</em>`:''}</p><small>${esc(clDesc(c))}${who?` · scanned by ${esc(String(who.name||who.email).split(' ')[0])}`:''}</small></div><span class="gchip sm">${c.co} ${c.grade}</span><b>${money2(c.value)}</b><button class="cl-del" data-curdel="${esc(c.cert)}" aria-label="Remove ${esc(c.name)}" title="Remove card">${TRASH_SVG}</button></div>`; }).join(''):'<div class="empty">Accept cards on Scan and they collect here.</div>'}
     <div class="cur-acts"><button class="btn ghost" data-go="scan">${svg('plus',2.4)}Add more cards</button>${CURRENT.length?`<button class="btn ghost cur-clr" data-curclear>${TRASH_SVG}Clear all</button><button class="btn" id="curNC" data-pickverb>${pickVerb()}</button>`:''}</div>
-    ${CURRENT.length?`<div class="cur-pick">${poPicker('curTo')}</div>`:''}
-    <p class="hint cur-hint">Pick a PO, or a new one, then ${pickVerb()} moves these ${CURRENT.length} card${CURRENT.length===1?'':'s'} into it and empties the batch. Copy to Sheet puts them on your clipboard for Google Sheets.</p>
+    <p class="hint cur-hint">Cards go to the PO picked when they were scanned. ${pickVerb()} moves ${CURRENT.length===1?'this card':'these '+CURRENT.length+' cards'} and empties the batch. Copy to Sheet puts them on your clipboard for Google Sheets.</p>
   </div>`}
   ${!CURRENT.length?`<div class="box nc2"><div class="nc2-top"><div class="nc-art">${CLIP.scan}</div><div><h3>Start Card Scan</h3><p>Pick the PO your cards go into — one you already made, or a new one — then scan.</p></div></div>
     <div class="nc2-pick">${poPicker('homeTo')}</div>
@@ -3730,7 +3754,9 @@ function refreshScan(){
   const sp=$('#sessPO'); if(sp) sp.textContent=nextPO();
   const sn=$('#sessName'); if(sn){ sn.textContent=pendingName; const ss=sn.closest('.sess'); if(ss) ss.style.display=scanTo()?'none':''; }
   const sc=savedCerts(); const fresh=scanBatch.filter(x=>x.decision==='confirm'&&!sc.has(x.cert)).length;
-  $('#scFoot').innerHTML=fresh?`<div class="sc-foot"><span>${fresh} accepted</span>${poPicker('scTo')}<button class="btn" id="scOrder" data-pickverb>${pickVerb()}</button></div>`:'';
+  const tg=scanTo(), added=tg?scanBatch.filter(x=>x.added===tg.id).length:0;
+  $('#scFoot').innerHTML=fresh?`<div class="sc-foot"><span>${fresh} accepted</span>${poPicker('scTo')}<button class="btn" id="scOrder" data-pickverb>${pickVerb()}</button></div>`
+    :added?`<div class="sc-foot"><span class="sc-added">✓ ${added} added to ${esc(collLabel(tg))}</span>${poPicker('scTo')}<button class="btn ghost" data-go="coll" data-p="${esc(tg.id)}">Open PO</button></div>`:'';
   const o=$('#scOrder'); if(o) o.onclick=createFromScans; bindPoPick();
 }
 async function runLookup(x){
@@ -3901,7 +3927,11 @@ function openReview(x,again){ if(!again) pushModal();
 function decide(x,dec){ x.decision=dec;
   CURRENT.splice(0,CURRENT.length,...CURRENT.filter(c=>c.cert!==x.cert)); // rejected cards never stay in the current batch
   if(dec!=='confirm') scanBatch=scanBatch.filter(y=>y!==x);
-  if(dec==='confirm'){ const d=x.data; CURRENT.push({language:d.language,desc:d.desc,img:x.img,cert:x.cert,name:d.name,set:d.set,number:d.number,variant:d.variant,co:d.co,grade:d.grade,value:d.value,confidence:d.confidence,lastSale:d.lastSale,at:new Date().toLocaleString('en-US',{month:'numeric',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}); }
+  // A PO is picked: the accepted card goes straight into it. "＋ New PO": it waits in the current batch, as before.
+  const tgt=dec==='confirm'?scanTo():null;
+  if(tgt){ const d=x.data; addCardsToPO([{desc:d.desc,img:x.img,name:d.name,set:d.set,no:d.number,par:d.variant||'Base',co:d.co,grade:d.grade,cert:x.cert,cost:null,ev:d.value,cl:d.value,conf:d.confidence,lastSale:d.lastSale||null,language:d.language||'English',flag:null}],tgt.id);
+    x.added=tgt.id; saveCurrent(); closeReview(); refreshScan(); flashSheet(); return; }
+  if(dec==='confirm'){ const d=x.data; CURRENT.push({language:d.language,desc:d.desc,img:x.img,cert:x.cert,name:d.name,set:d.set,number:d.number,variant:d.variant,co:d.co,grade:d.grade,value:d.value,confidence:d.confidence,lastSale:d.lastSale,to:SCAN_TO||'',by:me?me.id:'',at:new Date().toLocaleString('en-US',{month:'numeric',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}); }
   saveCurrent(); closeReview(); refreshScan(); flashSheet(); toast(dec==='confirm'?`Accepted · ${money2(x.data.value)}`:'Rejected'); }
 function closeReview(){ reviewing=null; const el=$('#review'); el.onclick=null; el.classList.remove('open'); el.innerHTML=''; document.body.classList.remove('rv-on'); }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&(reviewing||$('#review').classList.contains('open'))) closeReview(); });
@@ -4249,7 +4279,8 @@ function coll(){
   const p=POS.find(x=>x.id===param); if(!p) return `<button class="back" data-go="collection">${svg('back',2)}Purchase Orders</button><div class="empty">That collection was not found.</div>`;
   const cards=p.cards;
   return `<button class="back" data-go="collection">${svg('back',2)}Purchase Orders</button>
-  <div class="d-head"><div class="d-name"><div class="d-row"><h2 id="poTitle">${esc(collLabel(p))}</h2><button class="ren" id="renBtn" aria-label="Rename collection" title="Rename">${svg('edit',2)}</button>${isAdmin()?`<span class="ven-chip">${svg('inv',2)}${esc(vco(p))}</span>`:''}${costChip(p)}</div></div>${p.status==='draft'?'':pill(p.status)}<div class="sp"></div><div class="hd-acts">${normSt(p.status)==='draft'&&!isAdmin()?`<button class="btn sm" data-scaninto="${esc(p.id)}">${svg('plus',2.4)}Scan cards into this PO</button>`:''}<button class="btn ghost sm" data-copyp="${p.id}">${svg('dl',2)}Copy<span class="lg"> to Sheet</span></button>${PO_SHEETS[p.id]?`<button class="btn ghost sm" data-pullsheet="${p.id}" title="Pull Comp values from the Google Sheet">${svg('dl',2)}Pull comps</button><button class="btn ghost sm" data-pushsheet="${p.id}" title="Write these cards into the Google Sheet">${svg('upload',2)}Send<span class="lg"> to Sheet</span></button>`:''}</div></div>
+  <div class="d-head"><div class="d-name"><div class="d-row"><h2 id="poTitle">${esc(collLabel(p))}</h2><button class="ren" id="renBtn" aria-label="Rename collection" title="Rename">${svg('edit',2)}</button>${isAdmin()?`<span class="ven-chip">${svg('inv',2)}${esc(vco(p))}</span>`:''}${costChip(p)}</div></div>${p.status==='draft'?'':pill(p.status)}<div class="sp"></div><div class="hd-acts"><button class="btn ghost sm" data-copyp="${p.id}">${svg('dl',2)}Copy<span class="lg"> to Sheet</span></button>${PO_SHEETS[p.id]?`<button class="btn ghost sm" data-pullsheet="${p.id}" title="Pull Comp values from the Google Sheet">${svg('dl',2)}Pull comps</button><button class="btn ghost sm" data-pushsheet="${p.id}" title="Write these cards into the Google Sheet">${svg('upload',2)}Send<span class="lg"> to Sheet</span></button>`:''}</div></div>
+  ${normSt(p.status)==='draft'&&!isAdmin()?`<button class="btn scan-into" data-scaninto="${esc(p.id)}">${svg('plus',2.4)}Scan cards into this PO</button>`:''}
   ${p.status!=='draft'?`<div class="po-cyc">${cycleBar(p.status)}</div>`:''}
   ${timeline(p)}
   ${flowBar(p)}

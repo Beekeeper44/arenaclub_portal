@@ -199,7 +199,8 @@ module.exports = async (req, res) => {
       const staff = me.role !== 'vendor';
       const vid = staff ? String(b.vendorId || '') : acctOf(me);
       const id = String(b.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || ('m' + Date.now() + Math.random().toString(36).slice(2, 7));
-      const at = Date.now(), name = staff ? (me.name || 'Arena Club') : (me.parent_id ? `${me.company || 'Vendor'} · ${String(me.name || '').split(' ')[0] || me.email}` : (me.company || me.name || 'Vendor'));
+      const team = ({ receiving: 'Receiving Team', buying: 'Buying Team' })[String(b.team || '').toLowerCase()] || '';
+      const at = Date.now(), name = staff ? ((me.name || 'Arena Club') + (team ? ' · ' + team : '')) : (me.parent_id ? `${me.company || 'Vendor'} · ${String(me.name || '').split(' ')[0] || me.email}` : (me.company || me.name || 'Vendor'));
       if (staff && vid === '*') { // one message to every vendor: a copy lands in each vendor's own chat
         const vs = await sql`SELECT id FROM acv_users WHERE role = 'vendor' AND parent_id IS NULL AND NOT deleted AND active`;
         const g = 'bc_' + id.replace(/^bc_/, '').slice(0, 30);
