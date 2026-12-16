@@ -1207,6 +1207,15 @@ button.armed,button.armed:hover,button.armed:focus,button.armed:active,.btn.ghos
 @media (min-width:901px){.scan-into{width:auto;padding:0 22px}}
 .sc-added{color:var(--accent);font-weight:800;white-space:nowrap}
 .avatar.ac-logo{background:#000;border:1px solid var(--line);padding:3px;overflow:hidden;width:40px;height:40px}.avatar.ac-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.vchat .ch-sec{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:12px 6px 4px}
+.vchat .ch-empty{font-size:12px;color:var(--dim);margin:6px}.vchat .ch-lock{font-size:11px;color:var(--dim);border:1px dashed var(--line);border-radius:12px;padding:10px;margin:14px 4px 4px;line-height:1.5}
+.avatar.tm-av{background:#22303a;color:#bfe3ff}.ch-n{font-style:normal;background:var(--accent);color:var(--accent-ink);font-size:10.5px;font-weight:900;border-radius:999px;padding:1px 7px;margin-left:6px}
+.tm-budsum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 12px}.tm-budsum>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel-2)}
+.tm-budsum span{display:block;font-size:11px;color:var(--dim)}.tm-budsum b{font-size:16px}.tm-budsum b.warn{color:#FFB020}.tm-warn{color:#FFB020;font-size:12px;margin:-4px 0 12px}
+.tm-bud{display:flex;align-items:center;gap:10px;margin:-4px 0 4px;padding:0 12px 8px 58px;font-size:12px;color:var(--dim)}.tm-bud b{color:var(--text)}.tm-bud .over,.tm-bud .over b{color:#F87171}
+.tm-bar{flex:1;max-width:220px;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.tm-bar b{display:block;height:100%;background:var(--accent)}.tm-bar b.over{background:#F87171}
+.tm-be-l{font-size:12px;font-weight:700;color:var(--dim);align-self:center}.bud2.over .bud2-bar i{background:#F87171}.bud2.over em{color:#F87171}
+@media (max-width:700px){.tm-budsum{grid-template-columns:1fr 1fr}.tm-bud{padding-left:12px;flex-wrap:wrap}}
 .tm-chip{color:var(--accent);font-weight:700}.tm-n{font-weight:600;color:var(--dim);font-size:12px;margin-left:6px}
 .tm-list{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}.tm-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
 .tm-row.off{opacity:.55}.tm-who{flex:1;min-width:0;display:flex;flex-direction:column}.tm-who b{font-size:13px}.tm-who small{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2179,7 +2188,9 @@ const confirmTwice=(b,txt)=>{ if(b.dataset.arm&&+b.dataset.arm>Date.now()) retur
 /* ---------- Messages: one thread per vendor, between that vendor and the Arena Club team ---------- */
 let MSGS=[], MSG_READ={}, MSG_OPEN=null, MSG_Q='', MSG_SEEN=null, msgDraft={};
 const isStaffMe=()=>!!(me&&isAdmin());
-const msgThreadId=()=>isStaffMe()?MSG_OPEN:ACCT();
+// vendor threads: main account = Arena Club (its own id) + 'team:<memberId>' per team member; sub-user = only 'team:<their id>'
+const myThreads=()=>!me||isStaffMe()?[]:(me.parent?['team:'+me.id]:[me.id].concat(liveUsers().filter(u=>u.parent===me.id&&!u.deleted).map(u=>'team:'+u.id)));
+const msgThreadId=()=>{ if(isStaffMe()) return MSG_OPEN; if(me.parent) return 'team:'+me.id; return MSG_OPEN&&myThreads().includes(MSG_OPEN)?MSG_OPEN:me.id; };
 const vendorsForChat=()=>liveUsers().filter(u=>!u.admin&&!u.deleted&&!u.parent);
 const bcGroup=m=>m&&/^bc_/.test(m.id)?m.id.slice(0,m.id.lastIndexOf('_')>2?m.id.lastIndexOf('_'):m.id.length):null;
 // "All vendors": one row per broadcast (each vendor got their own copy)
@@ -2187,8 +2198,8 @@ function bcList(){ const g={}; MSGS.forEach(m=>{ if(m.v==='*'){ g[m.id]=Object.a
   return Object.values(g).map(m=>Object.assign(m,{bc:m.n||m.bc})).sort((a,b)=>a.at-b.at); }
 const threadMsgs=vid=>vid==='*'?bcList():MSGS.filter(m=>m.v===vid).sort((a,b)=>a.at-b.at);
 const lastMsg=vid=>{ if(vid==='*'){ const b=bcList(); return b[b.length-1]||null; } let l=null; MSGS.forEach(m=>{ if(m.v===vid&&(!l||m.at>l.at)) l=m; }); return l; };
-const unreadIn=vid=>vid==='*'?0:MSGS.filter(m=>m.v===vid&&m.from!==(me&&me.id)&&(isStaffMe()?!m.staff:m.staff)&&m.at>(MSG_READ[vid]||0)).length;
-function msgUnread(){ if(!me) return 0; return isStaffMe()?vendorsForChat().reduce((n,u)=>n+unreadIn(u.id),0):unreadIn(ACCT()); }
+const unreadIn=vid=>vid==='*'?0:MSGS.filter(m=>m.v===vid&&m.from!==(me&&me.id)&&(isStaffMe()?!m.staff:(String(vid).startsWith('team:')||m.staff))&&m.at>(MSG_READ[vid]||0)).length;
+function msgUnread(){ if(!me) return 0; return isStaffMe()?vendorsForChat().reduce((n,u)=>n+unreadIn(u.id),0):myThreads().reduce((n,t)=>n+unreadIn(t),0); }
 const msgTime=t=>{ const d=new Date(t), now=new Date(); const same=d.toDateString()===now.toDateString();
   return same?d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); };
 function pullMsgs(st){ if(!st) return; if(Array.isArray(st.msgs)){ const pend=MSGS.filter(m=>m.pending&&!st.msgs.some(x=>x.id===m.id)); MSGS=st.msgs.concat(pend); }
@@ -2231,8 +2242,16 @@ function msgBubbles(vid){ const list=threadMsgs(vid); if(!list.length) return `<
     out+=`<div class="ch-msg ${side}${grouped?' grp':''}">${!mine&&!grouped?`<span class="ch-who">${esc(m.staff?staffLabel(m):m.name)}</span>`:''}<div class="ch-bub${/^\*\*.+\*\*$/m.test(m.text||'')?' fmt':''}">${msgFmt(m.text)}</div><span class="ch-at">${canDelMsg(m)?`<button class="ch-del${msgDelArm===m.id?' armed':''}" data-mdel="${esc(m.id)}" aria-label="Remove message">${msgDelArm===m.id?'Tap again to remove':'Remove'}</button> `:''}${(vid==='*'||bcGroup(m))?`<span class="ch-bc">${vid==='*'?(m.pending?'':'Sent to '+(m.bc||0)+' vendor'+(m.bc===1?'':'s')):'To all vendors'}</span> `:''}${m.pending?'Sending…':msgTime(m.at)}</span></div>`; });
   return out; }
 function messages(){
-  if(!isStaffMe()){ const vid=me.id;
-    return `<div class="chat one">${chatPane(vid,'Arena Club','The Arena Club team')}</div>`; }
+  if(!isStaffMe()){
+    if(me.parent){ const main=liveUsers().find(u=>u.id===me.parent); // a team member only talks to their account owner
+      return `<div class="chat one">${chatPane('team:'+me.id,me.company||'Your account owner',`Your account owner${main?' · '+(main.name||main.email):''}`)}</div>`; }
+    const team=liveUsers().filter(u=>u.parent===me.id&&!u.deleted), open=msgThreadId(), openU=String(open).startsWith('team:')?USERS.find(u=>'team:'+u.id===open):null;
+    const row=(id,av,title,fallback)=>{ const l=lastMsg(id), n=unreadIn(id); return `<button class="ch-th" data-chat="${esc(id)}" aria-current="${id===open?'true':'false'}">${av}<span class="ch-th-t"><b>${esc(title)}</b><small>${l?esc((l.from===me.id?'You: ':'')+msgPlain(l.text)):esc(fallback)}</small></span><span class="ch-th-r">${l?`<i>${msgTime(l.at).split(' · ').pop()}</i>`:''}${n?`<em class="ch-n">${n}</em>`:''}</span></button>`; };
+    return `<div class="chat ${MSG_OPEN?'has-open':''} vchat"><aside class="ch-list"><div class="ch-list-h"><b>Messages</b><span>${msgUnread()?msgUnread()+' unread':'All caught up'}</span></div>
+      <div class="ch-threads"><div class="ch-sec">Arena Club</div>${row(me.id,`<span class="avatar sm ac-logo"><img src="${esc(acLogo())}" alt=""></span>`,'Arena Club','Message the Arena Club team')}
+      <div class="ch-sec">Your team</div>${team.length?team.map(u=>row('team:'+u.id,`<span class="avatar sm tm-av">${esc(String(u.name||u.email).split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase())}</span>`,u.name||u.email,'Start a chat')).join(''):`<p class="ch-empty">No team members yet. <button class="link" data-go="team">Add one on Users</button></p>`}
+      <p class="ch-lock">Only you see Arena Club messages. Each team member only sees their chat with you.</p></div></aside>
+      <section class="ch-main">${openU?chatPane(open,openU.name||openU.email,'Your team · '+openU.email,true):chatPane(me.id,'Arena Club','The Arena Club team',true)}</section></div>`; }
   const vs=vendorsForChat().map(u=>({u,l:lastMsg(u.id),n:unreadIn(u.id)})).filter(x=>!MSG_Q||(x.u.company+' '+x.u.name+' '+x.u.email).toLowerCase().includes(MSG_Q.toLowerCase()))
     .sort((a,b)=>(b.l?b.l.at:0)-(a.l?a.l.at:0)||String(a.u.company).localeCompare(b.u.company));
   if(MSG_OPEN&&MSG_OPEN!=='*'&&!vendorsForChat().some(u=>u.id===MSG_OPEN)) MSG_OPEN=null;
@@ -2260,7 +2279,7 @@ function markRead(vid){ if(vid==='*') return; const l=lastMsg(vid); if(!l) retur
 function refreshChat(){ // live update without wiping what's being typed
   if(route!=='messages') return; const vid=msgThreadId(); const body=$('#chBody');
   if(body&&vid){ const h=msgBubbles(vid); if(body.dataset.v!==vid||body.__h!==h){ const near=body.scrollHeight-body.scrollTop-body.clientHeight<80; body.innerHTML=h; body.__h=h; body.dataset.v=vid; if(near) body.scrollTop=body.scrollHeight; } if(document.visibilityState==='visible') markRead(vid); } // redraw only when the messages changed, so buttons don't flicker
-  if(isStaffMe()){ const list=$('.ch-threads'); if(list){ const tmp=document.createElement('div'); tmp.innerHTML=messages(); const nl=tmp.querySelector('.ch-threads'); if(nl){ list.innerHTML=nl.innerHTML; bindThreads(); } } } }
+  if(isStaffMe()||(me&&!me.parent)){ const list=$('.ch-threads'); if(list){ const tmp=document.createElement('div'); tmp.innerHTML=messages(); const nl=tmp.querySelector('.ch-threads'); if(nl){ list.innerHTML=nl.innerHTML; bindThreads(); } } } }
 function bindThreads(){ document.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>{ MSG_OPEN=b.dataset.chat; render(); }); }
 function bindMessages(){
   bindThreads();
@@ -2272,7 +2291,7 @@ function bindMessages(){
   inp.oninput=()=>{ msgDraft[vid]=inp.value; grow(); };
   inp.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){ e.preventDefault(); f.requestSubmit(); } };
   f.onsubmit=e=>{ e.preventDefault(); const text=inp.value.trim(); if(!text) return;
-    const m={id:(vid==='*'?'bc_':'m')+Date.now()+Math.random().toString(36).slice(2,7),v:vid,from:me.id,name:isStaffMe()?me.name+(TEAM_OF[adminMode]?' · '+TEAM_OF[adminMode]:''):(me.parent?`${me.company||'Vendor'} · ${String(me.name||'').split(' ')[0]}`:(me.company||me.name)),staff:isStaffMe(),text,at:Date.now(),pending:API_MODE};
+    const m={id:(vid==='*'?'bc_':'m')+Date.now()+Math.random().toString(36).slice(2,7),v:vid,from:me.id,name:isStaffMe()?me.name+(TEAM_OF[adminMode]?' · '+TEAM_OF[adminMode]:''):(me.parent?(me.name||me.email):(me.company||me.name)),staff:isStaffMe(),text,at:Date.now(),pending:API_MODE};
     MSGS.push(m); if(MSG_SEEN) MSG_SEEN.add(m.id); msgDraft[vid]=''; inp.value=''; grow(); MSG_READ[vid]=m.at; refreshChat(); body.scrollTop=body.scrollHeight; inp.focus();
     if(!API_MODE){ if(vid==='*'){ const vs=vendorsForChat(); MSGS=MSGS.filter(y=>y!==m); vs.forEach(u=>MSGS.push(Object.assign({},m,{id:m.id+'_'+u.id,v:u.id,pending:false}))); refreshChat(); } try{ localStorage.setItem('acv_msgs',JSON.stringify(MSGS.slice(-500))); }catch(x){} return; }
     api('/api/state',{body:{kind:'msg',vendorId:vid,text,id:m.id,team:adminMode||''}}).then(j=>{ Object.assign(m,j.msg||{},{pending:false}); if(vid==='*') toast(`Sent to ${j.sent||0} vendor${j.sent===1?'':'s'}`); refreshChat(); }).catch(x=>{ MSGS=MSGS.filter(y=>y!==m); msgDraft[vid]=text; refreshChat(); const i2=$('#chIn'); if(i2){ i2.value=text; } toast('Message not sent · '+x.message,8000,'err'); }); };
@@ -2557,9 +2576,10 @@ function ppModal(){ pushModal(); let m=$('#ppM'); if(!m){ m=document.createEleme
 function bindPoPick(){ document.querySelectorAll('[data-ppk] .pp-pill').forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); ppModal(); }); }
 function addCardsToPO(cards,target){
   const tid=target===undefined?SCAN_TO:target; let p=(tid&&draftPOs().find(x=>x.id===tid))||null; const isNew=!p; if(isNew){ p=newDraftPO(pendingName); POS.unshift(p); }
-  const have=new Set(p.cards.map(c=>c.cert)), add=cards.filter(c=>!have.has(c.cert));
+  const have=new Set(p.cards.map(c=>c.cert)), add=cards.filter(c=>!have.has(c.cert)); add.forEach(c=>{ if(!c.by&&me) c.by=me.id; }); // who added it (team allowances)
   p.cards.push(...add); p.updated=new Date().toLocaleDateString('en-US',{month:'short',day:'2-digit'});
   persist(isNew,p); if(isNew) setPending('New Collection');
+  if(me&&me.parent&&TEAM_BUD[me.id]&&userSpend(me.id)>TEAM_BUD[me.id]) setTimeout(()=>toast(`Over your ${monthName()} allowance · ${money(userSpend(me.id))} of ${money(TEAM_BUD[me.id])}`,7000,'err'),400);
   toast(isNew?`${collLabel(p)} started · ${add.length} card${add.length===1?'':'s'} moved to Purchase Orders`:add.length===1?`Added to ${collLabel(p)} · ${p.cards.length} card${p.cards.length===1?'':'s'}`:`${add.length} cards added to ${collLabel(p)}`);
   return p; }
 function createFromCurrent(){
@@ -2567,7 +2587,7 @@ function createFromCurrent(){
   const fresh=CURRENT.filter(c=>!inPO.has(c.cert));
   if(!fresh.length){ toast('These cards are already in a collection'); return; }
   const fs=new Set(fresh.map(c=>c.cert)), groups=curGroups().map(g=>({id:g.id,cards:g.cards.filter(c=>fs.has(c.cert))})).filter(g=>g.cards.length);
-  const mk=c=>({desc:c.desc,img:c.img,name:c.name,set:c.set,no:c.number,par:c.variant||'Base',co:c.co,grade:c.grade,cert:c.cert,cost:null,ev:c.value,cl:c.value,conf:c.confidence,lastSale:c.lastSale||null,language:c.language||'English',flag:null});
+  const mk=c=>({by:c.by||'',desc:c.desc,img:c.img,name:c.name,set:c.set,no:c.number,par:c.variant||'Base',co:c.co,grade:c.grade,cert:c.cert,cost:null,ev:c.value,cl:c.value,conf:c.confidence,lastSale:c.lastSale||null,language:c.language||'English',flag:null});
   const made=groups.map(g=>addCardsToPO(g.cards.map(mk),g.id)); // each group goes to its own PO (one toast per PO)
   const done=fs; scanBatch=scanBatch.filter(x=>!done.has(x.cert));
   // the batch moves into the PO(s): the current batch empties out
@@ -3207,9 +3227,20 @@ const mkName=(mk,long)=>{ const [y,m]=mk.split('-').map(Number); return (long?ne
 // Budget per vendor per month: BUDGETS[email].months['2026-12']; older saves (one amount) count for the current month.
 const budgetFor=(u,mk)=>{ mk=mk||CUR_MK; const b=u&&BUDGETS[u.email]; if(!b) return MONTHLY_BUDGET; if(b.months&&b.months[mk]!=null) return b.months[mk]; if(!b.months&&b.amt&&(!b.month||b.month===mk)) return b.amt; return MONTHLY_BUDGET; };
 const myBudget=()=>budgetFor(me);
+let TEAM_BUD={}; // monthly allowance per team member { userId: amount }, set by the main account
+const monthName=()=>new Date(2026,11,1).toLocaleString('en-US',{month:'long'});
+function monthPOs(){ const now=new Date(2026,11,1), mon=now.toLocaleString('en-US',{month:'short'})+' ', yr=String(now.getFullYear()); return POS.filter(p=>String(p.created).startsWith(mon)&&String(p.created).endsWith(yr)); }
+// this month's spend by one person: the CL value of cards they added (cards with no "by" count for the main account)
+function userSpend(uid){ const main=me&&(me.parent||me.id); return sum(monthPOs(),p=>sum(p.cards.filter(c=>(c.by||main)===uid),c=>+(c.cl??c.ev??0))); }
 function monthSpend(){ const now=new Date(2026,11,1), mon=now.toLocaleString('en-US',{month:'short'})+' ', yr=String(now.getFullYear());
   return sum(POS.filter(p=>String(p.created).startsWith(mon)&&String(p.created).endsWith(yr)),p=>sum(p.cards,c=>+(c.cl??c.ev??0))); }
-function homeHead(){ const used=monthSpend(), left=Math.max(0,myBudget()-used), pct=myBudget()?Math.min(100,used/myBudget()*100):(used?100:0);
+function homeHead(){ if(me&&me.parent&&TEAM_BUD[me.id]){ const al=TEAM_BUD[me.id], used=userSpend(me.id), left=Math.max(0,al-used), pct=Math.min(100,used/al*100), co=Math.max(0,myBudget()-monthSpend());
+    return `<div class="hh"><span class="hh-eyebrow">Welcome back</span><h2>${esc(me.name||me.company||'')}</h2></div>
+    <div class="box bud2${used>al?' over':''}"><div class="bud2-row"><span class="lbl">Your ${monthName()} allowance</span><span class="bud2-pct">${pct<1&&used>0?'<1':Math.round(pct)}% used</span></div>
+      <div class="bud2-val"><b>${money(used)}</b><span>of ${money(al)}</span></div>
+      <div class="bud2-bar"><i style="width:${pct}%"></i></div>
+      <div class="bud2-row"><span class="sub2">Set by ${esc(me.company||'your account owner')} · company has ${money(co)} left</span><em>${used>al?'Over by '+money(used-al):money(left)+' left'}</em></div></div>`; }
+  const used=monthSpend(), left=Math.max(0,myBudget()-used), pct=myBudget()?Math.min(100,used/myBudget()*100):(used?100:0);
   return `<div class="hh"><span class="hh-eyebrow">Welcome back</span><h2>${esc(me?me.company:'')}</h2></div>
   <div class="box bud2"><div class="bud2-row"><span class="lbl">December budget</span><span class="bud2-pct">${pct<1&&used>0?'<1':Math.round(pct)}% used</span></div>
     <div class="bud2-val"><b>${money(used)}</b><span>of ${money(myBudget())}</span></div>
@@ -3370,7 +3401,7 @@ let apiPending=0, apiTimer=null;
 function applyServer(st){ try{ pullMsgs(st); }catch(e){}
   USERS.length=0; (st.users||[]).forEach(u=>USERS.push(fromSrv(u)));
   if(me){ const m=USERS.find(u=>u.id===me.id); if(m){ me=m; paintMe(); } }
-  if(Array.isArray(st.pwreqs)) PW_REQS=st.pwreqs; pullCurrent(st); BUDGETS=st.budgets||{}; RECV=st.recv||[]; if(Array.isArray(st.rules)&&st.rules.length){ BUY_RULES=st.rules; if(mergeRules()&&me&&canVendors()) setTimeout(()=>syncShared('rules',{list:BUY_RULES}),0); try{ localStorage.setItem('acv_rules',JSON.stringify(BUY_RULES)); }catch(e){} } if(Array.isArray(st.dismissed)){ st.dismissed.forEach(id=>DISMISSED.add(id)); }
+  if(st.teamBudget&&typeof st.teamBudget==='object') TEAM_BUD=st.teamBudget; if(Array.isArray(st.pwreqs)) PW_REQS=st.pwreqs; pullCurrent(st); BUDGETS=st.budgets||{}; RECV=st.recv||[]; if(Array.isArray(st.rules)&&st.rules.length){ BUY_RULES=st.rules; if(mergeRules()&&me&&canVendors()) setTimeout(()=>syncShared('rules',{list:BUY_RULES}),0); try{ localStorage.setItem('acv_rules',JSON.stringify(BUY_RULES)); }catch(e){} } if(Array.isArray(st.dismissed)){ st.dismissed.forEach(id=>DISMISSED.add(id)); }
   const seen=new Set();
   (st.pos||[]).forEach(o=>{ seen.add(o.id); if(LOCAL_AT[o.id]&&LOCAL_AT[o.id]>REFRESH_T0-1500&&POS.some(x=>x.id===o.id)) return; const js=JSON.stringify(o); if(dbLast['srv:'+o.id]===js&&POS.some(x=>x.id===o.id)) return; dbLast['srv:'+o.id]=js; applyPO(JSON.parse(js)); });
   if(!apiPending) for(let i=POS.length-1;i>=0;i--) if(!seen.has(POS[i].id)) POS.splice(i,1);
@@ -3402,7 +3433,7 @@ function syncPO2(p){ if(API_MODE&&p&&p.id){ const o=slimPO(p); const js=JSON.str
   syncQ=syncQ.then(()=>DB.collection('pos').doc(docId(p.id)).set(body)).catch(e=>{ console.warn('sync',e); toast(e&&e.code==='not_granted'?'You can view but not save shared changes':'Could not save to shared data'); }); }
 function syncShared(k,body){ if(API_MODE){ if(k==='budgets') apiSave({kind:'budgets',map:body.map}); else if(k==='recv') apiSave({kind:'recv',rows:body.rows}); else if(k==='rules') apiSave({kind:'rules',list:body.list}); else if(k==='pwreq') return; else if(k==='users') apiSave({kind:'users',list:body.list.map(u=>({id:u.id,email:u.email,name:u.name,company:u.company,admin:u.admin,role:u.role,active:u.active,deleted:u.deleted,pw:u._new?u.pw:undefined}))}).then(()=>USERS.forEach(u=>{ delete u._new; delete u.pw; })); return; } if(!DB) return; syncQ=syncQ.then(()=>DB.collection('shared').doc(k).set(body)).catch(e=>console.warn('sync',e)); }
 async function dbReset(){ try{ const q=await DB.collection('pos').get(); for(const d of q.docs) await DB.collection('pos').doc(d.id).delete(); await DB.collection('shared').doc('budgets').delete(); await DB.collection('shared').doc('recv').delete(); }catch(e){ console.warn(e); } }
-const busyUI=()=>{ const a=document.activeElement; return (route==='users'&&(uAdd||uInvite))||(route==='team'&&(teamAdd||TEAM_INV||teamBusy||TEAM_PW))||route==='scan'||route==='clvalue'||!!shipFor||(typeof reviewing!=='undefined'&&reviewing)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(!IN_PHONE&&document.body.classList.contains('phone-on')); };
+const busyUI=()=>{ const a=document.activeElement; return (route==='users'&&(uAdd||uInvite))||(route==='team'&&(teamAdd||TEAM_INV||teamBusy||TEAM_PW||TEAM_BE))||route==='scan'||route==='clvalue'||!!shipFor||(typeof reviewing!=='undefined'&&reviewing)||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(!IN_PHONE&&document.body.classList.contains('phone-on')); };
 let syncDirty=false;
 function syncRefresh(){ if(!signed) return; if(route==='messages'&&busyUI()){ try{ refreshChat(); drawNav(); }catch(e){} return; } if(busyUI()||pressing()){ syncDirty=true; try{ if(!pressing()) drawNav(); }catch(e){} if(pressing()) setTimeout(()=>{ if(syncDirty&&!busyUI()&&!pressing()) syncRefresh(); },400); return; } syncDirty=false; render(); }
 // Never redraw the page while a finger or mouse is pressing a button: a redraw between press and release swallows the click (felt as "tap twice").
@@ -4545,9 +4576,11 @@ function teamSec(page){ if(!me||me.admin) return '';
     <p class="hint" style="margin:0 0 10px">You're the main account for <b>${esc(me.company||'')}</b>. Add people on your team — they sign in with their own email and share your POs, current batch, messages and budget.</p>
     ${TEAM_INV?`<div class="tm-inv"><b>${esc(TEAM_INV.name)} is added</b><div class="inv-row"><span>Sign-in link</span><b class="mono">${esc(TEAM_INV.link)}</b></div><div class="inv-row"><span>Email</span><b class="mono">${esc(TEAM_INV.email)}</b></div><div class="inv-row"><span>Password</span><b class="mono">${esc(TEAM_INV.pw)}</b></div>
       <div class="tm-acts"><button class="btn sm" id="tmCopy">Copy sign-in message</button><a class="btn ghost sm" href="mailto:${encodeURIComponent(TEAM_INV.email)}?subject=${encodeURIComponent('Your Arena Club Vendors sign-in')}&body=${encodeURIComponent(teamInviteText(TEAM_INV))}">Email it</a><button class="btn ghost sm" id="tmDone">Done</button></div></div>`:''}
+    ${page&&team.length?tmBudHead(team):''}
     ${team.length?`<div class="tm-list">${team.map(u=>`<div class="tm-row${u.active?'':' off'}"><span class="avatar sm">${avInner(u)}</span><div class="tm-who"><b>${esc(u.name||u.email)}${(PW_REQS||[]).some(r=>r.uid===u.id)?' <em class="tm-req">Asked for a new password</em>':''}</b><small>${esc(u.email)}${u.lastLogin?' · last in '+esc(String(u.lastLogin).slice(0,10)):' · not signed in yet'}</small></div>
       <label class="sw-mini" title="${u.active?'Can sign in':'Turned off'}"><input type="checkbox" data-tmon="${u.id}" ${u.active?'checked':''} aria-label="Can sign in"><span></span></label>
-      <button class="link" data-tmpw="${u.id}">Set password</button><button class="link danger" data-tmdel="${u.id}">Remove</button></div>
+      <button class="link" data-go="messages" data-tmmsg="${u.id}">Message</button><button class="link" data-tmpw="${u.id}">Set password</button><button class="link danger" data-tmdel="${u.id}">Remove</button></div>
+      ${tmBudRow(u)}
       ${TEAM_PW===u.id?`<div class="tm-pw"><input class="inp" id="tmPw" type="text" placeholder="New password (6+ characters)" autocomplete="new-password" aria-label="New password for ${esc(u.name||u.email)}"><button class="btn ghost sm" id="tmPwGen" type="button">Generate</button><button class="btn sm" id="tmPwSave">Save</button><button class="btn ghost sm" id="tmPwX">Cancel</button></div>`:''}`).join('')}</div>`:''}
     ${teamAdd?`<div class="form-grid acct-f tm-form tm-form4"><div class="field"><label for="tm1">First name</label><input class="inp" id="tm1" placeholder="Dana" autocomplete="off"></div><div class="field"><label for="tm1b">Last name</label><input class="inp" id="tm1b" placeholder="Ruiz" autocomplete="off"></div>
       <div class="field"><label for="tm2">Email</label><input class="inp" id="tm2" type="email" placeholder="name@company.com" autocomplete="off"></div><div class="field"><label for="tm3">Password</label><div class="tm-pwrow"><input class="inp" id="tm3" type="text" placeholder="6+ characters" autocomplete="new-password"><button class="btn ghost sm" id="tm3Gen" type="button">Generate</button></div></div></div>
@@ -4555,6 +4588,13 @@ function teamSec(page){ if(!me||me.admin) return '';
       <div class="tm-acts"><button class="btn sm" id="tmSave"${teamBusy?' disabled':''}>${teamBusy?'Adding…':'Add to team'}</button><button class="btn ghost sm" id="tmCancel">Cancel</button></div>`
       :`<button class="btn ghost" id="tmAdd">${svg('plus',2.4)}Add sub-user</button>`}
   </div>`; }
+let TEAM_BE=null; // whose allowance is being edited
+function tmBudHead(team){ const bud=myBudget(), alloc=sum(team,u=>+(TEAM_BUD[u.id]||0)), spent=monthSpend(), over=alloc>bud;
+  return `<div class="tm-budsum"><div><span>${monthName()} budget</span><b>${money(bud)}</b></div><div><span>Given to your team</span><b class="${over?'warn':''}">${money(alloc)}</b></div><div><span>Left for you</span><b>${money(Math.max(0,bud-alloc))}</b></div><div><span>Spent so far</span><b>${money(spent)}</b></div></div>
+    ${over?`<p class="tm-warn">Your team's allowances add up to more than your ${monthName()} budget.</p>`:''}`; }
+function tmBudRow(u){ const al=+(TEAM_BUD[u.id]||0), sp=userSpend(u.id), pct=al?Math.min(100,sp/al*100):0;
+  if(TEAM_BE===u.id) return `<div class="tm-pw tm-be"><span class="tm-be-l">${monthName()} allowance for ${esc(String(u.name||u.email).split(' ')[0])}</span><input class="inp" id="tmBud" inputmode="decimal" placeholder="e.g. 5000" value="${al||''}" aria-label="Monthly allowance"><button class="btn sm" id="tmBudSave">Save</button>${al?`<button class="btn ghost sm" id="tmBudClear">No limit</button>`:''}<button class="btn ghost sm" id="tmBudX">Cancel</button></div>`;
+  return `<div class="tm-bud">${al?`<span class="${sp>al?'over':''}"><b>${money(sp)}</b> of ${money(al)} this month</span><i class="tm-bar"><b style="width:${pct}%" class="${sp>al?'over':''}"></b></i>`:`<span>No allowance · <b>${money(sp)}</b> spent this month</span>`}<button class="link" data-tmbud="${u.id}">${al?'Edit allowance':'Set allowance'}</button></div>`; }
 function teamInviteText(i){ return `Hi ${String(i.name).split(' ')[0]},\n\nYou've been added to ${me.company||'our'} Arena Club Vendors account.\n\nSign in: ${i.link}\nEmail: ${i.email}\nPassword: ${i.pw}\n\nYou can change your password after you sign in (tap your initials at the top of the screen).`; }
 function teamRedraw(){ const el=$('#teamSec'); if(!el){ return; } if(el.closest('#view')){ render(); return; } const t=document.createElement('div'); t.innerHTML=teamSec(); el.replaceWith(t.firstElementChild); bindTeam(); }
 async function teamCall(body){ if(!API_MODE) throw new Error('Team accounts need the live app'); return api('/api/state',{body:{kind:'team',...body}}); }
@@ -4573,6 +4613,13 @@ function bindTeam(){ const g=$('#tmGo'); if(g) g.onclick=()=>{ const x=document.
     catch(e){ toast(e.message,6000,'err'); } finally{ teamBusy=false; teamRedraw(); } };
   document.querySelectorAll('[data-tmon]').forEach(c=>c.onchange=async()=>{ const u=USERS.find(x=>x.id===c.dataset.tmon); if(!u) return; const on=c.checked;
     try{ await teamCall({op:'toggle',id:u.id,active:on}); u.active=on; toast(`${u.name||u.email} ${on?'can sign in':'is turned off'}`); }catch(e){ c.checked=!on; toast(e.message,6000,'err'); } teamRedraw(); });
+  document.querySelectorAll('[data-tmmsg]').forEach(b=>b.addEventListener('click',()=>{ MSG_OPEN='team:'+b.dataset.tmmsg; },true));
+  document.querySelectorAll('[data-tmbud]').forEach(b=>b.onclick=()=>{ TEAM_BE=TEAM_BE===b.dataset.tmbud?null:b.dataset.tmbud; TEAM_PW=null; teamRedraw(); const i=$('#tmBud'); if(i){ i.focus(); i.select(); } });
+  const bx=$('#tmBudX'); if(bx) bx.onclick=()=>{ TEAM_BE=null; teamRedraw(); };
+  const saveBud=async amt=>{ const u=USERS.find(x=>x.id===TEAM_BE); if(!u) return; try{ const j=await teamCall({op:'budget',id:u.id,amount:amt}); TEAM_BUD=j.map||{}; TEAM_BE=null; toast(amt?`${String(u.name||u.email).split(' ')[0]}'s allowance: ${money(amt)} a month`:`${String(u.name||u.email).split(' ')[0]} has no allowance limit`); }catch(e){ toast(e.message,6000,'err'); } teamRedraw(); };
+  const bs=$('#tmBudSave'); if(bs) bs.onclick=()=>{ const v=parseFloat(String($('#tmBud').value).replace(/[$,\s]/g,'')); if(!(v>0)){ toast('Enter an amount, or tap No limit'); $('#tmBud').focus(); return; } saveBud(v); };
+  const bi=$('#tmBud'); if(bi) bi.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); bs.click(); } };
+  const bc=$('#tmBudClear'); if(bc) bc.onclick=()=>saveBud(0);
   document.querySelectorAll('[data-tmpw]').forEach(b=>b.onclick=()=>{ TEAM_PW=TEAM_PW===b.dataset.tmpw?null:b.dataset.tmpw; TEAM_INV=null; teamRedraw(); const i=$('#tmPw'); if(i) i.focus(); });
   const pg=$('#tmPwGen'); if(pg) pg.onclick=()=>{ $('#tmPw').value=genPw(); };
   const px=$('#tmPwX'); if(px) px.onclick=()=>{ TEAM_PW=null; teamRedraw(); };

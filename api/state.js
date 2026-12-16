@@ -8,6 +8,13 @@ const STAFF_STEPS = { 'review>inprogress': 1, 'review>draft': 1, 'inprogress>fin
 const LEGACY = { submitted: 'review', reviewed: 'finalize', finalized: 'approved', qa: 'processing', grading: 'processing' };
 const norm = s => LEGACY[s] || s || 'draft';
 
+// Message threads a vendor person can see. Main account: its Arena Club thread (vendor_id = its id) + a private chat with each
+// team member ('team:<memberId>'). Sub-user: only their chat with the main account. Arena Club staff never see team chats.
+async function vendorThreads(me) {
+  if (me.parent_id) return ['team:' + me.id];
+  const subs = await sql`SELECT id FROM acv_users WHERE parent_id = ${me.id} AND NOT deleted`;
+  return [me.id].concat(subs.map(r => 'team:' + r.id));
+}
 async function loadState(me) {
   const staff = isStaff(me), acct = acctOf(me); // a vendor sub-user sees their main account's data
   const pos = staff ? await sql`SELECT data, owner_id FROM acv_pos ORDER BY updated_at DESC`
@@ -18,10 +25,11 @@ async function loadState(me) {
   else if (me.role === 'vendor') users = await sql`SELECT * FROM acv_users WHERE NOT deleted AND (id = ${acct} OR parent_id = ${acct}) ORDER BY created_at`; // the vendor's team
   else users = [me];
   if (!users.some(u => u.id === me.id)) users = [me].concat(users);
-  const kv = await sql`SELECT key, data FROM acv_kv WHERE key IN ('budgets','recv','rules','pwreq',${'dismiss:' + me.id},${'cur:' + acct},${'mr:' + me.id})`;
+  const kv = await sql`SELECT key, data FROM acv_kv WHERE key IN ('budgets','recv','rules','pwreq',${'dismiss:' + me.id},${'cur:' + acct},${'mr:' + me.id},${'tb:' + acct})`;
   const since = Date.now() - 120 * 864e5;
-  const msgs = staff ? await sql`SELECT * FROM acv_msgs WHERE at > ${since} ORDER BY at DESC LIMIT 4000`
-                     : await sql`SELECT * FROM acv_msgs WHERE vendor_id = ${acct} ORDER BY at DESC LIMIT 1000`;
+  const msgs = staff ? await sql`SELECT * FROM acv_msgs WHERE at > ${since} AND vendor_id NOT LIKE 'team:%' ORDER BY at DESC LIMIT 4000`
+                     : me.parent_id ? await sql`SELECT * FROM acv_msgs WHERE vendor_id = ${'team:' + me.id} ORDER BY at DESC LIMIT 1500`
+                     : await sql`SELECT * FROM acv_msgs WHERE vendor_id = ${me.id} OR vendor_id IN (SELECT 'team:' || id FROM acv_users WHERE parent_id = ${me.id} AND NOT deleted) ORDER BY at DESC LIMIT 1500`;
   const curRows = await sql`SELECT data FROM acv_cur WHERE user_id = ${acct} AND NOT deleted ORDER BY pos DESC`;
   const [curAny] = await sql`SELECT count(*)::int AS n FROM acv_cur WHERE user_id = ${acct}`;
   const get = k => (kv.find(r => r.key === k) || {}).data;
@@ -37,6 +45,7 @@ async function loadState(me) {
     current: curAny.n ? curRows.map(r => r.data) : (get('cur:' + acct) ? (get('cur:' + acct).list || []) : undefined),
     currentName: (get('cur:' + acct) || {}).name || undefined,
     currentLegacy: !curAny.n,
+    teamBudget: me.role === 'vendor' ? (((get('tb:' + acct) || {}).map) || {}) : undefined, // monthly allowance per team member (main account sets it)
     pwreqs: ['super', 'admin'].includes(me.role) ? ((get('pwreq') || {}).list || []) : ((get('pwreq') || {}).list || []).filter(r => r.uid === me.id || (me.role === 'vendor' && !me.parent_id && users.some(x => x.id === r.uid && x.parent_id === me.id))),
     recv: staff ? ((get('recv') || {}).rows || []) : [],
     dismissed: (get('dismiss:' + me.id) || {}).ids || [],
@@ -132,8 +141,10 @@ module.exports = async (req, res) => {
       const [p] = staff ? await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(updated_at)),0) t FROM acv_pos`
                         : await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(updated_at)),0) t FROM acv_pos WHERE owner_id = ${acct}`;
       const [cu] = await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(updated_at)),0) t FROM acv_cur WHERE user_id = ${acct}`;
-      const [k] = await sql`SELECT coalesce(extract(epoch from max(updated_at)),0) t FROM acv_kv WHERE key IN ('budgets','recv','rules','pwreq',${'dismiss:' + me.id},${'cur:' + acct},${'mr:' + me.id})`;
-      const [ms] = staff ? await sql`SELECT count(*)::int n, coalesce(max(at),0) t FROM acv_msgs` : await sql`SELECT count(*)::int n, coalesce(max(at),0) t FROM acv_msgs WHERE vendor_id = ${acct}`;
+      const [k] = await sql`SELECT coalesce(extract(epoch from max(updated_at)),0) t FROM acv_kv WHERE key IN ('budgets','recv','rules','pwreq',${'dismiss:' + me.id},${'cur:' + acct},${'mr:' + me.id},${'tb:' + acct})`;
+      const [ms] = staff ? await sql`SELECT count(*)::int n, coalesce(max(at),0) t FROM acv_msgs WHERE vendor_id NOT LIKE 'team:%'`
+        : me.parent_id ? await sql`SELECT count(*)::int n, coalesce(max(at),0) t FROM acv_msgs WHERE vendor_id = ${'team:' + me.id}`
+        : await sql`SELECT count(*)::int n, coalesce(max(at),0) t FROM acv_msgs WHERE vendor_id = ${me.id} OR vendor_id IN (SELECT 'team:' || id FROM acv_users WHERE parent_id = ${me.id} AND NOT deleted)`;
       const [u] = staff ? await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(last_login)),0) t FROM acv_users`
                         : await sql`SELECT count(*)::int n, coalesce(extract(epoch from max(created_at)),0) t FROM acv_users WHERE NOT deleted AND active AND (id = ${acct} OR parent_id = ${acct})`;
       res.setHeader('Cache-Control', 'no-store');
@@ -197,10 +208,12 @@ module.exports = async (req, res) => {
       const text = String(b.text || '').trim().slice(0, 4000);
       if (!text) throw err(400, 'Empty message');
       const staff = me.role !== 'vendor';
-      const vid = staff ? String(b.vendorId || '') : acctOf(me);
+      let vid = staff ? String(b.vendorId || '') : acctOf(me);
+      if (!staff) { const mine = await vendorThreads(me); const want = String(b.vendorId || '');
+        vid = me.parent_id ? 'team:' + me.id : (mine.includes(want) ? want : me.id); } // sub-users only talk to their main account
       const id = String(b.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || ('m' + Date.now() + Math.random().toString(36).slice(2, 7));
       const team = ({ receiving: 'Receiving Team', buying: 'Buying Team' })[String(b.team || '').toLowerCase()] || '';
-      const at = Date.now(), name = staff ? ((me.name || 'Arena Club') + (team ? ' · ' + team : '')) : (me.parent_id ? `${me.company || 'Vendor'} · ${String(me.name || '').split(' ')[0] || me.email}` : (me.company || me.name || 'Vendor'));
+      const at = Date.now(), name = staff ? ((me.name || 'Arena Club') + (team ? ' · ' + team : '')) : (me.parent_id ? (me.name || me.email) : (me.company || me.name || 'Vendor'));
       if (staff && vid === '*') { // one message to every vendor: a copy lands in each vendor's own chat
         const vs = await sql`SELECT id FROM acv_users WHERE role = 'vendor' AND parent_id IS NULL AND NOT deleted AND active`;
         const g = 'bc_' + id.replace(/^bc_/, '').slice(0, 30);
@@ -226,12 +239,13 @@ module.exports = async (req, res) => {
       const [m] = await sql`SELECT id, from_id, vendor_id FROM acv_msgs WHERE id = ${id}`;
       if (!m) return send(res, 200, { ok: true, removed: 0 });
       const mine = m.from_id === me.id;
-      if (me.role === 'vendor' ? !(mine && m.vendor_id === acctOf(me)) : !(mine || admin)) throw err(403, 'You can only remove your own messages');
+      if (me.role === 'vendor' ? !(mine && (await vendorThreads(me)).includes(m.vendor_id)) : !(mine || admin || String(m.vendor_id).startsWith('team:'))) throw err(403, 'You can only remove your own messages');
       await sql`DELETE FROM acv_msgs WHERE id = ${id}`;
       return send(res, 200, { ok: true, removed: 1 });
     }
     else if (b.kind === 'msgread') { // how far this person has read a thread
-      const vid = me.role !== 'vendor' ? String(b.vendorId || '').slice(0, 60) : acctOf(me), at = Number(b.at) || Date.now();
+      let vid = String(b.vendorId || '').slice(0, 60); const at = Number(b.at) || Date.now();
+      if (me.role === 'vendor') { const mine = await vendorThreads(me); if (!mine.includes(vid)) vid = mine[0]; }
       const key = 'mr:' + me.id, [cur] = await sql`SELECT data FROM acv_kv WHERE key = ${key}`;
       const map = Object.assign({}, (cur && cur.data && cur.data.map) || {});
       if ((map[vid] || 0) < at) { map[vid] = at; await sql`INSERT INTO acv_kv (key, data, updated_at) VALUES (${key}, ${JSON.stringify({ map })}::jsonb, now()) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`; }
@@ -296,6 +310,13 @@ module.exports = async (req, res) => {
       if (!u) throw err(404, 'Not on your team');
       if (op === 'toggle') { const on = b.active !== false; await sql`UPDATE acv_users SET active = ${on} WHERE id = ${u.id}`; if (!on) await sql`DELETE FROM acv_sessions WHERE user_id = ${u.id}`; }
       else if (op === 'remove') { await sql`UPDATE acv_users SET deleted = true, active = false WHERE id = ${u.id}`; await sql`DELETE FROM acv_sessions WHERE user_id = ${u.id}`; }
+      else if (op === 'budget') { // monthly allowance for a team member; blank/0 = no limit
+        const amt = Math.max(0, Math.round((Number(b.amount) || 0) * 100) / 100), key = 'tb:' + me.id;
+        const [row] = await sql`SELECT data FROM acv_kv WHERE key = ${key}`; const map = Object.assign({}, (row && row.data && row.data.map) || {});
+        if (amt > 0) map[u.id] = amt; else delete map[u.id];
+        await sql`INSERT INTO acv_kv (key, data, updated_at) VALUES (${key}, ${JSON.stringify({ map })}::jsonb, now()) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+        return send(res, 200, { ok: true, map });
+      }
       else if (op === 'setpw') { // the main account sets a team member's password
         const pw = String(b.password || ''); if (pw.length < 6) throw err(400, 'Password needs at least 6 characters');
         await sql`UPDATE acv_users SET pw_hash = ${hashPw(pw)} WHERE id = ${u.id}`; await sql`DELETE FROM acv_sessions WHERE user_id = ${u.id}`;
