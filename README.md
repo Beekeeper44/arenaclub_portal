@@ -23,7 +23,7 @@ Vendor portal: vendors scan graded slabs (Card Ladder values), build PO collecti
    - `METABASE_HOST` – `https://arena-club.metabaseapp.com`
    - `METABASE_API_KEY` – Metabase API key
    - `SHEETS_WRITE_URL`, `SHEETS_WRITE_SECRET` – for Send to Sheet (see below)
-   - `SUPERTOKENS_CONNECTION_URI`, `SUPERTOKENS_API_KEY`, `ADMIN_SESSION_USER_ID`, `ADMIN_API_BASE` – Arena admin (same values as ORDER-BOT). Keeps the admin PO in step: last package confirmed → Status Received + Received Date; Complete Processing → Payment Due; Mark Paid → Paid. Optional `ADMIN_STATUS_PAYMENT_DUE` / `ADMIN_STATUS_PAID` if admin's values differ from payment_due / paid. Optional: `ADMIN_RECEIVED_DRY_RUN=1` (test without saving), `ADMIN_PO_QUESTION_ID` (default 47554, finds the PO by number)
+   - `SUPERTOKENS_CONNECTION_URI`, `SUPERTOKENS_API_KEY`, `ADMIN_SESSION_USER_ID`, `ADMIN_API_BASE` – Arena admin (same values as ORDER-BOT). Keeps the admin PO in step: last package confirmed → Status Received + Received Date; Complete Processing → Payment Due; Mark Paid → Paid. Optional `ADMIN_STATUS_PAYMENT_DUE` / `ADMIN_STATUS_PAID` if admin's values differ from payment_due / paid. Admin login: sessions are made in admin's own SuperTokens tenant `arena-admin` (default; `ADMIN_SESSION_TENANT_ID` overrides) with the admin user's roles and permissions; set `ADMIN_SESSION_MFA_DONE=true` if that user signs in with two-step (same as ev-bot). Optional: `ADMIN_RECEIVED_DRY_RUN=1` (test without saving), `ADMIN_PO_QUESTION_ID` (default 47554, finds the PO by number)
    - `SHEET_COST_CELL` (optional, default `CC18`) – fallback cell for Purchase cost. Normally found automatically: the "Grand Total" row under "SUM of Purchase Cost" (TCG sheets CC18, Sports sheets CF18)
 
 ## Send to Sheet setup (one time, about 5 minutes)
@@ -55,3 +55,9 @@ Rows paste at Grading Company: column **E** ($500+), **AA** ($100–$499), **AW*
 `vendor/tess/` is Tesseract.js 5.1.1 (Apache-2.0, see `vendor/tess/LICENSE-tesseract.js`) with the English model. When a slab barcode can’t be read, the app reads the cert number from the label with it.
 
 - `PO_COST_CELLS` (optional, default `CB21,CC21,CB22,CC22`): where Items Check → Reject (on "Confirm · write to sheet") writes OG COST / PRICE DIFF on the PO sheet. Rejects also tick the cert's Pass box (red row), comment each bucket's "SUM of Total Cards" cell, and keep an "Issues" tab (Cert, Bucket, Description, Comp, Sport, Rejection, Rejection Date, Rejected By), and set the Operations Order List "Sheet Cost" (F) = cost after rejects (G "$ Diff" formula does the rest; E "Cost" filled only if empty). Needs the latest Code.gs (action `pocost`).
+
+
+## Admin login troubleshooting (same fixes as ev-bot)
+- **403 "invalid claim … arena-admin-tenant":** admin only accepts sessions in its own tenant, `arena-admin`. The app now creates sessions there by default. If `ADMIN_SESSION_TENANT_ID` is set to anything else (e.g. `public`), change it to `arena-admin` or delete it, then redeploy.
+- **403 with st-mfa:** set `ADMIN_SESSION_MFA_DONE=true` and redeploy.
+- **403 with st-role / st-perm:** the admin user's roles and permissions are added to the session automatically; if it still fails, that user lacks the role in admin.

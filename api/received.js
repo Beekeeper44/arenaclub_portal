@@ -63,6 +63,7 @@ async function writeAdmin(n, date, adminId, step) {
   ids.set(n, id);
   const want = midnightIso(date.y, date.m, date.d);
   const cur = await adminFetch(`/admin/purchase-order/${id}`);
+  if (cur.status === 403 && cur.hint) return { error: cur.hint, id };
   let body;
   if (cur.ok && cur.json && cur.json.id) {
     if (Number(cur.json.number) && String(cur.json.number) !== n) return { error: `Admin PO ${id} is #${cur.json.number}, not #${n}` };
@@ -75,7 +76,7 @@ async function writeAdmin(n, date, adminId, step) {
   if (cur.ok && cur.json && cur.json.status === status && (step !== 'received' || keepDate)) return { ok: true, skipped: true, id, status, value: cur.json.receivedDate || null };
   if (env('ADMIN_RECEIVED_DRY_RUN') === '1') return { ok: true, dry: true, id, body, read: cur.ok };
   const r = await adminFetch(`/admin/purchase-order/${id}`, { method: 'PATCH', body });
-  if (!r.ok) return { error: `Admin answered ${r.status}${r.json && r.json.message ? ': ' + r.json.message : ''}`, id };
+  if (!r.ok) return { error: r.hint || `Admin answered ${r.status}${r.json && r.json.message ? ': ' + r.json.message : ''}`, id };
   return { ok: true, id, status: (r.json && r.json.status) || status, dateKept: !!keepDate, value: (r.json && r.json.receivedDate) || body.receivedDate || null };
 }
 
